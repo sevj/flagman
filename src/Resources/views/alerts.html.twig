@@ -29,7 +29,7 @@
 {% if products|length > 1 %}
 <div class="sy-segs" role="group" aria-label="{{ 'alerts.filter.product'|trans }}">
 <a class="sy-seg{{ product is null ? ' sel' : '' }}" href="{{ path('flagman_alerts', app.request.query.all|merge({product: ''})) }}">{{ 'alerts.filter.any'|trans }}</a>
-{% for option in products %}<a class="sy-seg{{ product == option ? ' sel' : '' }}" href="{{ path('flagman_alerts', app.request.query.all|merge({product: option})) }}">{{ option == 'switchyard' ? 'product.suite'|trans : option }}</a>{% endfor %}
+{% for option in products %}<a class="sy-seg{{ product == option ? ' sel' : '' }}" href="{{ path('flagman_alerts', app.request.query.all|merge({product: option})) }}">{{ fm.product(option) }}</a>{% endfor %}
 </div>
 {% endif %}
 </form>

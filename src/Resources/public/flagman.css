@@ -20,5 +20,7 @@
   .fm-inline { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 13px }
   .fm-inline input { width: 90px }
   .fm-words { padding: 16px 20px; font-size: 14px; line-height: 1.6 }
+  .fm-recipients { display: inline-flex; flex-wrap: wrap; gap: 2px 10px; align-items: center }
+  .fm-subject { display: inline-flex; flex-wrap: wrap; gap: 6px; align-items: center }
   .fm-sub { font: 12px var(--sy-mono); color: var(--sy-muted) }
 }

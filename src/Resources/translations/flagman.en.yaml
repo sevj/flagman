@@ -111,7 +111,8 @@ alert:
   note_placeholder: I'm on it, calling the ERP support…
   acknowledge: Acknowledge
   resolve: Resolve
-  resolve_confirm: Resolve this alert now? It opens again if the problem comes back.
+  resolve_confirm: Resolve this alert now?
+  resolve_confirm_text: It opens again if the problem comes back, and the recipients are told it is resolved.
   silence: Silence…
   silenced: 'Silenced until %until%:'
   acknowledged_by: '%by% is on it since %at%.'
@@ -187,7 +188,9 @@ rule:
   created: 'created by %by% on %at%'
   updated: 'last changed %at%'
   delete: Delete
-  delete_confirm: Delete this rule? Its open alerts resolve at the next evaluation.
+  delete_confirm: Delete this rule?
+  delete_confirm_text: Its open alerts resolve at the next evaluation and nothing is watched any more. To pause it, turn it off instead.
+  delete_action: Delete the rule
   saved: Saved.
   unknown_type: 'The product that reports "%type%" is not installed: this rule opens nothing.'
   panel: Rule
@@ -359,6 +362,9 @@ account:
   held: held back
   no_rules: No rule sends to you.
   rules_hint: what you get with these preferences
+
+confirm:
+  cancel: Cancel
 
 acknowledge:
   title: Acknowledge

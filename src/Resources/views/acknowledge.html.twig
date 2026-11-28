@@ -16,7 +16,7 @@
 <div class="sy-form" style="padding-top: 8px">
 <div>{{ fm.severity(alert.severity, true) }} {{ fm.state(alert, silence is not null) }}</div>
 <h1 style="margin: 0; font-size: 18px">{{ rule ? rule.name : alert.alertType }}</h1>
-<p style="margin: 0; font-size: 13px; line-height: 1.55">{{ alert.lastMessage }}<br><span class="sy-mu">{{ alert.subject }}</span></p>
+<p style="margin: 0; font-size: 13px; line-height: 1.55">{{ alert.lastMessage }}<br>{{ fm.subject(alert.subject) }}</p>
 {% if done or alert.state.value != 'open' %}
 <div class="sy-notice"><span class="sy-dot {{ alert.state.value == 'resolved' ? 'ok' : 'waiting' }}"></span><div>{% if alert.state.value == 'resolved' %}{{ 'acknowledge.resolved'|trans }}{% else %}{{ 'acknowledge.done'|trans({'%by%': alert.acknowledgedBy}) }}{% endif %}</div></div>
 {% else %}

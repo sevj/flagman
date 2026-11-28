@@ -9,8 +9,19 @@
 {% else %}<span class="sy-badge {{ tones[alert.state.value] }}">{{ ('state.' ~ alert.state.value)|trans({}, 'flagman')|upper }}</span>{% endif %}
 {% endapply %}{% endmacro %}
 
-{% macro product(id) %}{% apply spaceless %}
-<span class="fm-prod">{{ sy_product(id, 14) }}</span>
+{% macro product(id, label = null) %}{% apply spaceless %}
+{% set label = label ?? (id == 'switchyard' ? 'product.suite'|trans({}, 'flagman') : null) %}
+<span class="fm-prod">{% if label is null %}{{ sy_product(id, 14) }}{% else %}{{ sy_product(id, 14)|replace({('>' ~ id ~ '<'): '>' ~ (label|e) ~ '<'})|raw }}{% endif %}</span>
+{% endapply %}{% endmacro %}
+
+{% macro role(role) %}{% import _self as fm %}{% apply spaceless %}
+{% if role == 'suite_admin' %}{{ fm.product('switchyard', 'role.suite_admin'|trans({}, 'flagman')) }}
+{% else %}{% set parts = role|split(':') %}{{ (('role.' ~ parts|last)|trans({}, 'flagman')|e)|replace({'%product%': fm.product(parts|first)})|raw }}{% endif %}
+{% endapply %}{% endmacro %}
+
+{% macro subject(subject) %}{% import _self as fm %}{% apply spaceless %}
+{% set parts = subject|split(':', 2) %}
+{% if parts|length == 2 %}<span class="fm-subject">{{ fm.product(parts[0] == 'switchyard' ? 'switchyard' : parts[0]) }}<span class="sy-m">{{ parts[1] }}</span></span>{% else %}<span class="sy-m">{{ subject }}</span>{% endif %}
 {% endapply %}{% endmacro %}
 
 {% macro duration(seconds) %}{% apply spaceless %}
@@ -29,19 +40,19 @@
 {% endif %}
 {% endapply %}{% endmacro %}
 
-{% macro recipients(recipients) %}{% apply spaceless %}
-{% set parts = [] %}
-{% for channel in recipients.channels %}{% set parts = parts|merge(['#' ~ channel]) %}{% endfor %}
-{% for role in recipients.roles %}{% set parts = parts|merge([('role.' ~ (role == 'suite_admin' ? 'suite_admin' : role|split(':')|last))|trans({'%product%': role|split(':')|first}, 'flagman')]) %}{% endfor %}
-{% for user in recipients.users %}{% set parts = parts|merge([user]) %}{% endfor %}
-{% for email in recipients.emails %}{% set parts = parts|merge([email]) %}{% endfor %}
-{{ parts|join(' · ') }}
+{% macro recipients(recipients) %}{% import _self as fm %}{% apply spaceless %}
+<span class="fm-recipients">
+{% for channel in recipients.channels %}<span>#{{ channel }}</span>{% endfor %}
+{% for role in recipients.roles %}<span>{{ fm.role(role) }}</span>{% endfor %}
+{% for user in recipients.users %}<span>{{ user }}</span>{% endfor %}
+{% for email in recipients.emails %}<span>{{ email }}</span>{% endfor %}
+</span>
 {% endapply %}{% endmacro %}
 
 {% macro type_label(type, id) %}{{ type ? type.label|trans({}, type.translationDomain) : id }}{% endmacro %}
 
 {% macro post(route, id, label, icon = null, class = 'sy-btn', confirm = null) %}
-<form method="post" action="{{ path(route, {id: id}) }}" style="display: inline"{% if confirm %} data-confirm="{{ confirm }}"{% endif %}>
+<form method="post" action="{{ path(route, {id: id}) }}" style="display: inline"{% if confirm %} data-confirm="{{ confirm.title ?? confirm }}"{% if confirm.text is defined %} data-confirm-text="{{ confirm.text }}"{% endif %}{% if confirm.what is defined %} data-confirm-what="{{ confirm.what }}"{% endif %}{% if confirm.action is defined %} data-confirm-action="{{ confirm.action }}"{% endif %} data-confirm-cancel="{{ 'confirm.cancel'|trans({}, 'flagman') }}"{% endif %}>
 <input type="hidden" name="_token" value="{{ sy_token(route, id ~ '') }}">
 <button class="{{ class }}" type="submit">{% if icon %}{{ sy_icon(icon, 14) }}{% endif %}{{ label }}</button>
 </form>
