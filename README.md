@@ -6,7 +6,7 @@ Headway, critical health checks of the suite. Rules decide what becomes an alert
 told; one alert groups the occurrences of a problem, can be acknowledged and silenced, and resolves itself when
 the problem is gone.
 
-Status: in development, nothing released yet. Design: `docs/design/flagman.md` in the switchyard repository.
+Status: 0.1, first release. Design: `docs/design/flagman.md` in the switchyard repository.
 
 Requires PHP 8.4, Symfony 7.4 or 8.x, Doctrine DBAL 4 and Symfony Mailer. The screens need
 [switchyard-kit](https://github.com/sevj/switchyard-kit) and [switchyard-ui](https://github.com/sevj/switchyard-ui).

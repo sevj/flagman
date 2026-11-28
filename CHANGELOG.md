@@ -7,6 +7,8 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-11-28
+
 ### Added
 - Signals from the products through switchyard-contracts 0.3: `SignalEvent`s heard on the event dispatcher (and
   evaluated through Messenger when it is there), `SignalState`s asked on every tick, and the alert type catalog.
