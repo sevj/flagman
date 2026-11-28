@@ -47,11 +47,6 @@ final readonly class FlagmanProduct implements ProductInterface
         return self::MARK;
     }
 
-    public function summary(): ?string
-    {
-        return $this->tagline();
-    }
-
     public function tagline(): ?string
     {
         try {
