@@ -44,7 +44,7 @@ duration:
 condition:
   count: '≥ %count% en %window%'
   lasts: 'dure %duration%'
-  at_once: dès qu''il apparaît
+  at_once: dès qu'il apparaît
   above: '> %threshold% %unit%'
   below: '< %threshold% %unit%'
 
@@ -150,7 +150,7 @@ alert:
 rules:
   title: Règles
   crumb: règles
-  sub: '%count% règles · %disabled% désactivées · modifiées ici, stockées en base'
+  sub: '{1} 1 règle · %disabled% désactivée(s) · modifiées ici, stockées en base|[0,Inf[ %count% règles · %disabled% désactivée(s) · modifiées ici, stockées en base'
   new: Nouvelle règle
   none_title: Aucune règle pour l'instant.
   none: Flagman n'envoie rien tant qu'une règle ne dit pas quoi surveiller. Partez d'une suggestion ci-dessous.
@@ -285,7 +285,7 @@ channels:
     last: Dernier envoi
   email_hint: utilisateurs et adresses des règles
   config_hint: depuis la configuration
-  rules: '%count% règles'
+  rules: '{0} aucune règle|{1} 1 règle|]1,Inf[ %count% règles'
   never: jamais utilisé
   test: Envoyer un test
   foot: utilisateurs et adresses se choisissent dans chaque règle ; seuls les canaux de chat et webhooks se déclarent ici
@@ -320,7 +320,7 @@ health:
   silences:
     label: silences
     none: Rien n'est en silence.
-    active: '%count% silences en cours.'
+    active: '{1} 1 silence en cours.|]1,Inf[ %count% silences en cours.'
 
 suite:
   summary:

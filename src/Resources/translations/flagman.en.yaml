@@ -150,7 +150,7 @@ alert:
 rules:
   title: Rules
   crumb: rules
-  sub: '%count% rules · %disabled% disabled · edited here, stored in the database'
+  sub: '{1} 1 rule · %disabled% disabled · edited here, stored in the database|[0,Inf[ %count% rules · %disabled% disabled · edited here, stored in the database'
   new: New rule
   none_title: No rule yet.
   none: Flagman sends nothing until a rule says what to watch. Start from a suggestion below.
@@ -285,7 +285,7 @@ channels:
     last: Last delivery
   email_hint: users and addresses of the rules
   config_hint: from the configuration
-  rules: '%count% rules'
+  rules: '{0} no rule|{1} 1 rule|]1,Inf[ %count% rules'
   never: never used
   test: Send a test
   foot: users and free addresses are chosen in each rule; only chat and webhook targets are declared here
@@ -320,7 +320,7 @@ health:
   silences:
     label: silences
     none: Nothing is silenced.
-    active: '%count% active silences.'
+    active: '{1} 1 active silence.|]1,Inf[ %count% active silences.'
 
 suite:
   summary:
