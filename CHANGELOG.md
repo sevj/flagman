@@ -7,6 +7,12 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-11-28
+
+### Fixed
+- The links health check reads `framework.router.default_uri` instead of the current request, and accepts
+  `localhost` addresses: it warned in every host that had set it, the demo included.
+
 ## [0.2.0] - 2026-11-28
 
 ### Changed

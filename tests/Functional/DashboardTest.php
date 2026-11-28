@@ -67,7 +67,9 @@ final class DashboardTest extends WebTestCase
         self::assertStringContainsString('name="threshold"', $this->page('/switchyard/flagman/rules/new?type=fake.endpoint.error_rate'));
         self::assertStringContainsString('New silence', $this->page('/switchyard/flagman/silences?alert='.$alert->id));
         self::assertStringContainsString('ops_teams', $this->page('/switchyard/flagman/channels'));
-        self::assertStringContainsString('evaluation', $this->page('/switchyard/flagman/health'));
+        $health = $this->page('/switchyard/flagman/health');
+        self::assertStringContainsString('evaluation', $health);
+        self::assertStringContainsString('Notifications link to https://ops.example.test.', $health, 'framework.router.default_uri is what links are built on');
     }
 
     public function testARuleIsCreatedFromASuggestion(): void

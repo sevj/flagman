@@ -12,7 +12,6 @@ use Flagman\Notification\DeliveryStatus;
 use Flagman\Signal\StateCollector;
 use Psr\Clock\ClockInterface;
 use Symfony\Component\Mailer\MailerInterface;
-use Symfony\Component\Routing\RequestContext;
 
 /**
  * Who watches the watcher: the checks of the alerting itself, also on the suite health page.
@@ -31,7 +30,7 @@ final class HealthChecks
         private readonly SilenceStoreInterface $silences,
         private readonly StateCollector $states,
         private readonly ClockInterface $clock,
-        private readonly ?RequestContext $context = null,
+        private readonly string $baseUri = '',
         private readonly ?MailerInterface $mailer = null,
         private readonly int $tickCritical = 300,
     ) {
@@ -88,12 +87,11 @@ final class HealthChecks
 
     private function links(): HealthCheck
     {
-        $context = $this->context;
-        if (null === $context || '' === $context->getHost() || 'localhost' === $context->getHost()) {
+        if (1 !== preg_match('#^https?://[^/]#i', $this->baseUri)) {
             return new HealthCheck('links', HealthCheck::WARNING, 'health.links.missing');
         }
 
-        return new HealthCheck('links', HealthCheck::OK, 'health.links.ok', ['%base%' => $context->getScheme().'://'.$context->getHost().$context->getBaseUrl()]);
+        return new HealthCheck('links', HealthCheck::OK, 'health.links.ok', ['%base%' => rtrim($this->baseUri, '/')]);
     }
 
     private function mailer(): HealthCheck
