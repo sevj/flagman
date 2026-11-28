@@ -7,6 +7,9 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+- `FlagmanProduct::tagline()`, the name switchyard-kit 1.0 gives the launcher line (`summary()` stays for 0.x).
+
 ## [0.1.0] - 2026-11-28
 
 ### Added

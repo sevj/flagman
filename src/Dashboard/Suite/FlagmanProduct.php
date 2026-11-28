@@ -49,6 +49,11 @@ final readonly class FlagmanProduct implements ProductInterface
 
     public function summary(): ?string
     {
+        return $this->tagline();
+    }
+
+    public function tagline(): ?string
+    {
         try {
             $counts = $this->alerts->openCounts();
         } catch (\Throwable) {

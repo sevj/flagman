@@ -4,7 +4,7 @@ Symfony bundle that turns what the Switchyard products detect into alerts sent t
 
 Design: `docs/design/flagman.md` in the switchyard repository (`../switchyard`), with `docs/design/suite.md` for the suite's conventions, extension points and roles. Screens mockup: `docs/mockup/build.py` (writes `screens.html`; run with `py -3`). Read the design's section before starting a feature.
 
-Decided with the user (2026-11-28): rules live in the database and are edited from the screens; no rule is created at install (the rules screen offers suggestions from the installed products); thresholds of measured states are set in the rule; channels (chat, webhook) are declared in configuration with their DSN in the environment; recipients are users or roles, free email addresses and channels; users have preferences (minimum severity, muted products) that never hold back a critical alert; no escalation for now.
+Decided with the user (2026-11-28): rules live in the database and are edited from the screens; no rule is created at install (the rules screen offers suggestions from the installed products); thresholds of measured states are set in the rule; channels (chat, webhook) are declared in configuration with their DSN in the environment; recipients are users or roles, free email addresses and channels; users have preferences (minimum severity, muted products) that never hold back a critical alert; no escalation for now; the acknowledge link of an email works without signing in (signed, 7 days, one POST button).
 
 ## Workflow
 
