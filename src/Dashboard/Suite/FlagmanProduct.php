@@ -47,7 +47,7 @@ final readonly class FlagmanProduct implements ProductInterface
         return self::MARK;
     }
 
-    public function summary(): ?string
+    public function tagline(): ?string
     {
         try {
             $counts = $this->alerts->openCounts();

@@ -7,7 +7,7 @@ namespace Flagman\Notification;
 use Flagman\Rule\Recipients;
 use Switchyard\Kit\User\AccessLevel;
 use Switchyard\Kit\User\User;
-use Switchyard\Kit\User\UserStore;
+use Switchyard\Kit\User\UserManager;
 use Symfony\Contracts\Service\ResetInterface;
 
 /**
@@ -20,7 +20,7 @@ final class KitUserDirectory implements UserDirectoryInterface, ResetInterface
      */
     private ?array $users = null;
 
-    public function __construct(private readonly UserStore $store)
+    public function __construct(private readonly UserManager $manager)
     {
     }
 
@@ -79,7 +79,7 @@ final class KitUserDirectory implements UserDirectoryInterface, ResetInterface
     private function load(): array
     {
         if (null === $this->users) {
-            $this->users = $this->store->exists() ? $this->store->search('', 10000, 0) : [];
+            $this->users = $this->manager->isSetUp() ? array_values([...$this->manager->all()]) : [];
         }
 
         return $this->users;

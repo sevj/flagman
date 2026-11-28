@@ -96,9 +96,9 @@ final class FlagmanBundle extends AbstractBundle
         $container->addCompilerPass(new class implements CompilerPassInterface {
             public function process(ContainerBuilder $container): void
             {
-                if ($container->has('switchyard_kit.user_store')) {
+                if ($container->has('switchyard_kit.user_manager')) {
                     $container->register(KitUserDirectory::class, KitUserDirectory::class)
-                        ->setArguments([new Reference('switchyard_kit.user_store')])
+                        ->setArguments([new Reference('switchyard_kit.user_manager')])
                         ->addTag('kernel.reset', ['method' => 'reset']);
                     $container->setAlias(UserDirectoryInterface::class, KitUserDirectory::class);
                 }

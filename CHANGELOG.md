@@ -7,6 +7,14 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Changed
+- Requires switchyard-kit 1.0 and switchyard-ui 1.0. The launcher line is `tagline()`; recipients are read
+  through the kit's `UserManager`; the asset route is imported as the `switchyard_ui` route type.
+
+### Added
+- Tests with the suite users and a firewall: recipients by role, permissions of the screens, My notifications,
+  and the acknowledge link of an email working without signing in.
+
 ## [0.1.0] - 2026-11-28
 
 ### Added

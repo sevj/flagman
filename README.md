@@ -57,8 +57,8 @@ flagman:
 - **Events are evaluated through Messenger** when it is there. Route `Flagman\Evaluation\EvaluateSignal` to an
   async transport so a request or a worker that emits a signal never waits for the rules and the sending.
 - **Acknowledge from an email**: the link opens a page with one button, so mail scanners that follow links
-  acknowledge nothing. It is signed and valid 7 days. Let it through your firewall if your back office needs a
-  sign-in: `{ path: ^/switchyard/flagman/acknowledge/, roles: PUBLIC_ACCESS }`.
+  acknowledge nothing. It is signed and valid 7 days, and works without signing in: let it through your firewall
+  if your back office needs a sign-in, before the rule that protects `/switchyard`: `{ path: ^/switchyard/flagman/acknowledge/, roles: PUBLIC_ACCESS }`.
 
 ## Use
 
