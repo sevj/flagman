@@ -111,7 +111,8 @@ alert:
   note_placeholder: Je m'en occupe, j'appelle le support de l'ERP…
   acknowledge: Prendre en charge
   resolve: Résoudre
-  resolve_confirm: Résoudre cette alerte maintenant ? Elle se rouvre si le problème revient.
+  resolve_confirm: Résoudre cette alerte maintenant ?
+  resolve_confirm_text: Elle se rouvre si le problème revient, et les destinataires sont prévenus de la résolution.
   silence: Mettre en silence…
   silenced: 'En silence jusqu''à %until% :'
   acknowledged_by: '%by% s''en occupe depuis %at%.'
@@ -187,7 +188,9 @@ rule:
   created: 'créée par %by% le %at%'
   updated: 'modifiée le %at%'
   delete: Supprimer
-  delete_confirm: Supprimer cette règle ? Ses alertes ouvertes se résolvent à l'évaluation suivante.
+  delete_confirm: Supprimer cette règle ?
+  delete_confirm_text: Ses alertes ouvertes se résolvent à l'évaluation suivante et plus rien n'est surveillé. Pour la mettre en pause, désactivez-la plutôt.
+  delete_action: Supprimer la règle
   saved: Enregistrée.
   unknown_type: 'Le produit qui signale « %type% » n''est pas installé : cette règle n''ouvre rien.'
   panel: Règle
@@ -359,6 +362,9 @@ account:
   held: retenu
   no_rules: Aucune règle ne vous cible.
   rules_hint: ce que vous recevez avec ces préférences
+
+confirm:
+  cancel: Annuler
 
 acknowledge:
   title: Prendre en charge

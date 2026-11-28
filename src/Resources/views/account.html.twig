@@ -36,7 +36,7 @@
 {% for row in rules %}
 {% set product = row.rule.alertType|split('.')|first %}
 {% set allowed = row.rule.severity.value == 'critical' or (product not in preference.mutedProducts and (row.rule.severity.value == 'warning' ? preference.minimum.value != 'critical' : preference.minimum.value == 'info')) %}
-<div class="sy-feed-row" style="grid-template-columns: 10px minmax(0, 1fr) auto"><span class="sy-dot {{ tones[row.rule.severity.value] }}"></span><span>{{ row.rule.name }} · <span class="sy-mu">{{ row.as == 'user' ? 'account.as_user'|trans : ('role.' ~ (row.as == 'suite_admin' ? 'suite_admin' : row.as|split(':')|last))|trans({'%product%': row.as|split(':')|first}) }}</span></span><span class="sy-mu">{{ (allowed ? 'account.sent' : 'account.held')|trans }}</span></div>
+<div class="sy-feed-row" style="grid-template-columns: 10px minmax(0, 1fr) auto"><span class="sy-dot {{ tones[row.rule.severity.value] }}"></span><span>{{ row.rule.name }} · <span class="sy-mu">{{ row.as == 'user' ? 'account.as_user'|trans : fm.role(row.as) }}</span></span><span class="sy-mu">{{ (allowed ? 'account.sent' : 'account.held')|trans }}</span></div>
 {% else %}
 <div class="sy-empty">{{ 'account.no_rules'|trans }}</div>
 {% endfor %}

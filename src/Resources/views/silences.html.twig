@@ -21,7 +21,7 @@
 {% if alert %}<label class="sy-check"><input type="radio" name="scope" value="alert"{% if values.scope == 'alert' %} checked{% endif %}>{{ 'silences.scope_alert'|trans }}</label>{% endif %}
 </div></div>
 <div class="sy-field"><label for="s-rule">{{ 'silences.rule'|trans }}</label><select id="s-rule" name="rule">{% for rule in rules %}<option value="{{ rule.id }}"{% if values.rule == rule.id ~ '' or (alert and alert.alert.ruleId == rule.id) %} selected{% endif %}>{{ rule.name }}</option>{% endfor %}</select><small>{{ 'silences.rule_hint'|trans }}</small></div>
-{% if alert %}<input type="hidden" name="alert" value="{{ alert.alert.id }}"><div class="sy-field"><label>{{ 'silences.alert'|trans }}</label><input value="#{{ alert.alert.id }} · {{ alert.alert.subject }}" disabled></div>{% endif %}
+{% if alert %}<input type="hidden" name="alert" value="{{ alert.alert.id }}"><div class="sy-field"><label>{{ 'silences.alert'|trans }}</label><div class="fm-inline">#{{ alert.alert.id }} · {{ fm.subject(alert.alert.subject) }}</div></div>{% endif %}
 <div class="sy-field"><label>{{ 'silences.until'|trans }}</label><div class="fm-picks">
 {% for option in ['1h', '4h', 'tomorrow', 'at'] %}<label class="sy-check"><input type="radio" name="until" value="{{ option }}"{% if (values.until ?? '4h') == option %} checked{% endif %}>{{ ('silences.until_' ~ option)|trans }}</label>{% endfor %}
 <input type="datetime-local" name="until_at" value="{{ values.until_at ?? '' }}" aria-label="{{ 'silences.until_at'|trans }}">

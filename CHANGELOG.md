@@ -7,6 +7,14 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.2.2] - 2026-11-28
+
+### Changed
+- Product marks everywhere a product is named: the product filter of the alerts, recipient roles ("fluxx
+  operators"), the subjects of alerts and timelines; the suite's health checks show as "suite".
+- Confirmations say what they do: a short question, what happens, the object and a button named after the
+  action, through switchyard-ui's `data-confirm-*` attributes (its dialog replaces the browser's `confirm()`).
+
 ## [0.2.1] - 2026-11-28
 
 ### Fixed
