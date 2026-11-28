@@ -1,0 +1,46 @@
+severity:
+  info: info
+  warning: avertissement
+  critical: critique
+
+duration:
+  minutes: '%count% min'
+  hours: '%hours% h %minutes% min'
+  days: '%count% jours'
+
+alert_type:
+  health_check: Un contrôle de santé de la suite n'est pas bon
+
+attribute:
+  product: produit
+  check: contrôle
+  status: statut
+
+notification:
+  reason:
+    opened: ouverte
+    resolved: résolue
+    test: test
+  summary:
+    resolved: 'Retour à la normale après %duration%.'
+    test: Ceci est un test.
+  fact:
+    product: Produit
+    subject: Sujet
+    first_seen: Première fois
+    last_seen: Dernière fois
+    occurrences: Occurrences
+    last_message: Dernier message
+    acknowledged: Pris en charge par
+    channel: Canal
+  footer:
+    user: Envoyé par Flagman parce qu'une règle vous cible. Vous pouvez choisir ce que vous recevez dans vos réglages de notifications.
+    address: Envoyé par Flagman parce qu'une règle cible cette adresse.
+  test:
+    title: Message de test de Flagman
+    summary: Si vous lisez ceci, le canal fonctionne.
+    by: Envoyé par
+
+email:
+  acknowledge: Prendre en charge
+  open: Ouvrir l'alerte

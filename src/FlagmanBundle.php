@@ -1,0 +1,202 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Flagman;
+
+use Flagman\Alert\AlertStoreInterface;
+use Flagman\Alert\Silences;
+use Flagman\Alert\SilenceStoreInterface;
+use Flagman\Command\EvaluateCommand;
+use Flagman\Command\PruneCommand;
+use Flagman\Command\SetupCommand;
+use Flagman\Command\TestChannelCommand;
+use Flagman\Evaluation\EvaluateSignal;
+use Flagman\Evaluation\EvaluateSignalHandler;
+use Flagman\Evaluation\Evaluator;
+use Flagman\Evaluation\FlagmanTasks;
+use Flagman\Evaluation\PendingStateStoreInterface;
+use Flagman\Evaluation\SignalListener;
+use Flagman\Evaluation\TickLogInterface;
+use Flagman\Notification\AcknowledgeLinks;
+use Flagman\Notification\Channels;
+use Flagman\Notification\Courier;
+use Flagman\Notification\CourierInterface;
+use Flagman\Notification\DeliveryLogInterface;
+use Flagman\Notification\KitUserDirectory;
+use Flagman\Notification\MessageFactory;
+use Flagman\Notification\Notifications;
+use Flagman\Notification\NoUsers;
+use Flagman\Notification\PreferenceStoreInterface;
+use Flagman\Notification\RecipientResolver;
+use Flagman\Notification\TestMessage;
+use Flagman\Notification\UserDirectoryInterface;
+use Flagman\Rule\RuleStoreInterface;
+use Flagman\Signal\AlertTypeCatalog;
+use Flagman\Signal\EventLogInterface;
+use Flagman\Signal\StateCollector;
+use Flagman\Signal\SuiteHealthSignals;
+use Flagman\Storage\DbalStorage;
+use Switchyard\Contracts\Signal\AlertTypeProviderInterface;
+use Switchyard\Contracts\Signal\SignalEvent;
+use Switchyard\Contracts\Signal\SignalStateProviderInterface;
+use Switchyard\Kit\Health\HealthCheckProviderInterface;
+use Symfony\Component\Config\Definition\Configurator\DefinitionConfigurator;
+use Symfony\Component\DependencyInjection\Compiler\CompilerPassInterface;
+use Symfony\Component\DependencyInjection\ContainerBuilder;
+use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
+use Symfony\Component\DependencyInjection\Reference;
+use Symfony\Component\HttpKernel\Bundle\AbstractBundle;
+use Symfony\Component\Mailer\MailerInterface;
+use Symfony\Component\Messenger\MessageBusInterface;
+use Symfony\Contracts\HttpClient\HttpClientInterface;
+
+use function Symfony\Component\DependencyInjection\Loader\Configurator\param;
+use function Symfony\Component\DependencyInjection\Loader\Configurator\service;
+use function Symfony\Component\DependencyInjection\Loader\Configurator\tagged_iterator;
+
+/**
+ * @phpstan-type FlagmanConfig array{
+ *     connection: string,
+ *     table_prefix: string,
+ *     channels: array<string, string>,
+ *     sender: ?string,
+ *     retention: int,
+ * }
+ */
+final class FlagmanBundle extends AbstractBundle
+{
+    public const string ALERT_TYPES = 'switchyard.alert_type_provider';
+    public const string STATES = 'switchyard.signal_state_provider';
+
+    protected string $extensionAlias = 'flagman';
+
+    public function build(ContainerBuilder $container): void
+    {
+        $container->addCompilerPass(new class implements CompilerPassInterface {
+            public function process(ContainerBuilder $container): void
+            {
+                if ($container->has('switchyard_kit.user_store')) {
+                    $container->register(KitUserDirectory::class, KitUserDirectory::class)
+                        ->setArguments([new Reference('switchyard_kit.user_store')])
+                        ->addTag('kernel.reset', ['method' => 'reset']);
+                    $container->setAlias(UserDirectoryInterface::class, KitUserDirectory::class);
+                }
+            }
+        });
+    }
+
+    public function prependExtension(ContainerConfigurator $container, ContainerBuilder $builder): void
+    {
+        $builder->prependExtensionConfig('twig', ['paths' => [__DIR__.'/Resources/views' => 'Flagman']]);
+        $builder->prependExtensionConfig('framework', ['translator' => ['paths' => [__DIR__.'/Resources/translations']]]);
+    }
+
+    public function configure(DefinitionConfigurator $definition): void
+    {
+        $definition->rootNode()
+            ->children()
+                ->scalarNode('connection')
+                    ->info('Doctrine DBAL connection name ("default"…) or service id that holds the Flagman tables.')
+                    ->defaultValue('default')
+                    ->cannotBeEmpty()
+                ->end()
+                ->scalarNode('table_prefix')->defaultValue('flagman_')->end()
+                ->arrayNode('channels')
+                    ->info('Chat and webhook channels rules can send to, by name: a Notifier DSN ("slack://…", "microsoftteams://…") or a webhook URL ("https://…"). Keep them in environment variables.')
+                    ->useAttributeAsKey('name')
+                    ->validate()
+                        ->ifTrue(static fn (array $channels): bool => [] !== array_filter(array_keys($channels), static fn (int|string $name): bool => Channels::EMAIL === $name || 1 !== preg_match('/^[a-z][a-z0-9_]{0,63}$/', (string) $name)))
+                        ->thenInvalid('A channel name is a lower-case word of at most 64 characters, other than "email".')
+                    ->end()
+                    ->scalarPrototype()->cannotBeEmpty()->end()
+                ->end()
+                ->scalarNode('sender')
+                    ->info('The From address of alert emails; null keeps the Mailer default (an envelope sender or a From header set by the host).')
+                    ->defaultNull()
+                ->end()
+                ->integerNode('retention')->info('Days a resolved alert is kept.')->defaultValue(90)->min(1)->end()
+            ->end();
+    }
+
+    /**
+     * @param FlagmanConfig $config
+     */
+    public function loadExtension(array $config, ContainerConfigurator $container, ContainerBuilder $builder): void
+    {
+        $builder->registerForAutoconfiguration(AlertTypeProviderInterface::class)->addTag(self::ALERT_TYPES);
+        $builder->registerForAutoconfiguration(SignalStateProviderInterface::class)->addTag(self::STATES);
+
+        $services = $container->services();
+        $connection = $config['connection'];
+
+        $services->set(DbalStorage::class)->args([
+            service(str_contains($connection, '.') ? $connection : 'doctrine.dbal.'.$connection.'_connection'),
+            service('clock'),
+            $config['table_prefix'],
+        ]);
+        foreach ([RuleStoreInterface::class, AlertStoreInterface::class, SilenceStoreInterface::class, EventLogInterface::class, PendingStateStoreInterface::class, TickLogInterface::class, DeliveryLogInterface::class, PreferenceStoreInterface::class] as $interface) {
+            $services->alias($interface, DbalStorage::class);
+        }
+
+        $services->set(AlertTypeCatalog::class)->args([tagged_iterator(self::ALERT_TYPES)])->tag('kernel.reset', ['method' => 'reset']);
+        $services->set(StateCollector::class)->args([tagged_iterator(self::STATES), service('logger')]);
+        if (interface_exists(HealthCheckProviderInterface::class)) {
+            $services->set(SuiteHealthSignals::class)
+                ->args([tagged_iterator('switchyard.health')])
+                ->tag(self::ALERT_TYPES)
+                ->tag(self::STATES);
+        }
+
+        $services->set(Channels::class)->args([$config['channels']]);
+        $services->set(NoUsers::class);
+        $services->alias(UserDirectoryInterface::class, NoUsers::class);
+        $services->set(RecipientResolver::class)->args([service(UserDirectoryInterface::class)]);
+        $services->set(Silences::class)->args([service(SilenceStoreInterface::class)]);
+        $services->set(AcknowledgeLinks::class)->args([service('router'), service('uri_signer')]);
+        $services->set(MessageFactory::class)->args([service('translator'), service('router'), service(AcknowledgeLinks::class), param('kernel.default_locale')]);
+        $services->set(Courier::class)->args([
+            service(Channels::class),
+            service(MailerInterface::class)->nullOnInvalid(),
+            service('twig'),
+            service(HttpClientInterface::class)->nullOnInvalid(),
+            $config['sender'],
+        ]);
+        $services->alias(CourierInterface::class, Courier::class);
+        $services->set(Notifications::class)->args([
+            service(RecipientResolver::class),
+            service(PreferenceStoreInterface::class),
+            service(Silences::class),
+            service(MessageFactory::class),
+            service(CourierInterface::class),
+            service(DeliveryLogInterface::class),
+            service(Channels::class),
+            service('logger'),
+        ]);
+        $services->set(TestMessage::class)->args([service(Notifications::class), service('translator'), service('clock'), param('kernel.default_locale')]);
+
+        $services->set(Evaluator::class)->public()->args([
+            service(RuleStoreInterface::class),
+            service(AlertStoreInterface::class),
+            service(EventLogInterface::class),
+            service(PendingStateStoreInterface::class),
+            service(AlertTypeCatalog::class),
+            service(StateCollector::class),
+            service(Notifications::class),
+            service(TickLogInterface::class),
+            service('clock'),
+        ]);
+        $services->set(SignalListener::class)
+            ->args([service(Evaluator::class), service('clock'), service(MessageBusInterface::class)->nullOnInvalid(), service('logger')])
+            ->tag('kernel.event_listener', ['event' => SignalEvent::class]);
+        $services->set(EvaluateSignalHandler::class)
+            ->args([service(Evaluator::class)])
+            ->tag('messenger.message_handler', ['handles' => EvaluateSignal::class]);
+        $services->set(FlagmanTasks::class)->tag('switchyard.recurring_task_provider');
+
+        $services->set(SetupCommand::class)->args([service(DbalStorage::class)])->tag('console.command');
+        $services->set(EvaluateCommand::class)->args([service(Evaluator::class)])->tag('console.command');
+        $services->set(PruneCommand::class)->args([service(DbalStorage::class), service('clock'), $config['retention']])->tag('console.command');
+        $services->set(TestChannelCommand::class)->args([service(TestMessage::class), service(Channels::class)])->tag('console.command');
+    }
+}

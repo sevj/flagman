@@ -2,49 +2,54 @@ deptrac:
   paths:
     - ./src
   layers:
+    - name: Bundle
+      collectors:
+        - type: classLike
+          value: ^Flagman\\FlagmanBundle$
     - name: Signal
       collectors:
         - type: classLike
-          value: ^Flagman\Signal\.*
+          value: ^Flagman\\Signal\\.*
     - name: Rule
       collectors:
         - type: classLike
-          value: ^Flagman\Rule\.*
+          value: ^Flagman\\Rule\\.*
     - name: Alert
       collectors:
         - type: classLike
-          value: ^Flagman\Alert\.*
+          value: ^Flagman\\Alert\\.*
     - name: Evaluation
       collectors:
         - type: classLike
-          value: ^Flagman\Evaluation\.*
+          value: ^Flagman\\Evaluation\\.*
     - name: Notification
       collectors:
         - type: classLike
-          value: ^Flagman\Notification\.*
-    - name: Dashboard
-      collectors:
-        - type: classLike
-          value: ^Flagman\Dashboard\.*
-    - name: Health
-      collectors:
-        - type: classLike
-          value: ^Flagman\Health\.*
-    - name: Command
-      collectors:
-        - type: classLike
-          value: ^Flagman\Command\.*
+          value: ^Flagman\\Notification\\.*
     - name: Storage
       collectors:
         - type: classLike
-          value: ^Flagman\Storage\.*
+          value: ^Flagman\\Storage\\.*
+    - name: Dashboard
+      collectors:
+        - type: classLike
+          value: ^Flagman\\Dashboard\\.*
+    - name: Health
+      collectors:
+        - type: classLike
+          value: ^Flagman\\Health\\.*
+    - name: Command
+      collectors:
+        - type: classLike
+          value: ^Flagman\\Command\\.*
   ruleset:
+    Bundle: [Signal, Rule, Alert, Evaluation, Notification, Storage, Dashboard, Health, Command]
     Signal: ~
     Rule: [Signal]
     Alert: [Signal, Rule]
-    Storage: [Rule, Alert, Notification, Signal]
-    Notification: [Alert, Rule, Signal]
+    Notification: [Signal, Rule, Alert]
     Evaluation: [Signal, Rule, Alert, Notification]
-    Health: [Signal, Alert, Notification, Evaluation]
-    Command: [Signal, Rule, Alert, Evaluation, Notification, Health, Storage]
-    Dashboard: [Signal, Rule, Alert, Evaluation, Notification, Health]
+    Storage: [Signal, Rule, Alert, Notification, Evaluation]
+    Health: [Signal, Rule, Alert, Notification, Evaluation]
+    Command: [Signal, Rule, Alert, Notification, Evaluation, Storage, Health]
+    Dashboard: [Signal, Rule, Alert, Notification, Evaluation, Health]
