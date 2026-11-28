@@ -102,6 +102,10 @@ final class FlagmanBundle extends AbstractBundle
                         ->addTag('kernel.reset', ['method' => 'reset']);
                     $container->setAlias(UserDirectoryInterface::class, KitUserDirectory::class);
                 }
+
+                if ($container->hasDefinition(HealthChecks::class) && $container->hasParameter('router.request_context.base_url')) {
+                    $container->getDefinition(HealthChecks::class)->replaceArgument(6, '%router.request_context.base_url%');
+                }
             }
         });
     }
@@ -232,7 +236,7 @@ final class FlagmanBundle extends AbstractBundle
                 service(SilenceStoreInterface::class),
                 service(StateCollector::class),
                 service('clock'),
-                service('router.request_context')->nullOnInvalid(),
+                '',
                 service(MailerInterface::class)->nullOnInvalid(),
             ])
             ->tag('kernel.reset', ['method' => 'reset']);

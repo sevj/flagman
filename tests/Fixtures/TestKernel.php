@@ -89,7 +89,7 @@ class TestKernel extends Kernel
             'http_method_override' => false,
             'handle_all_throwables' => true,
             'php_errors' => ['log' => true],
-            'router' => ['utf8' => true],
+            'router' => ['utf8' => true, 'default_uri' => 'https://ops.example.test'],
             'default_locale' => 'en',
         ]);
         $container->extension('twig', ['strict_variables' => true]);
