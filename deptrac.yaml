@@ -1,0 +1,50 @@
+deptrac:
+  paths:
+    - ./src
+  layers:
+    - name: Signal
+      collectors:
+        - type: classLike
+          value: ^Flagman\Signal\.*
+    - name: Rule
+      collectors:
+        - type: classLike
+          value: ^Flagman\Rule\.*
+    - name: Alert
+      collectors:
+        - type: classLike
+          value: ^Flagman\Alert\.*
+    - name: Evaluation
+      collectors:
+        - type: classLike
+          value: ^Flagman\Evaluation\.*
+    - name: Notification
+      collectors:
+        - type: classLike
+          value: ^Flagman\Notification\.*
+    - name: Dashboard
+      collectors:
+        - type: classLike
+          value: ^Flagman\Dashboard\.*
+    - name: Health
+      collectors:
+        - type: classLike
+          value: ^Flagman\Health\.*
+    - name: Command
+      collectors:
+        - type: classLike
+          value: ^Flagman\Command\.*
+    - name: Storage
+      collectors:
+        - type: classLike
+          value: ^Flagman\Storage\.*
+  ruleset:
+    Signal: ~
+    Rule: [Signal]
+    Alert: [Signal, Rule]
+    Storage: [Rule, Alert, Notification, Signal]
+    Notification: [Alert, Rule, Signal]
+    Evaluation: [Signal, Rule, Alert, Notification]
+    Health: [Signal, Alert, Notification, Evaluation]
+    Command: [Signal, Rule, Alert, Evaluation, Notification, Health, Storage]
+    Dashboard: [Signal, Rule, Alert, Evaluation, Notification, Health]

@@ -1,0 +1,723 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flagman screens · mockup</title>
+<link rel="stylesheet" href="../../../switchyard-ui/public/switchyard.css">
+<style>
+body{margin:0;background:#101113;color:#e8e6e1}
+.mk-top{position:sticky;top:0;z-index:50;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;padding:12px 32px;background:#16181a;border-bottom:1px solid #33363a}
+.mk-top h1{margin:0;font:600 15px Inter,sans-serif}
+.mk-top nav{display:flex;flex-wrap:wrap;gap:4px 14px;font:12px 'JetBrains Mono',monospace}
+.mk-top nav a{color:#c9c5bc;text-decoration:none}
+.mk-top nav a:hover{color:#fff}
+.mk-theme{margin-left:auto;display:flex;border:1px solid #44474b}
+.mk-theme button{height:28px;padding:0 12px;background:none;border:0;color:#a6a29a;font:12px 'JetBrains Mono',monospace;cursor:pointer}
+.mk-theme button[aria-pressed=true]{background:#33363a;color:#fff}
+.mk-sec{padding:40px 32px 8px;max-width:1440px;margin:0 auto}
+.mk-sec h2{margin:0 0 6px;font:600 20px Inter,sans-serif}
+.mk-sec p{margin:0;max-width:980px;font:14px/1.55 Inter,sans-serif;color:#b9b5ad}
+.mk-sec p code,.mk-end code{font:12px 'JetBrains Mono',monospace;color:#e8e6e1}
+.mk-frame{max-width:1440px;margin:16px auto 0;border:1px solid #3a3d41;box-shadow:0 20px 60px rgba(0,0,0,.4);overflow:hidden;background:var(--sy-bg);color:var(--sy-text);font-family:var(--sy-sans)}
+.mk-frame .sy-app{min-height:0}
+.mk-ask{margin:16px 0 0;padding:14px 18px;border:1px dashed #5b5f64;font:13px/1.6 Inter,sans-serif;color:#d6d2ca;max-width:980px}
+.mk-ask b{color:#fff}
+.mk-ask ol{margin:6px 0 0;padding-left:20px}
+.mk-end{padding:48px 32px 80px;max-width:1440px;margin:0 auto;font:14px/1.7 Inter,sans-serif;color:#d6d2ca}
+.mk-end h2{margin:0 0 10px;font:600 20px Inter,sans-serif;color:#fff}
+.mk-end table{border-collapse:collapse;font:12px 'JetBrains Mono',monospace;margin-bottom:12px}
+.mk-end td,.mk-end th{border:1px solid #3a3d41;padding:6px 10px;text-align:left}
+.mk-pill{display:inline-block;margin-left:8px;font:500 11px 'JetBrains Mono',monospace;color:#a6a29a;border:1px solid #44474b;padding:1px 6px;vertical-align:2px}
+.mk-new{display:inline-block;font:600 10px 'JetBrains Mono',monospace;color:#1b1406;background:#f0b429;padding:1px 5px;margin-left:6px;vertical-align:2px}
+.mk-mark{flex:none;vertical-align:middle}
+.mk-cols{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px;align-items:start}
+.mk-cols>div>.sy-panel{margin-bottom:24px}
+.mk-cols .sy-panel{margin-bottom:0}
+.mk-cols>div>.sy-panel:last-child{margin-bottom:0}
+
+/* Proposed for switchyard-ui or flagman (fm-) */
+.mk-frame .sy-chip{white-space:nowrap}
+.fm-prod{display:inline-flex;gap:6px;align-items:center;font:12px var(--sy-mono)}
+.fm-picks{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.fm-pick{cursor:pointer}
+.fm-pick:not(.on){background:none;border:1px dashed var(--sy-line-strong);color:var(--sy-muted)}
+.fm-inline{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px}
+.fm-inline input{height:32px}
+.sy-bar-alerts{display:inline-flex;gap:8px;align-items:center;font:12px var(--sy-mono);color:var(--sy-bad);text-decoration:none;padding:0 10px;margin-left:auto}
+.sy-bar-alerts+.sy-bar-health{margin-left:0}
+.sy-tr.warn>*{background:var(--sy-row-warn)}
+.fm-mail{max-width:720px;margin:16px auto 0;border:1px solid #3a3d41;background:var(--sy-bg);color:var(--sy-text);font:14px/1.55 var(--sy-sans)}
+.fm-mail-head{padding:12px 20px;border-bottom:1px solid var(--sy-line);font:12px/1.8 var(--sy-mono);color:var(--sy-muted)}
+.fm-mail-head b{display:inline-block;width:70px;color:var(--sy-faint);font-weight:400}
+.fm-mail-body{position:relative;padding:28px 32px 24px 36px}
+.fm-mail-band{position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--sy-bad)}
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="workflows" viewBox="0 0 16 16"><rect x="1.5" y="1.5" width="4.5" height="4.5"/><rect x="10" y="10" width="4.5" height="4.5"/><path d="M6 3.75h4.25a2 2 0 0 1 2 2V10"/><rect x="1.5" y="10" width="4.5" height="4.5"/></symbol>
+<symbol id="list" viewBox="0 0 16 16"><path d="M1.5 3h2M6 3h8.5M1.5 8h2M6 8h8.5M1.5 13h2M6 13h8.5"/></symbol>
+<symbol id="play-circle" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.5"/><path d="M6.5 5.2v5.6L11 8z"/></symbol>
+<symbol id="chart" viewBox="0 0 16 16"><path d="M2 14.5V9M6 14.5V4M10 14.5V7M14 14.5V1.5"/></symbol>
+<symbol id="cpu" viewBox="0 0 16 16"><rect x="3.5" y="3.5" width="9" height="9"/><path d="M6 1v2.5M10 1v2.5M6 12.5V15M10 12.5V15M1 6h2.5M1 10h2.5M12.5 6H15M12.5 10H15"/></symbol>
+<symbol id="pulse" viewBox="0 0 16 16"><path d="M1.5 8.5h3l1.5-4 3 7.5 1.5-3.5h4"/></symbol>
+<symbol id="users" viewBox="0 0 16 16"><path d="M2 14v-1.5A3.5 3.5 0 0 1 5.5 9h1A3.5 3.5 0 0 1 10 12.5V14M6 7a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5ZM11 2.2a2.5 2.5 0 0 1 0 4.6M12.5 9.2A3.5 3.5 0 0 1 14.5 12.5V14"/></symbol>
+<symbol id="sliders" viewBox="0 0 16 16"><path d="M2 4.5h7M12 4.5h2M2 11.5h2M7 11.5h7"/><circle cx="10.5" cy="4.5" r="1.5"/><circle cx="5.5" cy="11.5" r="1.5"/></symbol>
+<symbol id="map" viewBox="0 0 16 16"><rect x="1.5" y="1.5" width="5" height="5"/><rect x="9.5" y="1.5" width="5" height="5"/><rect x="1.5" y="9.5" width="5" height="5"/><path d="M6.5 4h3M4 6.5v3"/></symbol>
+<symbol id="table" viewBox="0 0 16 16"><rect x="1.5" y="2" width="13" height="12"/><path d="M1.5 6h13M6 6v8"/></symbol>
+<symbol id="swap" viewBox="0 0 16 16"><path d="M1.5 5h11M10 2.5 12.5 5 10 7.5M14.5 11h-11M6 8.5 3.5 11 6 13.5"/></symbol>
+<symbol id="branch" viewBox="0 0 16 16"><circle cx="4" cy="3.5" r="1.8"/><circle cx="12" cy="12.5" r="1.8"/><path d="M4 5.3V14.5M12 10.7V6.5a2 2 0 0 0-2-2H7M8.5 3 7 4.5 8.5 6"/></symbol>
+<symbol id="clock" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.5"/><path d="M8 4.5V8l2.5 1.5"/></symbol>
+<symbol id="search" viewBox="0 0 16 16"><circle cx="7" cy="7" r="5"/><path d="m11 11 3.5 3.5"/></symbol>
+<symbol id="grid" viewBox="0 0 16 16"><rect x="1.5" y="1.5" width="3" height="3"/><rect x="6.5" y="1.5" width="3" height="3"/><rect x="11.5" y="1.5" width="3" height="3"/><rect x="1.5" y="6.5" width="3" height="3"/><rect x="6.5" y="6.5" width="3" height="3"/><rect x="11.5" y="6.5" width="3" height="3"/><rect x="1.5" y="11.5" width="3" height="3"/><rect x="6.5" y="11.5" width="3" height="3"/><rect x="11.5" y="11.5" width="3" height="3"/></symbol>
+<symbol id="play" viewBox="0 0 16 16"><path d="M4.5 2.5v11l9-5.5z"/></symbol>
+<symbol id="pause" viewBox="0 0 16 16"><path d="M5 3v10M11 3v10"/></symbol>
+<symbol id="relaunch" viewBox="0 0 16 16"><path d="M2.5 8a5.5 5.5 0 1 0 1.6-3.9M2.5 2v3h3"/></symbol>
+<symbol id="x" viewBox="0 0 16 16"><path d="m3.5 3.5 9 9M12.5 3.5l-9 9"/></symbol>
+<symbol id="check" viewBox="0 0 16 16"><path d="m2.5 8.5 3.5 3.5 7.5-8"/></symbol>
+<symbol id="alert" viewBox="0 0 16 16"><path d="M8 1.5 15 14H1z"/><path d="M8 6v4M8 11.8v.4"/></symbol>
+<symbol id="copy" viewBox="0 0 16 16"><rect x="5.5" y="5.5" width="9" height="9"/><path d="M10.5 5.5v-4h-9v9h4"/></symbol>
+<symbol id="key" viewBox="0 0 16 16"><circle cx="5" cy="11" r="3.5"/><path d="M7.5 8.5 14 2M11.5 4.5l2 2M9.5 6.5l1.5 1.5"/></symbol>
+<symbol id="lock" viewBox="0 0 16 16"><rect x="3" y="7" width="10" height="7.5"/><path d="M5 7V5a3 3 0 0 1 6 0v2"/></symbol>
+<symbol id="logout" viewBox="0 0 16 16"><path d="M6 2.5H2.5v11H6M10.5 5l3 3-3 3M13.5 8H6"/></symbol>
+<symbol id="chevron" viewBox="0 0 16 16"><path d="m4.5 6 3.5 3.5L11.5 6"/></symbol>
+<symbol id="external" viewBox="0 0 16 16"><path d="M9.5 2.5h4v4M13.5 2.5 7 9M11.5 9.5v4h-9v-9h4"/></symbol>
+<symbol id="code" viewBox="0 0 16 16"><path d="M5 4 1.5 8 5 12M11 4l3.5 4-3.5 4M9.5 2.5l-3 11"/></symbol>
+<symbol id="filter" viewBox="0 0 16 16"><path d="M1.5 2.5h13L9.5 8.5v5l-3-1.5v-3.5z"/></symbol>
+<symbol id="flag" viewBox="0 0 16 16"><path d="M3 15V1.5M3 2.5h9l-2 3 2 3H3"/></symbol>
+<symbol id="mute" viewBox="0 0 16 16"><path d="M2 6h3l4-3.5v11L5 10H2zM11.5 6l3 4M14.5 6l-3 4"/></symbol>
+<symbol id="mail" viewBox="0 0 16 16"><rect x="1.5" y="3" width="13" height="10"/><path d="m1.5 3.5 6.5 5 6.5-5"/></symbol>
+<symbol id="send" viewBox="0 0 16 16"><path d="M1.5 7.5 14.5 1.5 9 14.5 7.5 9z"/><path d="M7.5 9 14.5 1.5"/></symbol>
+
+</svg>
+<header class="mk-top">
+<h1>Flagman · screens mockup</h1>
+<nav aria-label="Screens"><a href="#alerts">1 · Alerts</a><a href="#alert-detail">2 · Alert</a><a href="#rules">3 · Rules</a><a href="#rule">4 · Rule editor</a><a href="#silences">5 · Silences</a><a href="#channels">6 · Channels</a><a href="#me">7 · My notifications</a><a href="#email">8 · Email notification</a><a href="#health">9 · Health</a><a href="#decisions">Tones</a></nav>
+<div class="mk-theme" role="group" aria-label="Theme of the screens"><button type="button" data-mk-theme="dark" aria-pressed="true">dark</button><button type="button" data-mk-theme="light" aria-pressed="false">light</button></div>
+</header>
+<div class="mk-sec"><p>Drawn with switchyard-ui's real stylesheet and icons inside the kit's shell, with the same demo day (14:06) as the Headway mockup: orders_sync keeps failing on an ERP timeout, Tollbooth's catalog returns 7.9 % of 5xx, Headway missed contacts_export. Product: <b>flagman</b>, menu Alerts · Rules · Silences · Channels · Health. Styles prefixed <code>fm-</code> and four icons (flag, mute, mail, send) are new.</p></div>
+<section class="mk-sec" id="alerts"><h2>1 · Alerts <span class="mk-pill">/switchyard/flagman/alerts</span></h2><p>Open alerts first, worst severity on top, then those resolved in the last 24 h. One row per problem (an alert groups its occurrences). The suite bar gets a red <b>2 critical</b> link next to health, and the side menu counts open critical alerts.</p></section><div class="mk-frame">
+<header class="sy-bar">
+<a class="sy-bar-brand" href="#alerts"><svg class="mk-mark" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke-width="1.6" aria-hidden="true"><path d="M1 4h14M1 12h6c3 0 5-8 8-8" style="stroke:var(--sy-accent)"></path><path d="M1 12h14" style="stroke:var(--sy-edge)"></path></svg>SWITCHYARD</a>
+<details class="sy-launcher" data-menu><summary class="sy-launch"><svg class="sy-icon sm" aria-hidden="true"><use href="#grid"></use></svg>Products</summary><div class="sy-menu" role="menu" aria-label="Products"><div class="lbl">Installed products</div>
+<a href="#alerts" role="menuitem"><img class="mk-mark" src="../../../fluxx/favicon.png" width="24" height="24" alt="" style="border-radius:4px"><span style="display:flex;flex-direction:column;gap:2px"><b style="font-weight:600">fluxx</b><small class="sy-mu">1 run in progress · 1 failed</small></span></a>
+<a href="#alerts" role="menuitem"><svg class="mk-mark" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="3" height="16" style="fill:var(--sy-text)"></rect><rect x="5" y="6" width="18" height="5" style="fill:var(--sy-accent)"></rect><path d="M8 6h3l-2.5 5h-3zM15 6h3l-2.5 5h-3z" style="fill:var(--sy-side)"></path></svg><span style="display:flex;flex-direction:column;gap:2px"><b style="font-weight:600">tollbooth</b><small class="sy-mu">error rate 7.9 % on catalog</small></span></a>
+<a href="#alerts" role="menuitem"><svg class="mk-mark" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" style="fill:none;stroke:var(--sy-text);stroke-width:2"></rect><path d="M12 7v5h5" style="fill:none;stroke:var(--sy-accent);stroke-width:2.4"></path></svg><span style="display:flex;flex-direction:column;gap:2px"><b style="font-weight:600">headway</b><small class="sy-mu">next run 14:08 · 1 missed</small></span></a>
+<a href="#alerts" role="menuitem" aria-current="page"><svg class="mk-mark" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="2" width="2.5" height="20" style="fill:var(--sy-text)"></rect><path d="M6.5 3h14l-3.5 5 3.5 5h-14z" style="fill:var(--sy-accent)"></path></svg><span style="display:flex;flex-direction:column;gap:2px"><b style="font-weight:600">flagman</b><small class="sy-mu">2 critical alerts open</small></span></a></div></details>
+<a class="sy-bar-search" href="#alerts"><svg class="sy-icon sm" aria-hidden="true"><use href="#search"></use></svg>Search the suite<kbd>Ctrl K</kbd></a>
+<a class="sy-bar-alerts" href="#alerts"><span class="sy-dot bad"></span>2 critical</a>
+<a class="sy-bar-health" href="#health"><span class="sy-dot warning"></span>4 warnings</a>
+<details class="sy-user" data-menu><summary class="sy-bar-user"><span class="sy-avatar">OP</span>ops@demo.test</summary></details>
+</header>
+<div class="sy-app">
+<nav class="sy-side" aria-label="flagman">
+<a class="sy-brand" href="#alerts"><svg class="mk-mark" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="2" width="2.5" height="20" style="fill:var(--sy-text)"></rect><path d="M6.5 3h14l-3.5 5 3.5 5h-14z" style="fill:var(--sy-accent)"></path></svg><span>flagman</span></a>
+<a class="sy-nav on" href="#alerts" aria-current="page"><svg class="sy-icon" aria-hidden="true"><use href="#flag"></use></svg>Alerts<span class="count bad">2</span></a>
+<a class="sy-nav" href="#rules"><svg class="sy-icon" aria-hidden="true"><use href="#sliders"></use></svg>Rules<span class="count">10</span></a>
+<a class="sy-nav" href="#silences"><svg class="sy-icon" aria-hidden="true"><use href="#mute"></use></svg>Silences<span class="count">1</span></a>
+<a class="sy-nav" href="#channels"><svg class="sy-icon" aria-hidden="true"><use href="#send"></use></svg>Channels<span class="count warning">1</span></a>
+<a class="sy-nav" href="#health"><svg class="sy-icon" aria-hidden="true"><use href="#pulse"></use></svg>Health<span class="count warning">1</span></a>
+<div class="sy-side-foot">
+<div class="state"><span class="sy-dot ok"></span>evaluation · tick 12 s ago</div>
+<div>flagman 0.1 · symfony 8.2</div>
+</div>
+</nav>
+<main class="sy-main">
+<div class="sy-top"><div class="sy-crumbs"><a href="#alerts">flagman</a> <span class="slash">/</span> <span class="here">alerts</span></div><label class="sy-search"><svg class="sy-icon sm" aria-hidden="true"><use href="#filter"></use></svg><span class="sy-sr">Filter by title, subject or rule</span><input placeholder="Filter by title, subject or rule" autocomplete="off"><span class="sy-kbd">/</span></label><span class="sy-env"><span class="sy-dot running"></span>prod</span></div>
+<div class="sy-head">
+<div><h1>Alerts</h1><div class="sub">5 open · 2 critical · 1 acknowledged · 1 silenced · worst first</div></div>
+<div class="sy-actions"><a class="sy-btn" href="#silences"><svg class="sy-icon sm" aria-hidden="true"><use href="#mute"></use></svg>Silence…</a></div>
+</div>
+<div class="sy-stats">
+<div class="sy-stat"><div class="sy-th">Open</div><div class="v">5</div></div>
+<div class="sy-stat"><div class="sy-th">Critical open</div><div class="v" style="color:var(--sy-bad)">2</div></div>
+<div class="sy-stat"><div class="sy-th">Notifications · 24h</div><div class="v">31 <small>1 failed</small></div></div>
+<div class="sy-stat"><div class="sy-th">Time to acknowledge · 7d</div><div class="v">11 min <small>median</small></div></div>
+</div>
+<div class="sy-filters">
+<button class="sy-flt on" type="button">state <b>open</b> <svg class="sy-icon sm" aria-hidden="true"><use href="#chevron"></use></svg></button>
+<button class="sy-flt" type="button">severity <svg class="sy-icon sm" aria-hidden="true"><use href="#chevron"></use></svg></button>
+<button class="sy-flt" type="button">product <svg class="sy-icon sm" aria-hidden="true"><use href="#chevron"></use></svg></button>
+<button class="sy-flt" type="button">rule <svg class="sy-icon sm" aria-hidden="true"><use href="#chevron"></use></svg></button>
+<label class="sy-check" style="margin-left:auto;font:12px var(--sy-mono);color:var(--sy-muted)"><input type="checkbox" checked> show silenced</label>
+</div>
+<section class="sy-panel">
+<div class="sy-table-wrap">
+<div class="sy-table" role="table" style="--cols:110px minmax(260px,1.8fr) 130px 140px 130px 120px minmax(180px,1.1fr);--min:1100px">
+<div class="sy-tr head" role="row"><span role="columnheader"><a class="sy-sort on" href="#alerts">Severity ↓</a></span><span role="columnheader">Alert · subject</span><span role="columnheader">Product</span><span role="columnheader">State</span><span role="columnheader">Condition</span><span role="columnheader"><a class="sy-sort" href="#alerts">Since</a></span><span role="columnheader">Notified</span></div>
+<a class="sy-tr bad" role="row" href="#alert-detail"><span role="cell"><span class="sy-cell-label">Severity</span><span class="sy-badge bad">CRITICAL</span></span>
+<span role="cell" class="cell-stack"><span class="sy-cell-label">Alert</span><span class="strong">5xx rate above 5 % on an endpoint</span><small>GET /catalog/products · 7.9 %</small></span>
+<span role="cell"><span class="sy-cell-label">Product</span><span class="fm-prod"><svg class="mk-mark" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="3" height="16" style="fill:var(--sy-text)"></rect><rect x="5" y="6" width="18" height="5" style="fill:var(--sy-accent)"></rect><path d="M8 6h3l-2.5 5h-3zM15 6h3l-2.5 5h-3z" style="fill:var(--sy-side)"></path></svg>tollbooth</span></span>
+<span role="cell"><span class="sy-cell-label">State</span><span class="sy-badge neutral">OPEN</span></span>
+<span role="cell" class="cell-stack"><span class="sy-cell-label">Condition</span><span>for 25 min</span><small>state</small></span>
+<span role="cell" class="cell-stack"><span class="sy-cell-label">Since</span><span>13:41</span><small>ongoing</small></span>
+<span role="cell"><span class="sy-cell-label">Notified</span><span style="white-space:normal">#ops-teams · 2 people</span></span></a><a class="sy-tr" role="row" href="#alert-detail"><span role="cell"><span class="sy-cell-label">Severity</span><span class="sy-badge bad">CRITICAL</span></span>
+<span role="cell" class="cell-stack"><span class="sy-cell-label">Alert</span><span class="strong">Workflow fails</span><small>orders_sync · ERP timeout</small></span>
+<span role="cell"><span class="sy-cell-label">Product</span><span class="fm-prod"><img class="mk-mark" src="../../../fluxx/favicon.png" width="14" height="14" alt="" style="border-radius:4px">fluxx</span></span>
+<span role="cell"><span class="sy-cell-label">State</span><span class="sy-badge waiting">ACKNOWLEDGED</span></span>
+<span role="cell" class="cell-stack"><span class="sy-cell-label">Condition</span><span>4 in 1 h</span><small>event</small></span>
+<span role="cell" class="cell-stack"><span class="sy-cell-label">Since</span><span>13:12</span><small>last 14:02</small></span>
+<span role="cell"><span class="sy-cell-label">Notified</span><span style="white-space:normal">#ops-teams · ops@demo.test</span></span></a><a class="sy-tr warn" role="row" href="#alert-detail"><span role="cell"><span class="sy-cell-label">Severity</span><span class="sy-badge warning">WARNING</span></span>
+<span role="cell" class="cell-stack"><span class="sy-cell-label">Alert</span><span class="strong">Job failed</span><small>app:import-prices · Erp\TimeoutException</small></span>
+<span role="cell"><span class="sy-cell-label">Product</span><span class="fm-prod"><svg class="mk-mark" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" style="fill:none;stroke:var(--sy-text);stroke-width:2"></rect><path d="M12 7v5h5" style="fill:none;stroke:var(--sy-accent);stroke-width:2.4"></path></svg>headway</span></span>
+<span role="cell"><span class="sy-cell-label">State</span><span class="sy-badge neutral">OPEN</span></span>
+<span role="cell" class="cell-stack"><span class="sy-cell-label">Condition</span><span>2 in 24 h</span><small>event</small></span>
+<span role="cell" class="cell-stack"><span class="sy-cell-label">Since</span><span>06:04</span><small>last 14:02</small></span>
+<span role="cell"><span class="sy-cell-label">Notified</span><span style="white-space:normal">suite admins</span></span></a><a class="sy-tr" role="row" href="#alert-detail"><span role="cell"><span class="sy-cell-label">Severity</span><span class="sy-badge warning">WARNING</span></span>
+<span role="cell" class="cell-stack"><span class="sy-cell-label">Alert</span><span class="strong sy-mu">Run missed</span><small>contacts_export · 14:00</small></span>
+<span role="cell"><span class="sy-cell-label">Product</span><span class="fm-prod"><svg class="mk-mark" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" style="fill:none;stroke:var(--sy-text);stroke-width:2"></rect><path d="M12 7v5h5" style="fill:none;stroke:var(--sy-accent);stroke-width:2.4"></path></svg>headway</span></span>
+<span role="cell"><span class="sy-cell-label">State</span><span class="sy-badge off">SILENCED</span></span>
+<span role="cell" class="cell-stack"><span class="sy-cell-label">Condition</span><span>1</span><small>event</small></span>
+<span role="cell" class="cell-stack"><span class="sy-cell-label">Since</span><span>14:01</span><small>once</small></span>
+<span role="cell"><span class="sy-cell-label">Notified</span><span style="white-space:normal">suite admins · silenced until 16:00</span></span></a><a class="sy-tr" role="row" href="#alert-detail"><span role="cell"><span class="sy-cell-label">Severity</span><span class="sy-badge info">INFO</span></span>
+<span role="cell" class="cell-stack"><span class="sy-cell-label">Alert</span><span class="strong">API key expiring</span><small>partner-acme · in 9 days</small></span>
+<span role="cell"><span class="sy-cell-label">Product</span><span class="fm-prod"><svg class="mk-mark" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="3" height="16" style="fill:var(--sy-text)"></rect><rect x="5" y="6" width="18" height="5" style="fill:var(--sy-accent)"></rect><path d="M8 6h3l-2.5 5h-3zM15 6h3l-2.5 5h-3z" style="fill:var(--sy-side)"></path></svg>tollbooth</span></span>
+<span role="cell"><span class="sy-cell-label">State</span><span class="sy-badge neutral">OPEN</span></span>
+<span role="cell" class="cell-stack"><span class="sy-cell-label">Condition</span><span>9 days left</span><small>state</small></span>
+<span role="cell" class="cell-stack"><span class="sy-cell-label">Since</span><span>08:00</span><small>ongoing</small></span>
+<span role="cell"><span class="sy-cell-label">Notified</span><span style="white-space:normal">support@acme.example</span></span></a>
+<div class="sy-group" role="row">Resolved · last 24 h<span class="n">3</span></div>
+<a class="sy-tr" role="row" href="#alert-detail"><span role="cell"><span class="sy-cell-label">Severity</span><span class="sy-badge warning">WARNING</span></span>
+<span role="cell" class="cell-stack"><span class="sy-cell-label">Alert</span><span class="strong sy-mu">Health check critical</span><small>messenger worker · back to normal after 6 min</small></span>
+<span role="cell"><span class="sy-cell-label">Product</span><span class="fm-prod"><svg class="mk-mark" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke-width="1.6" aria-hidden="true"><path d="M1 4h14M1 12h6c3 0 5-8 8-8" style="stroke:var(--sy-accent)"></path><path d="M1 12h14" style="stroke:var(--sy-edge)"></path></svg>suite</span></span>
+<span role="cell"><span class="sy-cell-label">State</span><span class="sy-badge ok">RESOLVED</span></span>
+<span role="cell"><span class="sy-cell-label">Condition</span><span class="sy-mu">—</span></span>
+<span role="cell" class="cell-stack"><span class="sy-cell-label">Open</span><span>10:56</span><small>→ 11:02</small></span>
+<span role="cell"><span class="sy-cell-label">Notified</span><span class="sy-mu">opened · resolved</span></span></a><a class="sy-tr" role="row" href="#alert-detail"><span role="cell"><span class="sy-cell-label">Severity</span><span class="sy-badge bad">CRITICAL</span></span>
+<span role="cell" class="cell-stack"><span class="sy-cell-label">Alert</span><span class="strong sy-mu">No live worker</span><small>fluxx_async · back to normal after 42 min</small></span>
+<span role="cell"><span class="sy-cell-label">Product</span><span class="fm-prod"><img class="mk-mark" src="../../../fluxx/favicon.png" width="14" height="14" alt="" style="border-radius:4px">fluxx</span></span>
+<span role="cell"><span class="sy-cell-label">State</span><span class="sy-badge ok">RESOLVED</span></span>
+<span role="cell"><span class="sy-cell-label">Condition</span><span class="sy-mu">—</span></span>
+<span role="cell" class="cell-stack"><span class="sy-cell-label">Open</span><span>08:30</span><small>→ 09:12</small></span>
+<span role="cell"><span class="sy-cell-label">Notified</span><span class="sy-mu">opened · resolved</span></span></a><a class="sy-tr" role="row" href="#alert-detail"><span role="cell"><span class="sy-cell-label">Severity</span><span class="sy-badge warning">WARNING</span></span>
+<span role="cell" class="cell-stack"><span class="sy-cell-label">Alert</span><span class="strong sy-mu">Run stuck</span><small>stock_import #01JD8K · resolved by hand by admin@demo.test</small></span>
+<span role="cell"><span class="sy-cell-label">Product</span><span class="fm-prod"><img class="mk-mark" src="../../../fluxx/favicon.png" width="14" height="14" alt="" style="border-radius:4px">fluxx</span></span>
+<span role="cell"><span class="sy-cell-label">State</span><span class="sy-badge ok">RESOLVED</span></span>
+<span role="cell"><span class="sy-cell-label">Condition</span><span class="sy-mu">—</span></span>
+<span role="cell" class="cell-stack"><span class="sy-cell-label">Open</span><span>yesterday 17:20</span><small>→ 17:45</small></span>
+<span role="cell"><span class="sy-cell-label">Notified</span><span class="sy-mu">opened · resolved</span></span></a>
+</div>
+</div>
+<div class="sy-foot"><span>open first by severity, then resolved in the last 24 h · refreshes live</span><a href="#alerts">all resolved alerts →</a></div>
+</section>
+</main>
+</div>
+</div><div class="mk-sec" style="padding-top:0"><div class="mk-ask"><b>To decide:</b><ol><li>A critical-alerts link in the suite bar (proposed, it needs a small hook in the kit), or only the counter in Flagman's side menu?</li><li>Acknowledged shown in violet (waiting tone: someone is on it), and silenced in off grey: OK?</li><li>The “time to acknowledge” stat: useful, or drop it in V1?</li></ol></div></div><section class="mk-sec" id="alert-detail"><h2>2 · Alert <span class="mk-pill">/switchyard/flagman/alerts/{id}</span></h2><p>One alert: its subject with a link back to the product, the timeline of occurrences and actions, every notification sent with its status (including skipped by preferences and failed sends), and the actions acknowledge, resolve, silence.</p></section><div class="mk-frame">
+<header class="sy-bar">
+<a class="sy-bar-brand" href="#alerts"><svg class="mk-mark" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke-width="1.6" aria-hidden="true"><path d="M1 4h14M1 12h6c3 0 5-8 8-8" style="stroke:var(--sy-accent)"></path><path d="M1 12h14" style="stroke:var(--sy-edge)"></path></svg>SWITCHYARD</a>
+<details class="sy-launcher" data-menu><summary class="sy-launch"><svg class="sy-icon sm" aria-hidden="true"><use href="#grid"></use></svg>Products</summary><div class="sy-menu" role="menu" aria-label="Products"><div class="lbl">Installed products</div>
+<a href="#alerts" role="menuitem"><img class="mk-mark" src="../../../fluxx/favicon.png" width="24" height="24" alt="" style="border-radius:4px"><span style="display:flex;flex-direction:column;gap:2px"><b style="font-weight:600">fluxx</b><small class="sy-mu">1 run in progress · 1 failed</small></span></a>
+<a href="#alerts" role="menuitem"><svg class="mk-mark" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="3" height="16" style="fill:var(--sy-text)"></rect><rect x="5" y="6" width="18" height="5" style="fill:var(--sy-accent)"></rect><path d="M8 6h3l-2.5 5h-3zM15 6h3l-2.5 5h-3z" style="fill:var(--sy-side)"></path></svg><span style="display:flex;flex-direction:column;gap:2px"><b style="font-weight:600">tollbooth</b><small class="sy-mu">error rate 7.9 % on catalog</small></span></a>
+<a href="#alerts" role="menuitem"><svg class="mk-mark" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" style="fill:none;stroke:var(--sy-text);stroke-width:2"></rect><path d="M12 7v5h5" style="fill:none;stroke:var(--sy-accent);stroke-width:2.4"></path></svg><span style="display:flex;flex-direction:column;gap:2px"><b style="font-weight:600">headway</b><small class="sy-mu">next run 14:08 · 1 missed</small></span></a>
+<a href="#alerts" role="menuitem" aria-current="page"><svg class="mk-mark" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="2" width="2.5" height="20" style="fill:var(--sy-text)"></rect><path d="M6.5 3h14l-3.5 5 3.5 5h-14z" style="fill:var(--sy-accent)"></path></svg><span style="display:flex;flex-direction:column;gap:2px"><b style="font-weight:600">flagman</b><small class="sy-mu">2 critical alerts open</small></span></a></div></details>
+<a class="sy-bar-search" href="#alerts"><svg class="sy-icon sm" aria-hidden="true"><use href="#search"></use></svg>Search the suite<kbd>Ctrl K</kbd></a>
+<a class="sy-bar-alerts" href="#alerts"><span class="sy-dot bad"></span>2 critical</a>
+<a class="sy-bar-health" href="#health"><span class="sy-dot warning"></span>4 warnings</a>
+<details class="sy-user" data-menu><summary class="sy-bar-user"><span class="sy-avatar">OP</span>ops@demo.test</summary></details>
+</header>
+<div class="sy-app">
+<nav class="sy-side" aria-label="flagman">
+<a class="sy-brand" href="#alerts"><svg class="mk-mark" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="2" width="2.5" height="20" style="fill:var(--sy-text)"></rect><path d="M6.5 3h14l-3.5 5 3.5 5h-14z" style="fill:var(--sy-accent)"></path></svg><span>flagman</span></a>
+<a class="sy-nav on" href="#alerts" aria-current="page"><svg class="sy-icon" aria-hidden="true"><use href="#flag"></use></svg>Alerts<span class="count bad">2</span></a>
+<a class="sy-nav" href="#rules"><svg class="sy-icon" aria-hidden="true"><use href="#sliders"></use></svg>Rules<span class="count">10</span></a>
+<a class="sy-nav" href="#silences"><svg class="sy-icon" aria-hidden="true"><use href="#mute"></use></svg>Silences<span class="count">1</span></a>
+<a class="sy-nav" href="#channels"><svg class="sy-icon" aria-hidden="true"><use href="#send"></use></svg>Channels<span class="count warning">1</span></a>
+<a class="sy-nav" href="#health"><svg class="sy-icon" aria-hidden="true"><use href="#pulse"></use></svg>Health<span class="count warning">1</span></a>
+<div class="sy-side-foot">
+<div class="state"><span class="sy-dot ok"></span>evaluation · tick 12 s ago</div>
+<div>flagman 0.1 · symfony 8.2</div>
+</div>
+</nav>
+<main class="sy-main">
+<div class="sy-top"><div class="sy-crumbs"><a href="#alerts">flagman</a> <span class="slash">/</span> <a href="#alerts">alerts</a> <span class="slash">/</span> <span class="here">workflow fails · orders_sync</span></div><span class="sy-env" style="margin-left:auto"><span class="sy-dot running"></span>prod</span></div>
+<div class="sy-head">
+<div><h1>Workflow fails · orders_sync <span class="sy-badge bad solid">CRITICAL</span> <span class="sy-badge waiting">ACKNOWLEDGED</span></h1><div class="sub"><span class="fm-prod"><img class="mk-mark" src="../../../fluxx/favicon.png" width="14" height="14" alt="" style="border-radius:4px">fluxx</span> · rule <a href="#rule">Workflow failures</a> · key <span class="sy-m">fluxx.run.failed · workflow=orders_sync</span></div></div>
+<div class="sy-actions">
+<button class="sy-btn" type="button" disabled><svg class="sy-icon sm" aria-hidden="true"><use href="#check"></use></svg>Acknowledged</button>
+<button class="sy-btn" type="button"><svg class="sy-icon sm" aria-hidden="true"><use href="#check"></use></svg>Resolve</button>
+<button class="sy-btn" type="button"><svg class="sy-icon sm" aria-hidden="true"><use href="#mute"></use></svg>Silence…</button>
+</div>
+</div>
+<div class="sy-notice"><span class="sy-dot waiting"></span><div><b>ops@demo.test is on it</b> since 13:58: “ERP is slow since 13:00, calling their support”. Later notifications say so. The alert resolves itself after <b>1 h without a failure</b> (the rule's window), or by hand.</div></div>
+<div class="mk-cols">
+<div>
+<section class="sy-panel">
+<div class="sy-ph"><h2>Subject</h2></div>
+<div class="sy-kv" style="padding:16px 20px">
+<span>Product</span><span>fluxx</span>
+<span>Subject</span><span><a href="#alert-detail">workflow orders_sync <svg class="sy-icon sm" aria-hidden="true"><use href="#external"></use></svg></a></span>
+<span>Last message</span><span>step push_erp failed: Erp\TimeoutException after 240 s</span>
+<span>Occurrences</span><span>4 · first 13:12 · last 14:02</span>
+<span>Opened</span><span>13:31 · 2 failures in 1 h</span>
+<span>Severity</span><span>critical · from the rule</span>
+<span>Attributes</span><span>workflow=orders_sync · category=business</span>
+</div>
+</section>
+<section class="sy-panel">
+<div class="sy-ph"><h2>Notifications <small>sent when it opens, gets worse or is resolved</small></h2></div>
+<div class="sy-table-wrap"><div class="sy-table" role="table" style="--cols:56px 70px minmax(110px,1fr) minmax(110px,1fr) 170px;--min:560px">
+<div class="sy-tr head" role="row"><span role="columnheader">At</span><span role="columnheader">Why</span><span role="columnheader">Channel</span><span role="columnheader">To</span><span role="columnheader">Status</span></div>
+<div class="sy-tr" role="row"><span role="cell"><span class="sy-cell-label">At</span>13:31</span><span role="cell"><span class="sy-cell-label">Why</span>opened</span><span role="cell"><span class="sy-cell-label">Channel</span>teams · ops_teams</span><span role="cell"><span class="sy-cell-label">To</span>#ops-teams</span><span role="cell"><span class="sy-cell-label">Status</span><span class="sy-badge ok">SENT</span></span></div><div class="sy-tr" role="row"><span role="cell"><span class="sy-cell-label">At</span>13:31</span><span role="cell"><span class="sy-cell-label">Why</span>opened</span><span role="cell"><span class="sy-cell-label">Channel</span>email</span><span role="cell"><span class="sy-cell-label">To</span>ops@demo.test</span><span role="cell"><span class="sy-cell-label">Status</span><span class="sy-badge ok">SENT</span></span></div><div class="sy-tr" role="row"><span role="cell"><span class="sy-cell-label">At</span>13:31</span><span role="cell"><span class="sy-cell-label">Why</span>opened</span><span role="cell"><span class="sy-cell-label">Channel</span>email</span><span role="cell"><span class="sy-cell-label">To</span>admin@demo.test</span><span role="cell"><span class="sy-cell-label">Status</span><span class="sy-badge ok">SENT · CRITICAL</span></span></div><div class="sy-tr" role="row"><span role="cell"><span class="sy-cell-label">At</span>13:31</span><span role="cell"><span class="sy-cell-label">Why</span>opened</span><span role="cell"><span class="sy-cell-label">Channel</span>slack · slack_dev</span><span role="cell"><span class="sy-cell-label">To</span>#dev-alerts</span><span role="cell"><span class="sy-cell-label">Status</span><span class="sy-badge bad">FAILED · 3 TRIES</span></span></div>
+</div></div>
+<div class="sy-foot"><span>admin@demo.test muted fluxx (screen 7) but still gets it: critical · a warning would show SKIPPED · PREFERENCES</span></div>
+</section>
+</div>
+<section class="sy-panel">
+<div class="sy-ph"><h2>Timeline <small>occurrences and actions, newest first</small></h2></div>
+<div class="sy-feed"><div class="sy-feed-row"><time>14:02</time><span class="sy-dot bad"></span><span>run <a href="#alert-detail">#01JDB4R2</a> failed at step <b>push_erp</b>: Erp\TimeoutException after 240 s</span></div><div class="sy-feed-row"><time>13:58</time><span class="sy-dot waiting"></span><span><b>acknowledged</b> by ops@demo.test · “ERP is slow since 13:00, calling their support”</span></div><div class="sy-feed-row"><time>13:47</time><span class="sy-dot bad"></span><span>run <a href="#alert-detail">#01JDB2KQ</a> failed at step <b>push_erp</b>: Erp\TimeoutException after 240 s</span></div><div class="sy-feed-row"><time>13:31</time><span class="sy-dot bad"></span><span>run <a href="#alert-detail">#01JDAZM0</a> failed at step <b>push_erp</b>: Erp\TimeoutException after 240 s · <b>2 in 1 h: alert opened</b></span></div><div class="sy-feed-row"><time>13:12</time><span class="sy-dot bad"></span><span>run <a href="#alert-detail">#01JDAX7C</a> failed at step <b>push_erp</b>: Erp\TimeoutException after 240 s</span></div></div>
+<div class="sy-facts"><span>window <b>1 h</b></span><span>threshold <b>2 events</b></span><span>grouped <b>per workflow</b></span><span>quiet period to resolve <b>1 h</b></span></div>
+</section>
+</div>
+</main>
+</div>
+</div><div class="mk-sec" style="padding-top:0"><div class="mk-ask"><b>To decide:</b><ol><li>Acknowledge with an optional note (proposed), or a plain button?</li><li>Confirmation level: none for acknowledge, confirm for resolve (proposed)?</li></ol></div></div><section class="mk-sec" id="rules"><h2>3 · Rules <span class="mk-pill">/switchyard/flagman/rules</span></h2><p>Every rule, from the database, all created from the screens: nothing is created at install. The checkbox enables or disables a rule in place.</p></section><div class="mk-frame">
+<header class="sy-bar">
+<a class="sy-bar-brand" href="#alerts"><svg class="mk-mark" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke-width="1.6" aria-hidden="true"><path d="M1 4h14M1 12h6c3 0 5-8 8-8" style="stroke:var(--sy-accent)"></path><path d="M1 12h14" style="stroke:var(--sy-edge)"></path></svg>SWITCHYARD</a>
+<details class="sy-launcher" data-menu><summary class="sy-launch"><svg class="sy-icon sm" aria-hidden="true"><use href="#grid"></use></svg>Products</summary><div class="sy-menu" role="menu" aria-label="Products"><div class="lbl">Installed products</div>
+<a href="#alerts" role="menuitem"><img class="mk-mark" src="../../../fluxx/favicon.png" width="24" height="24" alt="" style="border-radius:4px"><span style="display:flex;flex-direction:column;gap:2px"><b style="font-weight:600">fluxx</b><small class="sy-mu">1 run in progress · 1 failed</small></span></a>
+<a href="#alerts" role="menuitem"><svg class="mk-mark" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="3" height="16" style="fill:var(--sy-text)"></rect><rect x="5" y="6" width="18" height="5" style="fill:var(--sy-accent)"></rect><path d="M8 6h3l-2.5 5h-3zM15 6h3l-2.5 5h-3z" style="fill:var(--sy-side)"></path></svg><span style="display:flex;flex-direction:column;gap:2px"><b style="font-weight:600">tollbooth</b><small class="sy-mu">error rate 7.9 % on catalog</small></span></a>
+<a href="#alerts" role="menuitem"><svg class="mk-mark" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" style="fill:none;stroke:var(--sy-text);stroke-width:2"></rect><path d="M12 7v5h5" style="fill:none;stroke:var(--sy-accent);stroke-width:2.4"></path></svg><span style="display:flex;flex-direction:column;gap:2px"><b style="font-weight:600">headway</b><small class="sy-mu">next run 14:08 · 1 missed</small></span></a>
+<a href="#alerts" role="menuitem" aria-current="page"><svg class="mk-mark" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="2" width="2.5" height="20" style="fill:var(--sy-text)"></rect><path d="M6.5 3h14l-3.5 5 3.5 5h-14z" style="fill:var(--sy-accent)"></path></svg><span style="display:flex;flex-direction:column;gap:2px"><b style="font-weight:600">flagman</b><small class="sy-mu">2 critical alerts open</small></span></a></div></details>
+<a class="sy-bar-search" href="#alerts"><svg class="sy-icon sm" aria-hidden="true"><use href="#search"></use></svg>Search the suite<kbd>Ctrl K</kbd></a>
+<a class="sy-bar-alerts" href="#alerts"><span class="sy-dot bad"></span>2 critical</a>
+<a class="sy-bar-health" href="#health"><span class="sy-dot warning"></span>4 warnings</a>
+<details class="sy-user" data-menu><summary class="sy-bar-user"><span class="sy-avatar">OP</span>ops@demo.test</summary></details>
+</header>
+<div class="sy-app">
+<nav class="sy-side" aria-label="flagman">
+<a class="sy-brand" href="#alerts"><svg class="mk-mark" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="2" width="2.5" height="20" style="fill:var(--sy-text)"></rect><path d="M6.5 3h14l-3.5 5 3.5 5h-14z" style="fill:var(--sy-accent)"></path></svg><span>flagman</span></a>
+<a class="sy-nav" href="#alerts"><svg class="sy-icon" aria-hidden="true"><use href="#flag"></use></svg>Alerts<span class="count bad">2</span></a>
+<a class="sy-nav on" href="#rules" aria-current="page"><svg class="sy-icon" aria-hidden="true"><use href="#sliders"></use></svg>Rules<span class="count">10</span></a>
+<a class="sy-nav" href="#silences"><svg class="sy-icon" aria-hidden="true"><use href="#mute"></use></svg>Silences<span class="count">1</span></a>
+<a class="sy-nav" href="#channels"><svg class="sy-icon" aria-hidden="true"><use href="#send"></use></svg>Channels<span class="count warning">1</span></a>
+<a class="sy-nav" href="#health"><svg class="sy-icon" aria-hidden="true"><use href="#pulse"></use></svg>Health<span class="count warning">1</span></a>
+<div class="sy-side-foot">
+<div class="state"><span class="sy-dot ok"></span>evaluation · tick 12 s ago</div>
+<div>flagman 0.1 · symfony 8.2</div>
+</div>
+</nav>
+<main class="sy-main">
+<div class="sy-top"><div class="sy-crumbs"><a href="#alerts">flagman</a> <span class="slash">/</span> <span class="here">rules</span></div><label class="sy-search"><svg class="sy-icon sm" aria-hidden="true"><use href="#filter"></use></svg><span class="sy-sr">Filter by name or alert type</span><input placeholder="Filter by name or alert type" autocomplete="off"><span class="sy-kbd">/</span></label><span class="sy-env"><span class="sy-dot running"></span>prod</span></div>
+<div class="sy-head">
+<div><h1>Rules</h1><div class="sub">10 rules · 1 disabled · created from this screen, stored in the database</div></div>
+<div class="sy-actions"><a class="sy-btn pri" href="#rule">New rule</a></div>
+</div>
+<div class="sy-filters">
+<button class="sy-flt" type="button">product <svg class="sy-icon sm" aria-hidden="true"><use href="#chevron"></use></svg></button>
+<button class="sy-flt" type="button">severity <svg class="sy-icon sm" aria-hidden="true"><use href="#chevron"></use></svg></button>
+<button class="sy-flt" type="button">origin <svg class="sy-icon sm" aria-hidden="true"><use href="#chevron"></use></svg></button>
+<button class="sy-flt" type="button">enabled <svg class="sy-icon sm" aria-hidden="true"><use href="#chevron"></use></svg></button>
+</div>
+<section class="sy-panel">
+<div class="sy-table-wrap">
+<div class="sy-table" role="table" style="--cols:minmax(250px,1.5fr) 120px minmax(220px,1.5fr) 100px minmax(160px,1fr) 130px 70px;--min:1120px">
+<div class="sy-tr head" role="row"><span role="columnheader">Rule · alert type</span><span role="columnheader">Product</span><span role="columnheader">Condition</span><span role="columnheader">Severity</span><span role="columnheader">Recipients</span><span role="columnheader">Last alert</span><span role="columnheader">On</span></div>
+<a class="sy-tr" role="row" href="#rule">
+<span role="cell" class="cell-stack"><span class="sy-cell-label">Rule</span><span class="strong">Any critical health check</span><small>health.check.critical</small></span>
+<span role="cell"><span class="sy-cell-label">Product</span><span class="fm-prod"><svg class="mk-mark" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke-width="1.6" aria-hidden="true"><path d="M1 4h14M1 12h6c3 0 5-8 8-8" style="stroke:var(--sy-accent)"></path><path d="M1 12h14" style="stroke:var(--sy-edge)"></path></svg>suite</span></span>
+<span role="cell"><span class="sy-cell-label">Condition</span><span style="white-space:normal">lasts 2 min</span></span>
+<span role="cell"><span class="sy-cell-label">Severity</span><span class="sy-badge bad">CRITICAL</span></span>
+<span role="cell"><span class="sy-cell-label">Recipients</span><span style="white-space:normal">suite admins</span></span>
+<span role="cell"><span class="sy-cell-label">Last alert</span>today 10:56</span>
+<span role="cell"><span class="sy-cell-label">Enabled</span><label class="sy-check"><input type="checkbox" checked><span class="sy-sr">enabled</span></label></span></a><a class="sy-tr" role="row" href="#rule">
+<span role="cell" class="cell-stack"><span class="sy-cell-label">Rule</span><span class="strong">Workflow failures · business</span><small>fluxx.run.failed</small></span>
+<span role="cell"><span class="sy-cell-label">Product</span><span class="fm-prod"><img class="mk-mark" src="../../../fluxx/favicon.png" width="14" height="14" alt="" style="border-radius:4px">fluxx</span></span>
+<span role="cell"><span class="sy-cell-label">Condition</span><span style="white-space:normal">≥ 2 in 1 h · workflow in [orders_sync, stock_import]</span></span>
+<span role="cell"><span class="sy-cell-label">Severity</span><span class="sy-badge bad">CRITICAL</span></span>
+<span role="cell"><span class="sy-cell-label">Recipients</span><span style="white-space:normal">#ops-teams · ops@demo.test</span></span>
+<span role="cell"><span class="sy-cell-label">Last alert</span>open since 13:31</span>
+<span role="cell"><span class="sy-cell-label">Enabled</span><label class="sy-check"><input type="checkbox" checked><span class="sy-sr">enabled</span></label></span></a><a class="sy-tr" role="row" href="#rule">
+<span role="cell" class="cell-stack"><span class="sy-cell-label">Rule</span><span class="strong">Workflow failed</span><small>fluxx.run.failed</small></span>
+<span role="cell"><span class="sy-cell-label">Product</span><span class="fm-prod"><img class="mk-mark" src="../../../fluxx/favicon.png" width="14" height="14" alt="" style="border-radius:4px">fluxx</span></span>
+<span role="cell"><span class="sy-cell-label">Condition</span><span style="white-space:normal">≥ 1 · any workflow</span></span>
+<span role="cell"><span class="sy-cell-label">Severity</span><span class="sy-badge warning">WARNING</span></span>
+<span role="cell"><span class="sy-cell-label">Recipients</span><span style="white-space:normal">fluxx admins</span></span>
+<span role="cell"><span class="sy-cell-label">Last alert</span>today 13:12</span>
+<span role="cell"><span class="sy-cell-label">Enabled</span><label class="sy-check"><input type="checkbox" checked><span class="sy-sr">enabled</span></label></span></a><a class="sy-tr" role="row" href="#rule">
+<span role="cell" class="cell-stack"><span class="sy-cell-label">Rule</span><span class="strong">No live worker</span><small>fluxx.worker.none</small></span>
+<span role="cell"><span class="sy-cell-label">Product</span><span class="fm-prod"><img class="mk-mark" src="../../../fluxx/favicon.png" width="14" height="14" alt="" style="border-radius:4px">fluxx</span></span>
+<span role="cell"><span class="sy-cell-label">Condition</span><span style="white-space:normal">lasts 2 min</span></span>
+<span role="cell"><span class="sy-cell-label">Severity</span><span class="sy-badge bad">CRITICAL</span></span>
+<span role="cell"><span class="sy-cell-label">Recipients</span><span style="white-space:normal">suite admins</span></span>
+<span role="cell"><span class="sy-cell-label">Last alert</span>today 08:30</span>
+<span role="cell"><span class="sy-cell-label">Enabled</span><label class="sy-check"><input type="checkbox" checked><span class="sy-sr">enabled</span></label></span></a><a class="sy-tr" role="row" href="#rule">
+<span role="cell" class="cell-stack"><span class="sy-cell-label">Rule</span><span class="strong">Run stuck</span><small>fluxx.run.stuck</small></span>
+<span role="cell"><span class="sy-cell-label">Product</span><span class="fm-prod"><img class="mk-mark" src="../../../fluxx/favicon.png" width="14" height="14" alt="" style="border-radius:4px">fluxx</span></span>
+<span role="cell"><span class="sy-cell-label">Condition</span><span style="white-space:normal">lasts 10 min</span></span>
+<span role="cell"><span class="sy-cell-label">Severity</span><span class="sy-badge warning">WARNING</span></span>
+<span role="cell"><span class="sy-cell-label">Recipients</span><span style="white-space:normal">fluxx operators</span></span>
+<span role="cell"><span class="sy-cell-label">Last alert</span>yesterday</span>
+<span role="cell"><span class="sy-cell-label">Enabled</span><label class="sy-check"><input type="checkbox" checked><span class="sy-sr">enabled</span></label></span></a><a class="sy-tr" role="row" href="#rule">
+<span role="cell" class="cell-stack"><span class="sy-cell-label">Rule</span><span class="strong">API error rate</span><small>tollbooth.endpoint.error_rate</small></span>
+<span role="cell"><span class="sy-cell-label">Product</span><span class="fm-prod"><svg class="mk-mark" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="3" height="16" style="fill:var(--sy-text)"></rect><rect x="5" y="6" width="18" height="5" style="fill:var(--sy-accent)"></rect><path d="M8 6h3l-2.5 5h-3zM15 6h3l-2.5 5h-3z" style="fill:var(--sy-side)"></path></svg>tollbooth</span></span>
+<span role="cell"><span class="sy-cell-label">Condition</span><span style="white-space:normal">5xx &gt; 5 % · lasts 5 min · endpoint GET /catalog/*</span></span>
+<span role="cell"><span class="sy-cell-label">Severity</span><span class="sy-badge bad">CRITICAL</span></span>
+<span role="cell"><span class="sy-cell-label">Recipients</span><span style="white-space:normal">#ops-teams · 2 people</span></span>
+<span role="cell"><span class="sy-cell-label">Last alert</span>open since 13:41</span>
+<span role="cell"><span class="sy-cell-label">Enabled</span><label class="sy-check"><input type="checkbox" checked><span class="sy-sr">enabled</span></label></span></a><a class="sy-tr" role="row" href="#rule">
+<span role="cell" class="cell-stack"><span class="sy-cell-label">Rule</span><span class="strong">API key expiring</span><small>tollbooth.api_key.expiring</small></span>
+<span role="cell"><span class="sy-cell-label">Product</span><span class="fm-prod"><svg class="mk-mark" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="3" height="16" style="fill:var(--sy-text)"></rect><rect x="5" y="6" width="18" height="5" style="fill:var(--sy-accent)"></rect><path d="M8 6h3l-2.5 5h-3zM15 6h3l-2.5 5h-3z" style="fill:var(--sy-side)"></path></svg>tollbooth</span></span>
+<span role="cell"><span class="sy-cell-label">Condition</span><span style="white-space:normal">≤ 14 days left</span></span>
+<span role="cell"><span class="sy-cell-label">Severity</span><span class="sy-badge info">INFO</span></span>
+<span role="cell"><span class="sy-cell-label">Recipients</span><span style="white-space:normal">support@acme.example</span></span>
+<span role="cell"><span class="sy-cell-label">Last alert</span>open since 08:00</span>
+<span role="cell"><span class="sy-cell-label">Enabled</span><label class="sy-check"><input type="checkbox" checked><span class="sy-sr">enabled</span></label></span></a><a class="sy-tr" role="row" href="#rule">
+<span role="cell" class="cell-stack"><span class="sy-cell-label">Rule</span><span class="strong">Job failed</span><small>headway.job.failed</small></span>
+<span role="cell"><span class="sy-cell-label">Product</span><span class="fm-prod"><svg class="mk-mark" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" style="fill:none;stroke:var(--sy-text);stroke-width:2"></rect><path d="M12 7v5h5" style="fill:none;stroke:var(--sy-accent);stroke-width:2.4"></path></svg>headway</span></span>
+<span role="cell"><span class="sy-cell-label">Condition</span><span style="white-space:normal">≥ 1</span></span>
+<span role="cell"><span class="sy-cell-label">Severity</span><span class="sy-badge warning">WARNING</span></span>
+<span role="cell"><span class="sy-cell-label">Recipients</span><span style="white-space:normal">suite admins</span></span>
+<span role="cell"><span class="sy-cell-label">Last alert</span>open since 06:04</span>
+<span role="cell"><span class="sy-cell-label">Enabled</span><label class="sy-check"><input type="checkbox" checked><span class="sy-sr">enabled</span></label></span></a><a class="sy-tr" role="row" href="#rule">
+<span role="cell" class="cell-stack"><span class="sy-cell-label">Rule</span><span class="strong">Run missed</span><small>headway.run.missed</small></span>
+<span role="cell"><span class="sy-cell-label">Product</span><span class="fm-prod"><svg class="mk-mark" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" style="fill:none;stroke:var(--sy-text);stroke-width:2"></rect><path d="M12 7v5h5" style="fill:none;stroke:var(--sy-accent);stroke-width:2.4"></path></svg>headway</span></span>
+<span role="cell"><span class="sy-cell-label">Condition</span><span style="white-space:normal">≥ 1</span></span>
+<span role="cell"><span class="sy-cell-label">Severity</span><span class="sy-badge warning">WARNING</span></span>
+<span role="cell"><span class="sy-cell-label">Recipients</span><span style="white-space:normal">suite admins</span></span>
+<span role="cell"><span class="sy-cell-label">Last alert</span>silenced</span>
+<span role="cell"><span class="sy-cell-label">Enabled</span><label class="sy-check"><input type="checkbox" checked><span class="sy-sr">enabled</span></label></span></a><a class="sy-tr" role="row" href="#rule">
+<span role="cell" class="cell-stack"><span class="sy-cell-label">Rule</span><span class="strong sy-mu">Breaking change at deploy</span><small>tollbooth.deploy.breaking_change</small></span>
+<span role="cell"><span class="sy-cell-label">Product</span><span class="fm-prod"><svg class="mk-mark" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="3" height="16" style="fill:var(--sy-text)"></rect><rect x="5" y="6" width="18" height="5" style="fill:var(--sy-accent)"></rect><path d="M8 6h3l-2.5 5h-3zM15 6h3l-2.5 5h-3z" style="fill:var(--sy-side)"></path></svg>tollbooth</span></span>
+<span role="cell"><span class="sy-cell-label">Condition</span><span style="white-space:normal">≥ 1</span></span>
+<span role="cell"><span class="sy-cell-label">Severity</span><span class="sy-badge info">INFO</span></span>
+<span role="cell"><span class="sy-cell-label">Recipients</span><span style="white-space:normal">—</span></span>
+<span role="cell"><span class="sy-cell-label">Last alert</span>never</span>
+<span role="cell"><span class="sy-cell-label">Enabled</span><label class="sy-check"><input type="checkbox"><span class="sy-sr">enabled</span></label></span></a>
+</div>
+</div>
+<div class="sy-foot"><span>no rule exists after install: Flagman sends nothing until someone creates one</span></div>
+</section>
+</main>
+</div>
+</div><div class="mk-sec" style="padding-top:0"><div class="mk-ask"><b>To decide:</b><ol><li>Decided: no rule is created at install. Offer “suggested rules” from the installed products, added in one click (proposed)?</li></ol></div></div><section class="mk-sec" id="rule"><h2>4 · Rule editor <span class="mk-pill">/switchyard/flagman/rules/{id}</span></h2><p>The alert type comes from the catalog of installed products; filters offer real choices (endpoints, workflows, jobs). Recipients mix users or roles, free addresses and channels. A sentence restates the rule in words, and the side shows its recent alerts.</p></section><div class="mk-frame">
+<header class="sy-bar">
+<a class="sy-bar-brand" href="#alerts"><svg class="mk-mark" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke-width="1.6" aria-hidden="true"><path d="M1 4h14M1 12h6c3 0 5-8 8-8" style="stroke:var(--sy-accent)"></path><path d="M1 12h14" style="stroke:var(--sy-edge)"></path></svg>SWITCHYARD</a>
+<details class="sy-launcher" data-menu><summary class="sy-launch"><svg class="sy-icon sm" aria-hidden="true"><use href="#grid"></use></svg>Products</summary><div class="sy-menu" role="menu" aria-label="Products"><div class="lbl">Installed products</div>
+<a href="#alerts" role="menuitem"><img class="mk-mark" src="../../../fluxx/favicon.png" width="24" height="24" alt="" style="border-radius:4px"><span style="display:flex;flex-direction:column;gap:2px"><b style="font-weight:600">fluxx</b><small class="sy-mu">1 run in progress · 1 failed</small></span></a>
+<a href="#alerts" role="menuitem"><svg class="mk-mark" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="3" height="16" style="fill:var(--sy-text)"></rect><rect x="5" y="6" width="18" height="5" style="fill:var(--sy-accent)"></rect><path d="M8 6h3l-2.5 5h-3zM15 6h3l-2.5 5h-3z" style="fill:var(--sy-side)"></path></svg><span style="display:flex;flex-direction:column;gap:2px"><b style="font-weight:600">tollbooth</b><small class="sy-mu">error rate 7.9 % on catalog</small></span></a>
+<a href="#alerts" role="menuitem"><svg class="mk-mark" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" style="fill:none;stroke:var(--sy-text);stroke-width:2"></rect><path d="M12 7v5h5" style="fill:none;stroke:var(--sy-accent);stroke-width:2.4"></path></svg><span style="display:flex;flex-direction:column;gap:2px"><b style="font-weight:600">headway</b><small class="sy-mu">next run 14:08 · 1 missed</small></span></a>
+<a href="#alerts" role="menuitem" aria-current="page"><svg class="mk-mark" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="2" width="2.5" height="20" style="fill:var(--sy-text)"></rect><path d="M6.5 3h14l-3.5 5 3.5 5h-14z" style="fill:var(--sy-accent)"></path></svg><span style="display:flex;flex-direction:column;gap:2px"><b style="font-weight:600">flagman</b><small class="sy-mu">2 critical alerts open</small></span></a></div></details>
+<a class="sy-bar-search" href="#alerts"><svg class="sy-icon sm" aria-hidden="true"><use href="#search"></use></svg>Search the suite<kbd>Ctrl K</kbd></a>
+<a class="sy-bar-alerts" href="#alerts"><span class="sy-dot bad"></span>2 critical</a>
+<a class="sy-bar-health" href="#health"><span class="sy-dot warning"></span>4 warnings</a>
+<details class="sy-user" data-menu><summary class="sy-bar-user"><span class="sy-avatar">OP</span>ops@demo.test</summary></details>
+</header>
+<div class="sy-app">
+<nav class="sy-side" aria-label="flagman">
+<a class="sy-brand" href="#alerts"><svg class="mk-mark" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="2" width="2.5" height="20" style="fill:var(--sy-text)"></rect><path d="M6.5 3h14l-3.5 5 3.5 5h-14z" style="fill:var(--sy-accent)"></path></svg><span>flagman</span></a>
+<a class="sy-nav" href="#alerts"><svg class="sy-icon" aria-hidden="true"><use href="#flag"></use></svg>Alerts<span class="count bad">2</span></a>
+<a class="sy-nav on" href="#rules" aria-current="page"><svg class="sy-icon" aria-hidden="true"><use href="#sliders"></use></svg>Rules<span class="count">10</span></a>
+<a class="sy-nav" href="#silences"><svg class="sy-icon" aria-hidden="true"><use href="#mute"></use></svg>Silences<span class="count">1</span></a>
+<a class="sy-nav" href="#channels"><svg class="sy-icon" aria-hidden="true"><use href="#send"></use></svg>Channels<span class="count warning">1</span></a>
+<a class="sy-nav" href="#health"><svg class="sy-icon" aria-hidden="true"><use href="#pulse"></use></svg>Health<span class="count warning">1</span></a>
+<div class="sy-side-foot">
+<div class="state"><span class="sy-dot ok"></span>evaluation · tick 12 s ago</div>
+<div>flagman 0.1 · symfony 8.2</div>
+</div>
+</nav>
+<main class="sy-main">
+<div class="sy-top"><div class="sy-crumbs"><a href="#alerts">flagman</a> <span class="slash">/</span> <a href="#rules">rules</a> <span class="slash">/</span> <span class="here">API error rate</span></div><span class="sy-env" style="margin-left:auto"><span class="sy-dot running"></span>prod</span></div>
+<div class="sy-head">
+<div><h1>API error rate</h1><div class="sub">created by admin@demo.test on 2026-11-20 · last changed 2026-11-26</div></div>
+<div class="sy-actions"><button class="sy-btn" type="button">Duplicate</button><button class="sy-btn dng" type="button">Delete</button></div>
+</div>
+<div class="mk-cols">
+<section class="sy-panel sy-form-panel" style="max-width:none">
+<div class="sy-ph"><h2>Rule</h2></div>
+<form class="sy-form" style="padding:18px 20px">
+<div class="sy-field"><label>Name</label><input value="API error rate"></div>
+<div class="sy-field"><label>Alert type</label><select><optgroup label="tollbooth"><option selected>tollbooth.endpoint.error_rate · 5xx rate on an endpoint (state)</option><option>tollbooth.endpoint.latency · p95 latency on an endpoint (state)</option><option>tollbooth.consumer.quota · consumer near its quota (state)</option></optgroup><optgroup label="fluxx"><option>fluxx.run.failed · run failed (event)</option></optgroup><optgroup label="headway"><option>headway.job.failed · job failed (event)</option></optgroup></select><small>the catalog of what installed products can emit · this one is a <b>state</b>: asked again every minute</small></div>
+<div class="sy-field"><label>Filters</label>
+<div class="sy-kv" style="grid-template-columns:110px minmax(0,1fr);align-items:center">
+<span>endpoint</span><span class="fm-picks"><span class="sy-chip fm-pick on">GET /catalog/products ×</span><span class="sy-chip fm-pick on">GET /catalog/categories ×</span><span class="sy-chip fm-pick">+ add</span></span>
+<span>consumer</span><span class="fm-picks"><span class="sy-chip fm-pick">any</span></span>
+</div><small>real choices from tollbooth: its endpoints and consumers</small></div>
+<div class="sy-field"><label>Condition</label>
+<div class="fm-inline">5xx rate above <input value="5" style="width:64px"> % for at least <input value="5 min" style="width:90px"></div>
+<small>a state alert opens once the state has lasted this long, and resolves itself when it is ok again</small></div>
+<div class="sy-field"><label>Severity</label><div class="sy-segs" role="group"><button class="sy-seg" type="button">info</button><button class="sy-seg" type="button">warning</button><button class="sy-seg" type="button" aria-pressed="true">critical</button></div></div>
+<div class="sy-field"><label>Grouping</label><div class="sy-segs" role="group"><button class="sy-seg" type="button" aria-pressed="true">one alert per endpoint</button><button class="sy-seg" type="button">one alert for the rule</button></div></div>
+<div class="sy-field"><label>Recipients</label>
+<div class="sy-kv" style="grid-template-columns:110px minmax(0,1fr);align-items:center">
+<span>users</span><span class="fm-picks"><span class="sy-chip fm-pick on">ops@demo.test ×</span><span class="sy-chip fm-pick on">role: tollbooth operators ×</span><span class="sy-chip fm-pick">+ user or role</span></span>
+<span>emails</span><span class="fm-picks"><span class="sy-chip fm-pick on">oncall@demo.test ×</span><span class="sy-chip fm-pick">+ address</span></span>
+<span>channels</span><span class="fm-picks"><label class="sy-check"><input type="checkbox" checked>ops_teams <span class="sy-mu">· teams</span></label><label class="sy-check"><input type="checkbox">slack_dev <span class="sy-mu">· slack</span></label><label class="sy-check"><input type="checkbox">pager_webhook <span class="sy-mu">· webhook</span></label></span>
+</div><small>users get it according to their own preferences, except critical alerts · emails and channels always get it</small></div>
+<label class="sy-switch"><input type="checkbox" checked><span class="knob"></span><span class="txt"><b>Send when resolved</b><small>“back to normal after 42 min”, on the same recipients</small></span></label>
+<div class="sy-form-actions"><button class="sy-btn pri" type="button">Save the rule</button><a class="sy-btn ghost" href="#rules">Cancel</a></div>
+</form>
+</section>
+<div>
+<section class="sy-panel">
+<div class="sy-ph"><h2>In words</h2></div>
+<div style="padding:16px 20px;font-size:14px;line-height:1.6">When a <b>tollbooth</b> endpoint among <b>GET /catalog/products, GET /catalog/categories</b> has a 5xx rate above <b>5 %</b> for <b>5 minutes</b>, open one <b>critical</b> alert per endpoint and notify <b>#ops-teams</b>, <b>ops@demo.test</b>, <b>tollbooth operators</b> and <b>oncall@demo.test</b>; tell them again when it is back to normal.</div>
+</section>
+<section class="sy-panel">
+<div class="sy-ph"><h2>Last 30 days <small>alerts from this rule</small></h2></div>
+<div class="sy-feed">
+<div class="sy-feed-row"><time>11-28</time><span class="sy-dot bad"></span><span><a href="#alert-detail">GET /catalog/products · open since 13:41</a></span></div>
+<div class="sy-feed-row"><time>11-24</time><span class="sy-dot ok"></span><span>GET /catalog/products · 18 min</span></div>
+<div class="sy-feed-row"><time>11-21</time><span class="sy-dot ok"></span><span>GET /catalog/categories · 7 min</span></div>
+</div>
+</section>
+</div>
+</div>
+</main>
+</div>
+</div><div class="mk-sec" style="padding-top:0"><div class="mk-ask"><b>To decide:</b><ol><li>Thresholds of states (Tollbooth's error rate here): set in the rule (shown,) or fixed by the product?</li><li>Recipients by role (“tollbooth operators”) as well as by user (shown)?</li><li>Decided: no escalation for now.</li></ol></div></div><section class="mk-sec" id="silences"><h2>5 · Silences <span class="mk-pill">/switchyard/flagman/silences</span></h2><p>Create a silence for everything, a rule or one alert, until a time, with a required reason; see the active and past ones and end one now.</p></section><div class="mk-frame">
+<header class="sy-bar">
+<a class="sy-bar-brand" href="#alerts"><svg class="mk-mark" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke-width="1.6" aria-hidden="true"><path d="M1 4h14M1 12h6c3 0 5-8 8-8" style="stroke:var(--sy-accent)"></path><path d="M1 12h14" style="stroke:var(--sy-edge)"></path></svg>SWITCHYARD</a>
+<details class="sy-launcher" data-menu><summary class="sy-launch"><svg class="sy-icon sm" aria-hidden="true"><use href="#grid"></use></svg>Products</summary><div class="sy-menu" role="menu" aria-label="Products"><div class="lbl">Installed products</div>
+<a href="#alerts" role="menuitem"><img class="mk-mark" src="../../../fluxx/favicon.png" width="24" height="24" alt="" style="border-radius:4px"><span style="display:flex;flex-direction:column;gap:2px"><b style="font-weight:600">fluxx</b><small class="sy-mu">1 run in progress · 1 failed</small></span></a>
+<a href="#alerts" role="menuitem"><svg class="mk-mark" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="3" height="16" style="fill:var(--sy-text)"></rect><rect x="5" y="6" width="18" height="5" style="fill:var(--sy-accent)"></rect><path d="M8 6h3l-2.5 5h-3zM15 6h3l-2.5 5h-3z" style="fill:var(--sy-side)"></path></svg><span style="display:flex;flex-direction:column;gap:2px"><b style="font-weight:600">tollbooth</b><small class="sy-mu">error rate 7.9 % on catalog</small></span></a>
+<a href="#alerts" role="menuitem"><svg class="mk-mark" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" style="fill:none;stroke:var(--sy-text);stroke-width:2"></rect><path d="M12 7v5h5" style="fill:none;stroke:var(--sy-accent);stroke-width:2.4"></path></svg><span style="display:flex;flex-direction:column;gap:2px"><b style="font-weight:600">headway</b><small class="sy-mu">next run 14:08 · 1 missed</small></span></a>
+<a href="#alerts" role="menuitem" aria-current="page"><svg class="mk-mark" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="2" width="2.5" height="20" style="fill:var(--sy-text)"></rect><path d="M6.5 3h14l-3.5 5 3.5 5h-14z" style="fill:var(--sy-accent)"></path></svg><span style="display:flex;flex-direction:column;gap:2px"><b style="font-weight:600">flagman</b><small class="sy-mu">2 critical alerts open</small></span></a></div></details>
+<a class="sy-bar-search" href="#alerts"><svg class="sy-icon sm" aria-hidden="true"><use href="#search"></use></svg>Search the suite<kbd>Ctrl K</kbd></a>
+<a class="sy-bar-alerts" href="#alerts"><span class="sy-dot bad"></span>2 critical</a>
+<a class="sy-bar-health" href="#health"><span class="sy-dot warning"></span>4 warnings</a>
+<details class="sy-user" data-menu><summary class="sy-bar-user"><span class="sy-avatar">OP</span>ops@demo.test</summary></details>
+</header>
+<div class="sy-app">
+<nav class="sy-side" aria-label="flagman">
+<a class="sy-brand" href="#alerts"><svg class="mk-mark" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="2" width="2.5" height="20" style="fill:var(--sy-text)"></rect><path d="M6.5 3h14l-3.5 5 3.5 5h-14z" style="fill:var(--sy-accent)"></path></svg><span>flagman</span></a>
+<a class="sy-nav" href="#alerts"><svg class="sy-icon" aria-hidden="true"><use href="#flag"></use></svg>Alerts<span class="count bad">2</span></a>
+<a class="sy-nav" href="#rules"><svg class="sy-icon" aria-hidden="true"><use href="#sliders"></use></svg>Rules<span class="count">10</span></a>
+<a class="sy-nav on" href="#silences" aria-current="page"><svg class="sy-icon" aria-hidden="true"><use href="#mute"></use></svg>Silences<span class="count">1</span></a>
+<a class="sy-nav" href="#channels"><svg class="sy-icon" aria-hidden="true"><use href="#send"></use></svg>Channels<span class="count warning">1</span></a>
+<a class="sy-nav" href="#health"><svg class="sy-icon" aria-hidden="true"><use href="#pulse"></use></svg>Health<span class="count warning">1</span></a>
+<div class="sy-side-foot">
+<div class="state"><span class="sy-dot ok"></span>evaluation · tick 12 s ago</div>
+<div>flagman 0.1 · symfony 8.2</div>
+</div>
+</nav>
+<main class="sy-main">
+<div class="sy-top"><div class="sy-crumbs"><a href="#alerts">flagman</a> <span class="slash">/</span> <span class="here">silences</span></div><span class="sy-env" style="margin-left:auto"><span class="sy-dot running"></span>prod</span></div>
+<div class="sy-head">
+<div><h1>Silences</h1><div class="sub">silenced alerts still open and resolve; they only send nothing</div></div>
+</div>
+<div class="mk-cols">
+<section class="sy-panel sy-form-panel" style="max-width:none">
+<div class="sy-ph"><h2>New silence</h2></div>
+<form class="sy-form" style="padding:18px 20px">
+<div class="sy-field"><label>Silence</label><div class="sy-segs" role="group"><button class="sy-seg" type="button">everything</button><button class="sy-seg" type="button" aria-pressed="true">a rule</button><button class="sy-seg" type="button">one alert</button></div></div>
+<div class="sy-field"><label>Rule</label><select><option>Run missed · headway</option><option>Job failed · headway</option></select></div>
+<div class="sy-field"><label>Until</label><div class="sy-segs" role="group"><button class="sy-seg" type="button">1 h</button><button class="sy-seg" type="button" aria-pressed="true">today 16:00</button><button class="sy-seg" type="button">tomorrow 08:00</button><button class="sy-seg" type="button">date…</button></div></div>
+<div class="sy-field"><label>Reason</label><input value="ERP maintenance, exports paused"><small>required · shown on the silenced alerts</small></div>
+<div class="sy-form-actions"><button class="sy-btn pri" type="button"><svg class="sy-icon sm" aria-hidden="true"><use href="#mute"></use></svg>Silence</button></div>
+</form>
+</section>
+<div>
+<section class="sy-panel">
+<div class="sy-ph"><h2>Active <small>1</small></h2></div>
+<div class="sy-table-wrap"><div class="sy-table" role="table" style="--cols:minmax(160px,1fr) minmax(160px,1.2fr) 110px 90px 90px;--min:640px">
+<div class="sy-tr head" role="row"><span role="columnheader">Scope</span><span role="columnheader">Reason · by</span><span role="columnheader">Until</span><span role="columnheader">Held back</span><span role="columnheader"></span></div>
+<div class="sy-tr" role="row"><span role="cell" class="cell-stack"><span class="sy-cell-label">Scope</span><span class="strong">rule · Run missed</span><small><span class="fm-prod"><svg class="mk-mark" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" style="fill:none;stroke:var(--sy-text);stroke-width:2"></rect><path d="M12 7v5h5" style="fill:none;stroke:var(--sy-accent);stroke-width:2.4"></path></svg>headway</span></small></span>
+<span role="cell" class="cell-stack"><span class="sy-cell-label">Reason</span><span>ERP maintenance, exports paused</span><small>admin@demo.test · 13:50</small></span>
+<span role="cell" class="cell-stack"><span class="sy-cell-label">Until</span><span>today 16:00</span><small>in 1 h 54</small></span>
+<span role="cell"><span class="sy-cell-label">Held back</span>1 alert</span>
+<span role="cell"><span class="sy-cell-label"></span><button class="sy-btn sm" type="button">End now</button></span></div>
+</div></div>
+</section>
+<section class="sy-panel">
+<div class="sy-ph"><h2>Past <small>30 days</small></h2></div>
+<div class="sy-feed">
+<div class="sy-feed-row"><time>11-25</time><span class="sy-dot off"></span><span><b>everything</b> · 22:00 → 23:30 · deploy 4.12 · admin@demo.test · 6 alerts held back</span></div>
+<div class="sy-feed-row"><time>11-19</time><span class="sy-dot off"></span><span><b>alert</b> API key expiring · partner-sandbox · until expiry · ops@demo.test · ended by hand</span></div>
+</div>
+</section>
+</div>
+</div>
+</main>
+</div>
+</div><div class="mk-sec" style="padding-top:0"><div class="mk-ask"><b>To decide:</b><ol><li>Also offer “Silence…” from the alert page prefilled with that alert (proposed)?</li></ol></div></div><section class="mk-sec" id="channels"><h2>6 · Channels <span class="mk-pill">/switchyard/flagman/channels</span></h2><p>Channels are declared in configuration with a Notifier DSN from the environment; the screen lists them, shows the last delivery and offers <b>Send a test</b>. Email is always there through the host's Mailer.</p></section><div class="mk-frame">
+<header class="sy-bar">
+<a class="sy-bar-brand" href="#alerts"><svg class="mk-mark" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke-width="1.6" aria-hidden="true"><path d="M1 4h14M1 12h6c3 0 5-8 8-8" style="stroke:var(--sy-accent)"></path><path d="M1 12h14" style="stroke:var(--sy-edge)"></path></svg>SWITCHYARD</a>
+<details class="sy-launcher" data-menu><summary class="sy-launch"><svg class="sy-icon sm" aria-hidden="true"><use href="#grid"></use></svg>Products</summary><div class="sy-menu" role="menu" aria-label="Products"><div class="lbl">Installed products</div>
+<a href="#alerts" role="menuitem"><img class="mk-mark" src="../../../fluxx/favicon.png" width="24" height="24" alt="" style="border-radius:4px"><span style="display:flex;flex-direction:column;gap:2px"><b style="font-weight:600">fluxx</b><small class="sy-mu">1 run in progress · 1 failed</small></span></a>
+<a href="#alerts" role="menuitem"><svg class="mk-mark" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="3" height="16" style="fill:var(--sy-text)"></rect><rect x="5" y="6" width="18" height="5" style="fill:var(--sy-accent)"></rect><path d="M8 6h3l-2.5 5h-3zM15 6h3l-2.5 5h-3z" style="fill:var(--sy-side)"></path></svg><span style="display:flex;flex-direction:column;gap:2px"><b style="font-weight:600">tollbooth</b><small class="sy-mu">error rate 7.9 % on catalog</small></span></a>
+<a href="#alerts" role="menuitem"><svg class="mk-mark" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" style="fill:none;stroke:var(--sy-text);stroke-width:2"></rect><path d="M12 7v5h5" style="fill:none;stroke:var(--sy-accent);stroke-width:2.4"></path></svg><span style="display:flex;flex-direction:column;gap:2px"><b style="font-weight:600">headway</b><small class="sy-mu">next run 14:08 · 1 missed</small></span></a>
+<a href="#alerts" role="menuitem" aria-current="page"><svg class="mk-mark" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="2" width="2.5" height="20" style="fill:var(--sy-text)"></rect><path d="M6.5 3h14l-3.5 5 3.5 5h-14z" style="fill:var(--sy-accent)"></path></svg><span style="display:flex;flex-direction:column;gap:2px"><b style="font-weight:600">flagman</b><small class="sy-mu">2 critical alerts open</small></span></a></div></details>
+<a class="sy-bar-search" href="#alerts"><svg class="sy-icon sm" aria-hidden="true"><use href="#search"></use></svg>Search the suite<kbd>Ctrl K</kbd></a>
+<a class="sy-bar-alerts" href="#alerts"><span class="sy-dot bad"></span>2 critical</a>
+<a class="sy-bar-health" href="#health"><span class="sy-dot warning"></span>4 warnings</a>
+<details class="sy-user" data-menu><summary class="sy-bar-user"><span class="sy-avatar">OP</span>ops@demo.test</summary></details>
+</header>
+<div class="sy-app">
+<nav class="sy-side" aria-label="flagman">
+<a class="sy-brand" href="#alerts"><svg class="mk-mark" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="2" width="2.5" height="20" style="fill:var(--sy-text)"></rect><path d="M6.5 3h14l-3.5 5 3.5 5h-14z" style="fill:var(--sy-accent)"></path></svg><span>flagman</span></a>
+<a class="sy-nav" href="#alerts"><svg class="sy-icon" aria-hidden="true"><use href="#flag"></use></svg>Alerts<span class="count bad">2</span></a>
+<a class="sy-nav" href="#rules"><svg class="sy-icon" aria-hidden="true"><use href="#sliders"></use></svg>Rules<span class="count">10</span></a>
+<a class="sy-nav" href="#silences"><svg class="sy-icon" aria-hidden="true"><use href="#mute"></use></svg>Silences<span class="count">1</span></a>
+<a class="sy-nav on" href="#channels" aria-current="page"><svg class="sy-icon" aria-hidden="true"><use href="#send"></use></svg>Channels<span class="count warning">1</span></a>
+<a class="sy-nav" href="#health"><svg class="sy-icon" aria-hidden="true"><use href="#pulse"></use></svg>Health<span class="count warning">1</span></a>
+<div class="sy-side-foot">
+<div class="state"><span class="sy-dot ok"></span>evaluation · tick 12 s ago</div>
+<div>flagman 0.1 · symfony 8.2</div>
+</div>
+</nav>
+<main class="sy-main">
+<div class="sy-top"><div class="sy-crumbs"><a href="#alerts">flagman</a> <span class="slash">/</span> <span class="here">channels</span></div><span class="sy-env" style="margin-left:auto"><span class="sy-dot running"></span>prod</span></div>
+<div class="sy-head">
+<div><h1>Channels</h1><div class="sub">4 channels · declared in configuration, their secrets stay in the environment</div></div>
+</div>
+<div class="sy-notice bad"><span class="sy-dot bad"></span><div><b>slack_dev failed its last 3 sends</b> (channel_not_found). 1 notification was not delivered: <a href="#alert-detail">Workflow fails · orders_sync</a>.</div></div>
+<section class="sy-panel">
+<div class="sy-table-wrap"><div class="sy-table" role="table" style="--cols:minmax(170px,1fr) minmax(240px,1.4fr) 90px minmax(220px,1.4fr) 150px;--min:980px">
+<div class="sy-tr head" role="row"><span role="columnheader">Channel · transport</span><span role="columnheader">Config</span><span role="columnheader">Used by</span><span role="columnheader">Last delivery</span><span role="columnheader"></span></div>
+<div class="sy-tr" role="row">
+<span role="cell" class="cell-stack"><span class="sy-cell-label">Channel</span><span class="strong">email</span><small>mailer</small></span>
+<span role="cell"><span class="sy-cell-label">Config</span><span class="sy-m" style="white-space:normal">host Mailer · from alerts@demo.test</span></span>
+<span role="cell"><span class="sy-cell-label">Used by</span>7 rules</span>
+<span role="cell"><span class="sy-cell-label">Last delivery</span><span class="sy-dot ok"></span> <span style="white-space:normal">today 14:01 · sent</span></span>
+<span role="cell"><span class="sy-cell-label"></span><button class="sy-btn sm" type="button" style="white-space:nowrap"><svg class="sy-icon sm" aria-hidden="true"><use href="#send"></use></svg>Send a test</button></span></div><div class="sy-tr" role="row">
+<span role="cell" class="cell-stack"><span class="sy-cell-label">Channel</span><span class="strong">ops_teams</span><small>microsoft teams</small></span>
+<span role="cell"><span class="sy-cell-label">Config</span><span class="sy-m" style="white-space:normal">FLAGMAN_TEAMS_OPS_DSN</span></span>
+<span role="cell"><span class="sy-cell-label">Used by</span>3 rules</span>
+<span role="cell"><span class="sy-cell-label">Last delivery</span><span class="sy-dot ok"></span> <span style="white-space:normal">today 13:41 · sent</span></span>
+<span role="cell"><span class="sy-cell-label"></span><button class="sy-btn sm" type="button" style="white-space:nowrap"><svg class="sy-icon sm" aria-hidden="true"><use href="#send"></use></svg>Send a test</button></span></div><div class="sy-tr bad" role="row">
+<span role="cell" class="cell-stack"><span class="sy-cell-label">Channel</span><span class="strong">slack_dev</span><small>slack</small></span>
+<span role="cell"><span class="sy-cell-label">Config</span><span class="sy-m" style="white-space:normal">FLAGMAN_SLACK_DEV_DSN</span></span>
+<span role="cell"><span class="sy-cell-label">Used by</span>1 rule</span>
+<span role="cell"><span class="sy-cell-label">Last delivery</span><span class="sy-dot bad"></span> <span style="white-space:normal">today 13:31 · failed 3 times: channel_not_found</span></span>
+<span role="cell"><span class="sy-cell-label"></span><button class="sy-btn sm" type="button" style="white-space:nowrap"><svg class="sy-icon sm" aria-hidden="true"><use href="#send"></use></svg>Send a test</button></span></div><div class="sy-tr" role="row">
+<span role="cell" class="cell-stack"><span class="sy-cell-label">Channel</span><span class="strong">pager_webhook</span><small>webhook</small></span>
+<span role="cell"><span class="sy-cell-label">Config</span><span class="sy-m" style="white-space:normal">FLAGMAN_PAGER_WEBHOOK_URL · through signalbox if installed</span></span>
+<span role="cell"><span class="sy-cell-label">Used by</span>0 rules</span>
+<span role="cell"><span class="sy-cell-label">Last delivery</span><span class="sy-dot neutral"></span> <span style="white-space:normal">never used</span></span>
+<span role="cell"><span class="sy-cell-label"></span><button class="sy-btn sm" type="button" style="white-space:nowrap"><svg class="sy-icon sm" aria-hidden="true"><use href="#send"></use></svg>Send a test</button></span></div>
+</div></div>
+<div class="sy-foot"><span>users and free email addresses are chosen in each rule; only chat and webhook targets are declared here</span></div>
+</section>
+<section class="sy-panel">
+<div class="sy-ph"><h2>Adding a channel <small>config/packages/flagman.yaml</small></h2></div>
+<pre class="sy-code" style="margin:0;padding:16px 20px">flagman:
+    channels:
+        ops_teams: '%env(FLAGMAN_TEAMS_OPS_DSN)%'     # microsoftteams://…
+        slack_dev: '%env(FLAGMAN_SLACK_DEV_DSN)%'     # slack://TOKEN@default?channel=dev-alerts
+        pager_webhook: '%env(FLAGMAN_PAGER_WEBHOOK_URL)%'</pre>
+</section>
+</main>
+</div>
+</div><div class="mk-sec" style="padding-top:0"><div class="mk-ask"><b>To decide:</b><ol><li>Channels from configuration only (shown, secrets out of the DB), or also created from this screen with an encrypted secret?</li></ol></div></div><section class="mk-sec" id="me"><h2>7 · My notifications <span class="mk-pill">/switchyard/me/notifications</span></h2><p>Per-user preferences, reached from the user menu of the suite bar (a kit page that Flagman fills). Minimum severity, muted products, delivery. Critical alerts always get through. The side shows what the user would receive.</p></section><div class="mk-frame">
+<header class="sy-bar">
+<a class="sy-bar-brand" href="#alerts"><svg class="mk-mark" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke-width="1.6" aria-hidden="true"><path d="M1 4h14M1 12h6c3 0 5-8 8-8" style="stroke:var(--sy-accent)"></path><path d="M1 12h14" style="stroke:var(--sy-edge)"></path></svg>SWITCHYARD</a>
+<details class="sy-launcher" data-menu><summary class="sy-launch"><svg class="sy-icon sm" aria-hidden="true"><use href="#grid"></use></svg>Products</summary><div class="sy-menu" role="menu" aria-label="Products"><div class="lbl">Installed products</div>
+<a href="#alerts" role="menuitem"><img class="mk-mark" src="../../../fluxx/favicon.png" width="24" height="24" alt="" style="border-radius:4px"><span style="display:flex;flex-direction:column;gap:2px"><b style="font-weight:600">fluxx</b><small class="sy-mu">1 run in progress · 1 failed</small></span></a>
+<a href="#alerts" role="menuitem"><svg class="mk-mark" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="3" height="16" style="fill:var(--sy-text)"></rect><rect x="5" y="6" width="18" height="5" style="fill:var(--sy-accent)"></rect><path d="M8 6h3l-2.5 5h-3zM15 6h3l-2.5 5h-3z" style="fill:var(--sy-side)"></path></svg><span style="display:flex;flex-direction:column;gap:2px"><b style="font-weight:600">tollbooth</b><small class="sy-mu">error rate 7.9 % on catalog</small></span></a>
+<a href="#alerts" role="menuitem"><svg class="mk-mark" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" style="fill:none;stroke:var(--sy-text);stroke-width:2"></rect><path d="M12 7v5h5" style="fill:none;stroke:var(--sy-accent);stroke-width:2.4"></path></svg><span style="display:flex;flex-direction:column;gap:2px"><b style="font-weight:600">headway</b><small class="sy-mu">next run 14:08 · 1 missed</small></span></a>
+<a href="#alerts" role="menuitem" aria-current="page"><svg class="mk-mark" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="2" width="2.5" height="20" style="fill:var(--sy-text)"></rect><path d="M6.5 3h14l-3.5 5 3.5 5h-14z" style="fill:var(--sy-accent)"></path></svg><span style="display:flex;flex-direction:column;gap:2px"><b style="font-weight:600">flagman</b><small class="sy-mu">2 critical alerts open</small></span></a></div></details>
+<a class="sy-bar-search" href="#alerts"><svg class="sy-icon sm" aria-hidden="true"><use href="#search"></use></svg>Search the suite<kbd>Ctrl K</kbd></a>
+<a class="sy-bar-alerts" href="#alerts"><span class="sy-dot bad"></span>2 critical</a>
+<a class="sy-bar-health" href="#health"><span class="sy-dot warning"></span>4 warnings</a>
+<details class="sy-user" data-menu><summary class="sy-bar-user"><span class="sy-avatar">OP</span>ops@demo.test</summary></details>
+</header>
+<div class="sy-app">
+<nav class="sy-side" aria-label="flagman">
+<a class="sy-brand" href="#alerts"><svg class="mk-mark" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="2" width="2.5" height="20" style="fill:var(--sy-text)"></rect><path d="M6.5 3h14l-3.5 5 3.5 5h-14z" style="fill:var(--sy-accent)"></path></svg><span>flagman</span></a>
+<a class="sy-nav on" href="#alerts" aria-current="page"><svg class="sy-icon" aria-hidden="true"><use href="#flag"></use></svg>Alerts<span class="count bad">2</span></a>
+<a class="sy-nav" href="#rules"><svg class="sy-icon" aria-hidden="true"><use href="#sliders"></use></svg>Rules<span class="count">10</span></a>
+<a class="sy-nav" href="#silences"><svg class="sy-icon" aria-hidden="true"><use href="#mute"></use></svg>Silences<span class="count">1</span></a>
+<a class="sy-nav" href="#channels"><svg class="sy-icon" aria-hidden="true"><use href="#send"></use></svg>Channels<span class="count warning">1</span></a>
+<a class="sy-nav" href="#health"><svg class="sy-icon" aria-hidden="true"><use href="#pulse"></use></svg>Health<span class="count warning">1</span></a>
+<div class="sy-side-foot">
+<div class="state"><span class="sy-dot ok"></span>evaluation · tick 12 s ago</div>
+<div>flagman 0.1 · symfony 8.2</div>
+</div>
+</nav>
+<main class="sy-main">
+<div class="sy-top"><div class="sy-crumbs"><a href="#me">switchyard</a> <span class="slash">/</span> <a href="#me">my account</a> <span class="slash">/</span> <span class="here">notifications</span></div><span class="sy-env" style="margin-left:auto"><span class="sy-dot running"></span>prod</span></div>
+<div class="sy-head">
+<div><h1>My notifications</h1><div class="sub">admin@demo.test · applies whenever a rule sends to you · from the user menu of the suite bar</div></div>
+</div>
+<div class="mk-cols">
+<section class="sy-panel sy-form-panel" style="max-width:none">
+<div class="sy-ph"><h2>Preferences</h2></div>
+<form class="sy-form" style="padding:18px 20px">
+<div class="sy-field"><label>Send me</label><div class="sy-segs" role="group"><button class="sy-seg" type="button">everything</button><button class="sy-seg" type="button" aria-pressed="true">warning and above</button><button class="sy-seg" type="button">critical only</button></div><small>critical alerts always reach you</small></div>
+<div class="sy-field"><label>Mute products</label>
+<div class="fm-picks" style="gap:8px 20px"><label class="sy-check"><input type="checkbox" checked><span class="fm-prod"><img class="mk-mark" src="../../../fluxx/favicon.png" width="14" height="14" alt="" style="border-radius:4px">fluxx</span></label><label class="sy-check"><input type="checkbox"><span class="fm-prod"><svg class="mk-mark" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="3" height="16" style="fill:var(--sy-text)"></rect><rect x="5" y="6" width="18" height="5" style="fill:var(--sy-accent)"></rect><path d="M8 6h3l-2.5 5h-3zM15 6h3l-2.5 5h-3z" style="fill:var(--sy-side)"></path></svg>tollbooth</span></label><label class="sy-check"><input type="checkbox"><span class="fm-prod"><svg class="mk-mark" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" style="fill:none;stroke:var(--sy-text);stroke-width:2"></rect><path d="M12 7v5h5" style="fill:none;stroke:var(--sy-accent);stroke-width:2.4"></path></svg>headway</span></label><label class="sy-check"><input type="checkbox"><span class="fm-prod"><svg class="mk-mark" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke-width="1.6" aria-hidden="true"><path d="M1 4h14M1 12h6c3 0 5-8 8-8" style="stroke:var(--sy-accent)"></path><path d="M1 12h14" style="stroke:var(--sy-edge)"></path></svg>suite</span></label></div>
+<small>muted: non-critical alerts from that product are not sent to you</small></div>
+<div class="sy-field"><label>Delivery</label>
+<label class="sy-check"><input type="radio" name="d" checked>email to admin@demo.test</label>
+<label class="sy-check sy-mu"><input type="radio" name="d" disabled>direct message on Slack or Teams <span class="sy-tag">LATER</span></label></div>
+<div class="sy-form-actions"><button class="sy-btn pri" type="button">Save</button></div>
+</form>
+</section>
+<section class="sy-panel">
+<div class="sy-ph"><h2>Rules that send to you <small>4</small></h2></div>
+<div class="sy-feed">
+<div class="sy-feed-row" style="grid-template-columns:10px minmax(0,1fr) auto"><span class="sy-dot bad"></span><span>Any critical health check · as suite admin</span><span class="sy-mu">sent</span></div>
+<div class="sy-feed-row" style="grid-template-columns:10px minmax(0,1fr) auto"><span class="sy-dot bad"></span><span>No live worker · fluxx · as suite admin</span><span class="sy-mu">sent · critical</span></div>
+<div class="sy-feed-row" style="grid-template-columns:10px minmax(0,1fr) auto"><span class="sy-dot warning"></span><span>Workflow failed · fluxx · as fluxx admin</span><span class="sy-mu">muted</span></div>
+<div class="sy-feed-row" style="grid-template-columns:10px minmax(0,1fr) auto"><span class="sy-dot warning"></span><span>Job failed · headway · as suite admin</span><span class="sy-mu">sent</span></div>
+</div>
+<div class="sy-foot"><span>what you would get with these preferences</span></div>
+</section>
+</div>
+</main>
+</div>
+</div><div class="mk-sec" style="padding-top:0"><div class="mk-ask"><b>To decide:</b><ol><li>Page in the kit's user area (shown, path under /switchyard/me), or a Flagman page?</li></ol></div></div><section class="mk-sec" id="email"><h2>8 · Email notification <span class="mk-pill">Mailer · HTML</span></h2><p>What arrives in a mailbox when an alert opens: severity, product, title, subject with an absolute link, first and last seen, count, last message, and a link to acknowledge.</p></section><div class="fm-mail">
+<div class="fm-mail-head"><div><b>From</b> Flagman &lt;alerts@demo.test&gt;</div><div><b>To</b> ops@demo.test</div><div><b>Subject</b> [CRITICAL] fluxx · Workflow fails · orders_sync</div></div>
+<div class="fm-mail-body">
+<div class="fm-mail-band"></div>
+<p style="margin:0 0 4px;font:600 11px var(--sy-mono);color:var(--sy-bad)">CRITICAL · OPENED</p>
+<h2 style="margin:0 0 14px;font:600 20px var(--sy-sans)">Workflow fails · orders_sync</h2>
+<p style="margin:0 0 16px">2 failures in 1 hour on <a href="#alert-detail">workflow orders_sync</a> (fluxx).</p>
+<div class="sy-kv" style="margin-bottom:18px"><span>Last message</span><span>step push_erp failed: Erp\TimeoutException after 240 s</span><span>First seen</span><span>2026-11-28 13:12</span><span>Last seen</span><span>2026-11-28 13:31</span><span>Occurrences</span><span>2</span><span>Rule</span><span>Workflow failures · business</span></div>
+<p style="margin:0 0 20px"><a class="sy-btn pri" href="#alert-detail">Acknowledge</a> <a class="sy-btn" href="#alert-detail">Open the alert</a></p>
+<p style="margin:0;font-size:12px;color:var(--sy-muted)">Sent by Flagman on demo.test (prod) because a rule targets you. <a href="#me">Change my notifications</a></p>
+</div>
+</div><div class="mk-sec" style="padding-top:0"><div class="mk-ask"><b>To decide:</b><ol><li>Acknowledge from the email: one-click signed link (proposed), or open the alert and click there?</li></ol></div></div><section class="mk-sec" id="health"><h2>9 · Health <span class="mk-pill">/switchyard/flagman/health</span></h2><p>Flagman's own checks, also on the suite health page.</p></section><div class="mk-frame">
+<header class="sy-bar">
+<a class="sy-bar-brand" href="#alerts"><svg class="mk-mark" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke-width="1.6" aria-hidden="true"><path d="M1 4h14M1 12h6c3 0 5-8 8-8" style="stroke:var(--sy-accent)"></path><path d="M1 12h14" style="stroke:var(--sy-edge)"></path></svg>SWITCHYARD</a>
+<details class="sy-launcher" data-menu><summary class="sy-launch"><svg class="sy-icon sm" aria-hidden="true"><use href="#grid"></use></svg>Products</summary><div class="sy-menu" role="menu" aria-label="Products"><div class="lbl">Installed products</div>
+<a href="#alerts" role="menuitem"><img class="mk-mark" src="../../../fluxx/favicon.png" width="24" height="24" alt="" style="border-radius:4px"><span style="display:flex;flex-direction:column;gap:2px"><b style="font-weight:600">fluxx</b><small class="sy-mu">1 run in progress · 1 failed</small></span></a>
+<a href="#alerts" role="menuitem"><svg class="mk-mark" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="3" height="16" style="fill:var(--sy-text)"></rect><rect x="5" y="6" width="18" height="5" style="fill:var(--sy-accent)"></rect><path d="M8 6h3l-2.5 5h-3zM15 6h3l-2.5 5h-3z" style="fill:var(--sy-side)"></path></svg><span style="display:flex;flex-direction:column;gap:2px"><b style="font-weight:600">tollbooth</b><small class="sy-mu">error rate 7.9 % on catalog</small></span></a>
+<a href="#alerts" role="menuitem"><svg class="mk-mark" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" style="fill:none;stroke:var(--sy-text);stroke-width:2"></rect><path d="M12 7v5h5" style="fill:none;stroke:var(--sy-accent);stroke-width:2.4"></path></svg><span style="display:flex;flex-direction:column;gap:2px"><b style="font-weight:600">headway</b><small class="sy-mu">next run 14:08 · 1 missed</small></span></a>
+<a href="#alerts" role="menuitem" aria-current="page"><svg class="mk-mark" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="2" width="2.5" height="20" style="fill:var(--sy-text)"></rect><path d="M6.5 3h14l-3.5 5 3.5 5h-14z" style="fill:var(--sy-accent)"></path></svg><span style="display:flex;flex-direction:column;gap:2px"><b style="font-weight:600">flagman</b><small class="sy-mu">2 critical alerts open</small></span></a></div></details>
+<a class="sy-bar-search" href="#alerts"><svg class="sy-icon sm" aria-hidden="true"><use href="#search"></use></svg>Search the suite<kbd>Ctrl K</kbd></a>
+<a class="sy-bar-alerts" href="#alerts"><span class="sy-dot bad"></span>2 critical</a>
+<a class="sy-bar-health" href="#health"><span class="sy-dot warning"></span>4 warnings</a>
+<details class="sy-user" data-menu><summary class="sy-bar-user"><span class="sy-avatar">OP</span>ops@demo.test</summary></details>
+</header>
+<div class="sy-app">
+<nav class="sy-side" aria-label="flagman">
+<a class="sy-brand" href="#alerts"><svg class="mk-mark" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="2" width="2.5" height="20" style="fill:var(--sy-text)"></rect><path d="M6.5 3h14l-3.5 5 3.5 5h-14z" style="fill:var(--sy-accent)"></path></svg><span>flagman</span></a>
+<a class="sy-nav" href="#alerts"><svg class="sy-icon" aria-hidden="true"><use href="#flag"></use></svg>Alerts<span class="count bad">2</span></a>
+<a class="sy-nav" href="#rules"><svg class="sy-icon" aria-hidden="true"><use href="#sliders"></use></svg>Rules<span class="count">10</span></a>
+<a class="sy-nav" href="#silences"><svg class="sy-icon" aria-hidden="true"><use href="#mute"></use></svg>Silences<span class="count">1</span></a>
+<a class="sy-nav" href="#channels"><svg class="sy-icon" aria-hidden="true"><use href="#send"></use></svg>Channels<span class="count warning">1</span></a>
+<a class="sy-nav on" href="#health" aria-current="page"><svg class="sy-icon" aria-hidden="true"><use href="#pulse"></use></svg>Health<span class="count warning">1</span></a>
+<div class="sy-side-foot">
+<div class="state"><span class="sy-dot ok"></span>evaluation · tick 12 s ago</div>
+<div>flagman 0.1 · symfony 8.2</div>
+</div>
+</nav>
+<main class="sy-main">
+<div class="sy-top"><div class="sy-crumbs"><a href="#alerts">flagman</a> <span class="slash">/</span> <span class="here">health</span></div><span class="sy-env" style="margin-left:auto"><span class="sy-dot running"></span>prod</span></div>
+<div class="sy-head">
+<div><h1>Health</h1><div class="sub">who watches the watcher · 6 checks · 1 warning · part of the suite health page</div></div>
+<div class="sy-actions"><a class="sy-btn" href="#health">suite health →</a></div>
+</div>
+<section class="sy-panel"><div class="sy-checks"><div class="sy-check-row"><span class="sy-dot ok"></span><span class="n">evaluation tick</span><span>Last tick 12 s ago, triggered by headway (every minute)</span><a class="t" href="#health">details →</a></div><div class="sy-check-row"><span class="sy-dot ok"></span><span class="n">event queue</span><span>flagman_events is consumed: 1 worker, 0 messages waiting</span><a class="t" href="#health">details →</a></div><div class="sy-check-row warning"><span class="sy-dot warning"></span><span class="n">channel deliveries</span><span>slack_dev failed its last 3 sends: channel_not_found</span><a class="t" href="#health">details →</a></div><div class="sy-check-row"><span class="sy-dot ok"></span><span class="n">links</span><span>router default_uri is https://ops.demo.test: notifications can link back</span><a class="t" href="#health">details →</a></div><div class="sy-check-row"><span class="sy-dot ok"></span><span class="n">mailer</span><span>Mailer is configured; sender alerts@demo.test</span><a class="t" href="#health">details →</a></div><div class="sy-check-row"><span class="sy-dot info"></span><span class="n">silences</span><span>1 active silence: rule Run missed, until 16:00</span><a class="t" href="#health">details →</a></div></div></section>
+<div class="sy-notice"><span class="sy-dot info"></span><div>If the tick stops for 5 minutes this check turns <b>critical</b>, and Flagman can no longer tell anyone. The last line of defence is an external monitor polling <span class="sy-m">/switchyard/health.json</span> (HTTP 503 when critical).</div></div>
+</main>
+</div>
+</div>
+<section class="mk-end" id="decisions">
+<h2>Tones (proposed)</h2>
+<table><tr><th>severity</th><th>tone</th><th>badge</th></tr><tr><td>critical</td><td>bad</td><td><span class="sy-badge bad">CRITICAL</span></td></tr><tr><td>warning</td><td>warning</td><td><span class="sy-badge warning">WARNING</span></td></tr><tr><td>info</td><td>info</td><td><span class="sy-badge info">INFO</span></td></tr></table>
+<table><tr><th>state</th><th>tone</th><th>badge</th></tr><tr><td>open</td><td>neutral</td><td><span class="sy-badge neutral">OPEN</span></td></tr><tr><td>acknowledged</td><td>waiting</td><td><span class="sy-badge waiting">ACKNOWLEDGED</span></td></tr><tr><td>resolved</td><td>ok</td><td><span class="sy-badge ok">RESOLVED</span></td></tr><tr><td>silenced</td><td>off</td><td><span class="sy-badge off">SILENCED</span></td></tr></table>
+<p>The severity carries the colour of a row; the state is a second badge. An open alert uses the neutral tone so the eye goes to the severity.</p>
+</section>
+<script>
+document.querySelectorAll('[data-mk-theme]').forEach(function (button) {
+  button.addEventListener('click', function () {
+    document.documentElement.dataset.theme = button.dataset.mkTheme;
+    document.querySelectorAll('[data-mk-theme]').forEach(function (b) { b.setAttribute('aria-pressed', String(b === button)); });
+  });
+});
+</script>
+</body>
+</html>

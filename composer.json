@@ -1,0 +1,78 @@
+{
+    "name": "sevj/flagman",
+    "description": "Turn what the Switchyard products detect into alerts sent to people: rules, grouped alerts, acknowledgement, silences and channels.",
+    "type": "symfony-bundle",
+    "license": "MIT",
+    "keywords": ["symfony", "bundle", "alerting", "alerts", "notifications", "monitoring"],
+    "repositories": [
+        { "type": "vcs", "url": "https://github.com/sevj/switchyard-contracts", "no-api": true },
+        { "type": "vcs", "url": "https://github.com/sevj/switchyard-ui", "no-api": true },
+        { "type": "vcs", "url": "https://github.com/sevj/switchyard-kit", "no-api": true }
+    ],
+    "require": {
+        "php": "^8.4",
+        "doctrine/dbal": "^4.2",
+        "sevj/switchyard-contracts": "^0.3",
+        "sevj/switchyard-kit": "^0.3.3",
+        "sevj/switchyard-ui": "^0.1.8",
+        "symfony/clock": "^7.4 || ^8.0",
+        "symfony/config": "^7.4 || ^8.0",
+        "symfony/console": "^7.4 || ^8.0",
+        "symfony/dependency-injection": "^7.4 || ^8.0",
+        "symfony/event-dispatcher": "^7.4 || ^8.0",
+        "symfony/framework-bundle": "^7.4 || ^8.0",
+        "symfony/http-foundation": "^7.4 || ^8.0",
+        "symfony/http-kernel": "^7.4 || ^8.0",
+        "symfony/mailer": "^7.4 || ^8.0",
+        "symfony/messenger": "^7.4 || ^8.0",
+        "symfony/notifier": "^7.4 || ^8.0",
+        "symfony/routing": "^7.4 || ^8.0",
+        "symfony/translation": "^7.4 || ^8.0",
+        "symfony/twig-bundle": "^7.4 || ^8.0",
+        "symfony/uid": "^7.4 || ^8.0"
+    },
+    "suggest": {
+        "symfony/security-bundle": "To grant the screens' permissions from the suite roles (ROLE_FLAGMAN_VIEWER, ROLE_FLAGMAN_OPERATOR, ROLE_SWITCHYARD_ADMIN)",
+        "symfony/slack-notifier": "For Slack channels",
+        "symfony/microsoft-teams-notifier": "For Microsoft Teams channels",
+        "symfony/http-client": "For webhook channels"
+    },
+    "autoload": {
+        "psr-4": {
+            "Flagman\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Flagman\Tests\\": "tests/"
+        }
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true,
+    "config": {
+        "sort-packages": true
+    },
+    "scripts": {
+        "test": "phpunit",
+        "stan": "phpstan analyse --no-progress",
+        "cs": "php-cs-fixer fix --dry-run --diff",
+        "cs-fix": "php-cs-fixer fix",
+        "deptrac": "deptrac analyse --no-progress",
+        "qa": [
+            "@cs",
+            "@stan",
+            "@deptrac",
+            "@test"
+        ]
+    },
+    "require-dev": {
+        "deptrac/deptrac": "^4.7",
+        "friendsofphp/php-cs-fixer": "^3.95",
+        "phpstan/phpstan": "^2.3",
+        "phpunit/phpunit": "^12.4 || ^13.4",
+        "symfony/browser-kit": "^7.4 || ^8.0",
+        "symfony/css-selector": "^7.4 || ^8.0",
+        "symfony/http-client": "^7.4 || ^8.0",
+        "symfony/security-bundle": "^7.4 || ^8.0"
+    }
+}
