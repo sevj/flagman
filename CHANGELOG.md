@@ -7,6 +7,8 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-11-28
+
 ### Changed
 - Requires switchyard-kit 1.0 and switchyard-ui 1.0. The launcher line is `tagline()`; recipients are read
   through the kit's `UserManager`; the asset route is imported as the `switchyard_ui` route type.
