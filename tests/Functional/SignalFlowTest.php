@@ -1,0 +1,93 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Flagman\Tests\Functional;
+
+use Flagman\Alert\AlertStoreInterface;
+use Flagman\Evaluation\FlagmanTasks;
+use Flagman\Rule\Recipients;
+use Flagman\Rule\Rule;
+use Flagman\Rule\RuleStoreInterface;
+use Flagman\Signal\AlertTypeCatalog;
+use Flagman\Storage\DbalStorage;
+use Flagman\Tests\Fixtures\TestKernel;
+use Switchyard\Contracts\Reference\ObjectReference;
+use Switchyard\Contracts\Signal\Severity;
+use Switchyard\Contracts\Signal\SignalEvent;
+use Symfony\Bundle\FrameworkBundle\Console\Application;
+use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
+use Symfony\Component\Console\Tester\CommandTester;
+use Symfony\Component\EventDispatcher\EventDispatcherInterface;
+
+final class SignalFlowTest extends KernelTestCase
+{
+    protected static function getKernelClass(): string
+    {
+        return TestKernel::class;
+    }
+
+    protected function setUp(): void
+    {
+        @unlink(TestKernel::database());
+        self::bootKernel();
+        $tester = $this->command('flagman:setup');
+        $tester->execute([]);
+        $tester->assertCommandIsSuccessful();
+    }
+
+    private function command(string $name): CommandTester
+    {
+        $kernel = self::$kernel;
+        \assert(null !== $kernel);
+
+        return new CommandTester((new Application($kernel))->find($name));
+    }
+
+    public function testAnEventDispatchedByAProductOpensAnAlert(): void
+    {
+        $container = self::getContainer();
+        $rules = $container->get(RuleStoreInterface::class);
+        \assert($rules instanceof RuleStoreInterface);
+        $rules->saveRule(new Rule(null, 'Workflow failures', 'fake.run.failed', Severity::Critical, new Recipients(channels: ['ops_teams'])));
+
+        $dispatcher = $container->get(EventDispatcherInterface::class);
+        \assert($dispatcher instanceof EventDispatcherInterface);
+        $dispatcher->dispatch(new SignalEvent('fake.run.failed', new ObjectReference('fake', 'workflow', 'orders_sync'), 'step push_erp failed', ['workflow' => 'orders_sync']));
+
+        $alerts = $container->get(AlertStoreInterface::class);
+        \assert($alerts instanceof AlertStoreInterface);
+        $open = $alerts->openAlerts();
+        self::assertCount(1, $open);
+        self::assertSame('fake', $open[0]->product);
+        self::assertSame('fake:workflow:orders_sync', $open[0]->subject);
+    }
+
+    public function testTheCatalogListsTheTypesOfTheProducts(): void
+    {
+        $catalog = self::getContainer()->get(AlertTypeCatalog::class);
+        \assert($catalog instanceof AlertTypeCatalog);
+
+        self::assertNotNull($catalog->get('fake.endpoint.error_rate'));
+    }
+
+    public function testTheEvaluateCommandBeatsAndHeadwayGetsItsTasks(): void
+    {
+        $tester = $this->command('flagman:evaluate');
+        $tester->execute([]);
+        $tester->assertCommandIsSuccessful();
+
+        $storage = self::getContainer()->get(DbalStorage::class);
+        \assert($storage instanceof DbalStorage);
+        self::assertNotNull($storage->lastBeat());
+        self::assertSame(['flagman.evaluate', 'flagman.prune'], array_map(static fn ($task) => $task->id, (new FlagmanTasks())->recurringTasks()));
+    }
+
+    public function testATestMessageGoesThroughTheNotifierTransport(): void
+    {
+        $tester = $this->command('flagman:channel:test');
+        $tester->execute(['channel' => 'ops_teams']);
+
+        $tester->assertCommandIsSuccessful();
+    }
+}

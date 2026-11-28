@@ -1,0 +1,46 @@
+severity:
+  info: info
+  warning: warning
+  critical: critical
+
+duration:
+  minutes: '%count% min'
+  hours: '%hours% h %minutes% min'
+  days: '%count% days'
+
+alert_type:
+  health_check: A health check of the suite is not ok
+
+attribute:
+  product: product
+  check: check
+  status: status
+
+notification:
+  reason:
+    opened: opened
+    resolved: resolved
+    test: test
+  summary:
+    resolved: 'Back to normal after %duration%.'
+    test: This is a test.
+  fact:
+    product: Product
+    subject: Subject
+    first_seen: First seen
+    last_seen: Last seen
+    occurrences: Occurrences
+    last_message: Last message
+    acknowledged: Acknowledged by
+    channel: Channel
+  footer:
+    user: Sent by Flagman because a rule targets you. You can change what you receive in your notification settings.
+    address: Sent by Flagman because a rule targets this address.
+  test:
+    title: Flagman test message
+    summary: If you read this, the channel works.
+    by: Sent by
+
+email:
+  acknowledge: Acknowledge
+  open: Open the alert
