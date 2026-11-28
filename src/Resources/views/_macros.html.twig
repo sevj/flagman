@@ -1,0 +1,48 @@
+{% macro severity(severity, solid = false) %}{% apply spaceless %}
+{% set tones = {critical: 'bad', warning: 'warning', info: 'info'} %}
+<span class="sy-badge {{ tones[severity.value] }}{{ solid ? ' solid' : '' }}">{{ ('severity.' ~ severity.value)|trans({}, 'flagman')|upper }}</span>
+{% endapply %}{% endmacro %}
+
+{% macro state(alert, silenced = false) %}{% apply spaceless %}
+{% set tones = {open: 'neutral', acknowledged: 'waiting', resolved: 'ok'} %}
+{% if silenced %}<span class="sy-badge off">{{ 'state.silenced'|trans({}, 'flagman')|upper }}</span>
+{% else %}<span class="sy-badge {{ tones[alert.state.value] }}">{{ ('state.' ~ alert.state.value)|trans({}, 'flagman')|upper }}</span>{% endif %}
+{% endapply %}{% endmacro %}
+
+{% macro product(id) %}{% apply spaceless %}
+<span class="fm-prod">{{ sy_product(id, 14) }}</span>
+{% endapply %}{% endmacro %}
+
+{% macro duration(seconds) %}{% apply spaceless %}
+{% if seconds < 60 %}{{ seconds }} s{% elseif seconds < 3600 %}{{ seconds // 60 }} min{% elseif seconds < 86400 %}{{ seconds // 3600 }} h {{ '%02d'|format((seconds % 3600) // 60) }}{% else %}{{ seconds // 86400 }} {{ 'duration.days_short'|trans({}, 'flagman') }}{% endif %}
+{% endapply %}{% endmacro %}
+
+{% macro when(date) %}{% apply spaceless %}
+<time datetime="{{ date|date('c') }}" title="{{ date|date('Y-m-d H:i:s') }}">{{ date|date('Y-m-d') == 'now'|date('Y-m-d') ? date|date('H:i') : date|date('Y-m-d H:i') }}</time>
+{% endapply %}{% endmacro %}
+
+{% macro condition(rule, type) %}{% import _self as fm %}{% apply spaceless %}
+{% if type and type.kind.value == 'state' %}
+{% if type.measure %}{{ (type.measure.higherIsWorse ? 'condition.above' : 'condition.below')|trans({'%threshold%': rule.threshold ?? type.measure.defaultThreshold, '%unit%': type.measure.unit}, 'flagman') }} · {% endif %}{{ rule.duration > 0 ? 'condition.lasts'|trans({'%duration%': fm.duration(rule.duration)}, 'flagman') : 'condition.at_once'|trans({}, 'flagman') }}
+{% else %}
+{{ 'condition.count'|trans({'%count%': rule.count, '%window%': fm.duration(rule.window)}, 'flagman') }}
+{% endif %}
+{% endapply %}{% endmacro %}
+
+{% macro recipients(recipients) %}{% apply spaceless %}
+{% set parts = [] %}
+{% for channel in recipients.channels %}{% set parts = parts|merge(['#' ~ channel]) %}{% endfor %}
+{% for role in recipients.roles %}{% set parts = parts|merge([('role.' ~ (role == 'suite_admin' ? 'suite_admin' : role|split(':')|last))|trans({'%product%': role|split(':')|first}, 'flagman')]) %}{% endfor %}
+{% for user in recipients.users %}{% set parts = parts|merge([user]) %}{% endfor %}
+{% for email in recipients.emails %}{% set parts = parts|merge([email]) %}{% endfor %}
+{{ parts|join(' · ') }}
+{% endapply %}{% endmacro %}
+
+{% macro type_label(type, id) %}{{ type ? type.label|trans({}, type.translationDomain) : id }}{% endmacro %}
+
+{% macro post(route, id, label, icon = null, class = 'sy-btn', confirm = null) %}
+<form method="post" action="{{ path(route, {id: id}) }}" style="display: inline"{% if confirm %} data-confirm="{{ confirm }}"{% endif %}>
+<input type="hidden" name="_token" value="{{ sy_token(route, id ~ '') }}">
+<button class="{{ class }}" type="submit">{% if icon %}{{ sy_icon(icon, 14) }}{% endif %}{{ label }}</button>
+</form>
+{% endmacro %}

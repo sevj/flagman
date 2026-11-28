@@ -3,10 +3,63 @@ severity:
   warning: warning
   critical: critical
 
+state:
+  open: open
+  acknowledged: acknowledged
+  resolved: resolved
+  silenced: silenced
+
+kind:
+  event: event
+  state: state
+
+grouping:
+  subject: per subject
+  rule: one for the rule
+
+role:
+  suite_admin: suite admins
+  viewer: '%product% users'
+  operator: '%product% operators'
+
+entry:
+  signal: signal
+  opened: alert opened
+  acknowledged: acknowledged
+  resolved: resolved
+
+delivery:
+  sent: sent
+  failed: failed
+  skipped_preferences: skipped · preferences
+  held_by_silence: held · silence
+  attempts: '%count% tries'
+
 duration:
   minutes: '%count% min'
   hours: '%hours% h %minutes% min'
   days: '%count% days'
+  days_short: d
+
+condition:
+  count: '≥ %count% within %window%'
+  lasts: 'lasts %duration%'
+  at_once: as soon as seen
+  above: '> %threshold% %unit%'
+  below: '< %threshold% %unit%'
+
+product:
+  suite: suite
+
+search:
+  placeholder: Filter alerts, rules, subjects
+
+nav:
+  alerts: Alerts
+  rules: Rules
+  silences: Silences
+  channels: Channels
+  health: Health
 
 alert_type:
   health_check: A health check of the suite is not ok
@@ -15,6 +68,303 @@ attribute:
   product: product
   check: check
   status: status
+
+alerts:
+  title: Alerts
+  crumb: alerts
+  sub: '%open% open · %critical% critical · %acknowledged% acknowledged · worst first'
+  silence: Silence…
+  figures:
+    open: Open
+    critical: Critical open
+    sent: Notifications · 24h
+    failed: '%count% failed'
+    acknowledged: Acknowledged
+  filter:
+    state: State
+    severity: Severity
+    product: Product
+    open: open
+    resolved: resolved
+    all: all
+    any: any
+  col:
+    severity: Severity
+    alert: Alert · last message
+    product: Product
+    state: State
+    condition: Occurrences
+    since: Opened
+    notified: Notified
+  resolved: Resolved · last 24 h
+  occurrences: '%count%×'
+  ongoing: ongoing
+  last: last
+  empty_open: No open alert. Flagman tells the recipients of a rule when one opens.
+  empty: No alert matches.
+  foot: open first by severity, then the resolved ones, newest first
+
+alert:
+  rule: rule
+  rule_gone: rule removed
+  note: Note
+  note_placeholder: I'm on it, calling the ERP support…
+  acknowledge: Acknowledge
+  resolve: Resolve
+  resolve_confirm: Resolve this alert now? It opens again if the problem comes back.
+  silence: Silence…
+  silenced: 'Silenced until %until%:'
+  acknowledged_by: '%by% is on it since %at%.'
+  resolves_event: 'It resolves itself after %window% without a new signal, or by hand.'
+  resolves_state: It resolves itself when the state is back to normal, or by hand.
+  resolved_by: '%by% resolved it after %duration%.'
+  resolved_itself: 'Back to normal after %duration%.'
+  subject_panel: Subject
+  kv:
+    subject: Subject
+    last_message: Last message
+    occurrences: Occurrences
+    first: first
+    last: last
+    opened: Opened
+    value: Value
+    type: Alert type
+    attributes: Attributes
+  notifications: Notifications
+  notifications_hint: sent when it opens and when it is resolved
+  no_notifications: Nothing sent yet.
+  col:
+    at: At
+    why: Why
+    channel: Channel
+    to: To
+    status: Status
+  timeline: Timeline
+  timeline_hint: signals and actions, newest first
+  fact:
+    grouped: grouped
+    window: window
+    threshold: threshold
+    duration: lasting
+
+rules:
+  title: Rules
+  crumb: rules
+  sub: '%count% rules · %disabled% disabled · edited here, stored in the database'
+  new: New rule
+  none_title: No rule yet.
+  none: Flagman sends nothing until a rule says what to watch. Start from a suggestion below.
+  col:
+    rule: Rule · alert type
+    product: Product
+    condition: Condition
+    severity: Severity
+    recipients: Recipients
+    last: Last alert
+    enabled: On
+    kind: Kind
+  unknown_type: product not installed
+  open_since: 'open since %at%'
+  never: never
+  enable: Turn on
+  disable: Turn off
+  on: on
+  off: off
+  foot: a disabled rule opens nothing; its open alerts resolve at the next evaluation
+  suggestions: Suggestions
+  suggestions_hint: what the installed products can report and no rule watches yet
+  add: Add…
+
+rule_type:
+  title: New rule
+  crumb: new
+  sub: Choose what the rule watches. The list comes from the installed products.
+  choose: Choose
+  none: No installed product reports anything yet.
+
+rule:
+  new: New rule
+  created: 'created by %by% on %at%'
+  updated: 'last changed %at%'
+  delete: Delete
+  delete_confirm: Delete this rule? Its open alerts resolve at the next evaluation.
+  saved: Saved.
+  unknown_type: 'The product that reports "%type%" is not installed: this rule opens nothing.'
+  panel: Rule
+  name: Name
+  type: Alert type
+  kind_hint:
+    event: 'an event: counted each time it happens'
+    state: 'a state: asked again every minute'
+  other_type: choose another
+  filters: Filters
+  any_value: any value; several separated by commas
+  filters_hint: nothing checked means any value
+  condition: Condition
+  at_least: at least
+  events_within: events within
+  minutes: minutes
+  event_hint: the alert opens at that count, and resolves itself after the same time without a new event
+  above: above
+  below: below
+  for_at_least: for at least
+  state_hint: the alert opens once the state has lasted that long, and resolves itself when it is ok again
+  severity: Severity
+  grouping: Grouping
+  grouping_subject: one alert per subject
+  grouping_rule: one alert for the whole rule
+  recipients: Recipients
+  roles: roles
+  users: users
+  emails: addresses
+  channels: channels
+  no_channels: none configured
+  recipients_hint: users get it according to their own preferences, except critical alerts; addresses and channels always get it
+  notify_resolved: Say when it is resolved
+  notify_resolved_hint: “back to normal after 42 min”, to the same recipients
+  save: Save the rule
+  cancel: Cancel
+  in_words: In words
+  words: 'Watch “%type%” (%condition%), open a %severity% alert, %grouping%, and notify %recipients%.'
+  words_filter: 'Only when %attribute% is %values%.'
+  recent: Last 30 days
+  no_recent: No alert from this rule yet.
+  about: About
+  about_text: A rule decides what becomes an alert, how serious it is and who is told.
+
+rule_form:
+  error:
+    name: The rule needs a name.
+    email: An address is not valid.
+    roles: A role is not valid.
+    recipients: Choose at least one recipient.
+    severity: Choose a severity.
+    threshold: The threshold is a number.
+    condition: The condition is not valid (counts from 1, a window of at least a minute).
+
+silences:
+  title: Silences
+  crumb: silences
+  sub: silenced alerts still open and resolve; they only send nothing
+  new: New silence
+  scope: Silence
+  scope_everything: everything
+  scope_rule: a rule
+  scope_alert: this alert
+  rule: Rule
+  rule_hint: used when silencing a rule
+  alert: Alert
+  until: Until
+  until_1h: 1 hour
+  until_4h: 4 hours
+  until_tomorrow: tomorrow 08:00
+  until_at: a date
+  until_short: 'until %at%'
+  reason: Reason
+  reason_hint: required · shown on the silenced alerts
+  create: Silence
+  error: The silence could not be created. Check the date and the reason.
+  active: Active
+  none_active: Nothing is silenced.
+  end: End now
+  past: Past
+  past_hint: 30 days
+  none_past: No silence in the last 30 days.
+
+channels:
+  title: Channels
+  crumb: channels
+  sub: '%count% channels · chat and webhook channels are declared in configuration, their secrets stay in the environment'
+  test_sent: 'Test sent on %channel%.'
+  test_failed: 'The test on %channel% failed:'
+  failing: '%channel% failed its last %count% sends.'
+  col:
+    channel: Channel
+    transport: Transport
+    rules: Used by
+    last: Last delivery
+  email_hint: users and addresses of the rules
+  config_hint: from the configuration
+  rules: '%count% rules'
+  never: never used
+  test: Send a test
+  foot: users and free addresses are chosen in each rule; only chat and webhook targets are declared here
+  adding: Adding a channel
+
+health:
+  title: Health
+  crumb: health
+  sub: '%count% checks · %problems% to look at · also on the suite health page'
+  watcher: If the evaluation stops for 5 minutes, its check turns critical and Flagman can no longer tell anyone. Have an external monitor poll /switchyard/health.json (HTTP 503 when critical).
+  tick:
+    label: evaluation
+    ok: 'Last evaluation %seconds% s ago.'
+    late: 'No evaluation for %minutes% min: run flagman:evaluate every minute (Headway does it when installed).'
+    never: 'Never evaluated: run flagman:evaluate every minute (Headway does it when installed).'
+  channels:
+    label: deliveries
+    ok: 'No channel failing (%count% channels).'
+    failing: 'Last sends failed on: %channels%.'
+  links:
+    label: links
+    ok: 'Notifications link to %base%.'
+    missing: 'Links in notifications cannot be built: set the router default_uri.'
+  mailer:
+    label: mailer
+    ok: Mailer is configured.
+    missing: Mailer is not configured; emails cannot be sent.
+  sources:
+    label: sources
+    ok: 'Every state source answers (%count% states now).'
+    failing: 'Some state sources fail: %sources%. Their alerts are left as they are.'
+  silences:
+    label: silences
+    none: Nothing is silenced.
+    active: '%count% active silences.'
+
+suite:
+  summary:
+    none: no open alert
+    open: '%count% open · %critical% critical'
+  figure:
+    critical: critical
+    warning: warnings
+    acknowledged: acknowledged
+  attention:
+    critical: '%count% critical'
+
+account:
+  title: My notifications
+  description: What you receive when a rule sends to you
+  crumb_account: my account
+  crumb: notifications
+  sub: applies whenever a rule sends to you
+  saved: Saved.
+  preferences: Preferences
+  minimum: Send me
+  minimum_info: everything
+  minimum_warning: warning and above
+  minimum_critical: critical only
+  minimum_hint: critical alerts always reach you
+  muted: Mute products
+  muted_hint: 'muted: their non-critical alerts are not sent to you'
+  delivery: Delivery
+  delivery_email: 'email to %email%'
+  delivery_chat: direct message on Slack or Teams
+  later: LATER
+  save: Save
+  rules: Rules that send to you
+  as_user: by name
+  sent: sent
+  held: held back
+  no_rules: No rule sends to you.
+  rules_hint: what you get with these preferences
+
+acknowledge:
+  title: Acknowledge
+  submit: 'Acknowledge as %by%'
+  done: '%by% is on it.'
+  resolved: This alert is already resolved.
 
 notification:
   reason:

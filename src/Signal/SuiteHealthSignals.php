@@ -17,11 +17,12 @@ use Switchyard\Kit\Health\HealthStatus;
 
 /**
  * The suite's health checks as a state source: any check of any product can alert without that product
- * emitting anything.
+ * emitting anything. Flagman's own checks are left out: they watch the alerting, which cannot alert about itself.
  */
 final readonly class SuiteHealthSignals implements AlertTypeProviderInterface, SignalStateProviderInterface
 {
     public const string TYPE = 'switchyard.health.check';
+    private const string OWN = 'flagman';
 
     /**
      * @param iterable<HealthCheckProviderInterface> $providers
@@ -35,6 +36,9 @@ final readonly class SuiteHealthSignals implements AlertTypeProviderInterface, S
         $products = [];
         $checks = [];
         foreach ($this->providers as $provider) {
+            if (self::OWN === $provider->product()) {
+                continue;
+            }
             $products[] = $provider->product();
             try {
                 foreach ($provider->checks() as $check) {
@@ -64,6 +68,9 @@ final readonly class SuiteHealthSignals implements AlertTypeProviderInterface, S
     {
         foreach ($this->providers as $provider) {
             $product = $provider->product();
+            if (self::OWN === $product) {
+                continue;
+            }
             foreach ($provider->checks() as $check) {
                 if (!\in_array($check->status, [HealthStatus::Warning, HealthStatus::Critical], true)) {
                     continue;

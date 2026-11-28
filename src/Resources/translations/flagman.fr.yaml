@@ -3,10 +3,63 @@ severity:
   warning: avertissement
   critical: critique
 
+state:
+  open: ouverte
+  acknowledged: prise en charge
+  resolved: résolue
+  silenced: en silence
+
+kind:
+  event: événement
+  state: état
+
+grouping:
+  subject: par sujet
+  rule: une pour la règle
+
+role:
+  suite_admin: admins de la suite
+  viewer: 'utilisateurs %product%'
+  operator: 'opérateurs %product%'
+
+entry:
+  signal: signal
+  opened: alerte ouverte
+  acknowledged: prise en charge
+  resolved: résolue
+
+delivery:
+  sent: envoyé
+  failed: échec
+  skipped_preferences: ignoré · préférences
+  held_by_silence: retenu · silence
+  attempts: '%count% essais'
+
 duration:
   minutes: '%count% min'
   hours: '%hours% h %minutes% min'
   days: '%count% jours'
+  days_short: j
+
+condition:
+  count: '≥ %count% en %window%'
+  lasts: 'dure %duration%'
+  at_once: dès qu''il apparaît
+  above: '> %threshold% %unit%'
+  below: '< %threshold% %unit%'
+
+product:
+  suite: suite
+
+search:
+  placeholder: Filtrer alertes, règles, sujets
+
+nav:
+  alerts: Alertes
+  rules: Règles
+  silences: Silences
+  channels: Canaux
+  health: Santé
 
 alert_type:
   health_check: Un contrôle de santé de la suite n'est pas bon
@@ -15,6 +68,303 @@ attribute:
   product: produit
   check: contrôle
   status: statut
+
+alerts:
+  title: Alertes
+  crumb: alertes
+  sub: '%open% ouvertes · %critical% critiques · %acknowledged% prises en charge · les pires d''abord'
+  silence: Mettre en silence…
+  figures:
+    open: Ouvertes
+    critical: Critiques ouvertes
+    sent: Notifications · 24 h
+    failed: '%count% en échec'
+    acknowledged: Prises en charge
+  filter:
+    state: État
+    severity: Sévérité
+    product: Produit
+    open: ouvertes
+    resolved: résolues
+    all: toutes
+    any: toutes
+  col:
+    severity: Sévérité
+    alert: Alerte · dernier message
+    product: Produit
+    state: État
+    condition: Occurrences
+    since: Ouverte
+    notified: Prévenus
+  resolved: Résolues · dernières 24 h
+  occurrences: '%count%×'
+  ongoing: en cours
+  last: dernière
+  empty_open: Aucune alerte ouverte. Flagman prévient les destinataires d'une règle quand une alerte s'ouvre.
+  empty: Aucune alerte ne correspond.
+  foot: les ouvertes d'abord par sévérité, puis les résolues, les plus récentes d'abord
+
+alert:
+  rule: règle
+  rule_gone: règle supprimée
+  note: Note
+  note_placeholder: Je m'en occupe, j'appelle le support de l'ERP…
+  acknowledge: Prendre en charge
+  resolve: Résoudre
+  resolve_confirm: Résoudre cette alerte maintenant ? Elle se rouvre si le problème revient.
+  silence: Mettre en silence…
+  silenced: 'En silence jusqu''à %until% :'
+  acknowledged_by: '%by% s''en occupe depuis %at%.'
+  resolves_event: 'Elle se résout seule après %window% sans nouveau signal, ou à la main.'
+  resolves_state: Elle se résout seule quand l'état redevient normal, ou à la main.
+  resolved_by: '%by% l''a résolue après %duration%.'
+  resolved_itself: 'Retour à la normale après %duration%.'
+  subject_panel: Sujet
+  kv:
+    subject: Sujet
+    last_message: Dernier message
+    occurrences: Occurrences
+    first: première
+    last: dernière
+    opened: Ouverte
+    value: Valeur
+    type: Type d'alerte
+    attributes: Attributs
+  notifications: Notifications
+  notifications_hint: envoyées à l'ouverture et à la résolution
+  no_notifications: Rien d'envoyé pour l'instant.
+  col:
+    at: À
+    why: Pourquoi
+    channel: Canal
+    to: Pour
+    status: Statut
+  timeline: Chronologie
+  timeline_hint: signaux et actions, les plus récents d'abord
+  fact:
+    grouped: regroupée
+    window: fenêtre
+    threshold: seuil
+    duration: durée
+
+rules:
+  title: Règles
+  crumb: règles
+  sub: '%count% règles · %disabled% désactivées · modifiées ici, stockées en base'
+  new: Nouvelle règle
+  none_title: Aucune règle pour l'instant.
+  none: Flagman n'envoie rien tant qu'une règle ne dit pas quoi surveiller. Partez d'une suggestion ci-dessous.
+  col:
+    rule: Règle · type d'alerte
+    product: Produit
+    condition: Condition
+    severity: Sévérité
+    recipients: Destinataires
+    last: Dernière alerte
+    enabled: Active
+    kind: Nature
+  unknown_type: produit non installé
+  open_since: 'ouverte depuis %at%'
+  never: jamais
+  enable: Activer
+  disable: Désactiver
+  on: active
+  off: inactive
+  foot: une règle désactivée n'ouvre rien ; ses alertes ouvertes se résolvent à l'évaluation suivante
+  suggestions: Suggestions
+  suggestions_hint: ce que les produits installés savent signaler et qu'aucune règle ne surveille encore
+  add: Ajouter…
+
+rule_type:
+  title: Nouvelle règle
+  crumb: nouvelle
+  sub: Choisissez ce que la règle surveille. La liste vient des produits installés.
+  choose: Choisir
+  none: Aucun produit installé ne signale quoi que ce soit pour l'instant.
+
+rule:
+  new: Nouvelle règle
+  created: 'créée par %by% le %at%'
+  updated: 'modifiée le %at%'
+  delete: Supprimer
+  delete_confirm: Supprimer cette règle ? Ses alertes ouvertes se résolvent à l'évaluation suivante.
+  saved: Enregistrée.
+  unknown_type: 'Le produit qui signale « %type% » n''est pas installé : cette règle n''ouvre rien.'
+  panel: Règle
+  name: Nom
+  type: Type d'alerte
+  kind_hint:
+    event: 'un événement : compté à chaque fois'
+    state: 'un état : redemandé chaque minute'
+  other_type: en choisir un autre
+  filters: Filtres
+  any_value: n'importe quelle valeur ; plusieurs séparées par des virgules
+  filters_hint: rien de coché = n'importe quelle valeur
+  condition: Condition
+  at_least: au moins
+  events_within: événements en
+  minutes: minutes
+  event_hint: l'alerte s'ouvre à ce nombre, et se résout seule après la même durée sans nouvel événement
+  above: au-dessus de
+  below: en dessous de
+  for_at_least: pendant au moins
+  state_hint: l'alerte s'ouvre quand l'état a duré ce temps, et se résout seule quand il redevient normal
+  severity: Sévérité
+  grouping: Regroupement
+  grouping_subject: une alerte par sujet
+  grouping_rule: une seule alerte pour la règle
+  recipients: Destinataires
+  roles: rôles
+  users: utilisateurs
+  emails: adresses
+  channels: canaux
+  no_channels: aucun configuré
+  recipients_hint: les utilisateurs la reçoivent selon leurs préférences, sauf les alertes critiques ; adresses et canaux la reçoivent toujours
+  notify_resolved: Prévenir de la résolution
+  notify_resolved_hint: « retour à la normale après 42 min », aux mêmes destinataires
+  save: Enregistrer la règle
+  cancel: Annuler
+  in_words: En clair
+  words: 'Surveiller « %type% » (%condition%), ouvrir une alerte %severity%, %grouping%, et prévenir %recipients%.'
+  words_filter: 'Seulement quand %attribute% vaut %values%.'
+  recent: 30 derniers jours
+  no_recent: Aucune alerte de cette règle pour l'instant.
+  about: À propos
+  about_text: Une règle décide de ce qui devient une alerte, de sa gravité et de qui est prévenu.
+
+rule_form:
+  error:
+    name: La règle a besoin d'un nom.
+    email: Une adresse n'est pas valide.
+    roles: Un rôle n'est pas valide.
+    recipients: Choisissez au moins un destinataire.
+    severity: Choisissez une sévérité.
+    threshold: Le seuil est un nombre.
+    condition: 'La condition n''est pas valide (compte à partir de 1, fenêtre d''au moins une minute).'
+
+silences:
+  title: Silences
+  crumb: silences
+  sub: les alertes en silence s'ouvrent et se résolvent quand même ; elles n'envoient simplement rien
+  new: Nouveau silence
+  scope: Mettre en silence
+  scope_everything: tout
+  scope_rule: une règle
+  scope_alert: cette alerte
+  rule: Règle
+  rule_hint: utilisée pour le silence d'une règle
+  alert: Alerte
+  until: Jusqu'à
+  until_1h: 1 heure
+  until_4h: 4 heures
+  until_tomorrow: demain 08:00
+  until_at: une date
+  until_short: 'jusqu''à %at%'
+  reason: Raison
+  reason_hint: obligatoire · affichée sur les alertes en silence
+  create: Mettre en silence
+  error: Le silence n'a pas pu être créé. Vérifiez la date et la raison.
+  active: En cours
+  none_active: Rien n'est en silence.
+  end: Terminer
+  past: Passés
+  past_hint: 30 jours
+  none_past: Aucun silence ces 30 derniers jours.
+
+channels:
+  title: Canaux
+  crumb: canaux
+  sub: '%count% canaux · les canaux de chat et webhooks sont déclarés en configuration, leurs secrets restent dans l''environnement'
+  test_sent: 'Test envoyé sur %channel%.'
+  test_failed: 'Le test sur %channel% a échoué :'
+  failing: '%channel% a échoué à ses %count% derniers envois.'
+  col:
+    channel: Canal
+    transport: Transport
+    rules: Utilisé par
+    last: Dernier envoi
+  email_hint: utilisateurs et adresses des règles
+  config_hint: depuis la configuration
+  rules: '%count% règles'
+  never: jamais utilisé
+  test: Envoyer un test
+  foot: utilisateurs et adresses se choisissent dans chaque règle ; seuls les canaux de chat et webhooks se déclarent ici
+  adding: Ajouter un canal
+
+health:
+  title: Santé
+  crumb: santé
+  sub: '%count% contrôles · %problems% à regarder · aussi sur la page santé de la suite'
+  watcher: 'Si l''évaluation s''arrête 5 minutes, son contrôle passe en critique et Flagman ne peut plus prévenir personne. Faites interroger /switchyard/health.json par une surveillance externe (HTTP 503 en cas de critique).'
+  tick:
+    label: évaluation
+    ok: 'Dernière évaluation il y a %seconds% s.'
+    late: 'Aucune évaluation depuis %minutes% min : lancez flagman:evaluate chaque minute (Headway le fait s''il est installé).'
+    never: 'Jamais évalué : lancez flagman:evaluate chaque minute (Headway le fait s''il est installé).'
+  channels:
+    label: envois
+    ok: 'Aucun canal en échec (%count% canaux).'
+    failing: 'Les derniers envois ont échoué sur : %channels%.'
+  links:
+    label: liens
+    ok: 'Les notifications pointent vers %base%.'
+    missing: 'Les liens des notifications ne peuvent pas être construits : renseignez default_uri du routeur.'
+  mailer:
+    label: mailer
+    ok: Mailer est configuré.
+    missing: Mailer n'est pas configuré ; aucun mail ne peut partir.
+  sources:
+    label: sources
+    ok: 'Toutes les sources d''états répondent (%count% états en ce moment).'
+    failing: 'Des sources d''états échouent : %sources%. Leurs alertes restent en l''état.'
+  silences:
+    label: silences
+    none: Rien n'est en silence.
+    active: '%count% silences en cours.'
+
+suite:
+  summary:
+    none: aucune alerte ouverte
+    open: '%count% ouvertes · %critical% critiques'
+  figure:
+    critical: critiques
+    warning: avertissements
+    acknowledged: prises en charge
+  attention:
+    critical: '%count% critiques'
+
+account:
+  title: Mes notifications
+  description: Ce que vous recevez quand une règle vous cible
+  crumb_account: mon compte
+  crumb: notifications
+  sub: s'applique dès qu'une règle vous envoie quelque chose
+  saved: Enregistré.
+  preferences: Préférences
+  minimum: M'envoyer
+  minimum_info: tout
+  minimum_warning: avertissements et plus
+  minimum_critical: le critique seulement
+  minimum_hint: les alertes critiques vous parviennent toujours
+  muted: Couper des produits
+  muted_hint: 'coupé : leurs alertes non critiques ne vous sont pas envoyées'
+  delivery: Réception
+  delivery_email: 'mail à %email%'
+  delivery_chat: message direct sur Slack ou Teams
+  later: PLUS TARD
+  save: Enregistrer
+  rules: Règles qui vous ciblent
+  as_user: nommément
+  sent: envoyé
+  held: retenu
+  no_rules: Aucune règle ne vous cible.
+  rules_hint: ce que vous recevez avec ces préférences
+
+acknowledge:
+  title: Prendre en charge
+  submit: 'Prendre en charge en tant que %by%'
+  done: '%by% s''en occupe.'
+  resolved: Cette alerte est déjà résolue.
 
 notification:
   reason:

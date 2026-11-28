@@ -11,6 +11,17 @@ use Flagman\Command\EvaluateCommand;
 use Flagman\Command\PruneCommand;
 use Flagman\Command\SetupCommand;
 use Flagman\Command\TestChannelCommand;
+use Flagman\Dashboard\Access;
+use Flagman\Dashboard\AccessVoter;
+use Flagman\Dashboard\AccountController;
+use Flagman\Dashboard\Board;
+use Flagman\Dashboard\DashboardController;
+use Flagman\Dashboard\Suite\FlagmanAccountSection;
+use Flagman\Dashboard\Suite\FlagmanAttention;
+use Flagman\Dashboard\Suite\FlagmanHealth;
+use Flagman\Dashboard\Suite\FlagmanNavigation;
+use Flagman\Dashboard\Suite\FlagmanProduct;
+use Flagman\Dashboard\Suite\FlagmanSummary;
 use Flagman\Evaluation\EvaluateSignal;
 use Flagman\Evaluation\EvaluateSignalHandler;
 use Flagman\Evaluation\Evaluator;
@@ -18,6 +29,7 @@ use Flagman\Evaluation\FlagmanTasks;
 use Flagman\Evaluation\PendingStateStoreInterface;
 use Flagman\Evaluation\SignalListener;
 use Flagman\Evaluation\TickLogInterface;
+use Flagman\Health\HealthChecks;
 use Flagman\Notification\AcknowledgeLinks;
 use Flagman\Notification\Channels;
 use Flagman\Notification\Courier;
@@ -40,7 +52,11 @@ use Flagman\Storage\DbalStorage;
 use Switchyard\Contracts\Signal\AlertTypeProviderInterface;
 use Switchyard\Contracts\Signal\SignalEvent;
 use Switchyard\Contracts\Signal\SignalStateProviderInterface;
+use Switchyard\Kit\Account\AccountSectionProviderInterface;
+use Switchyard\Kit\Attention\AttentionProviderInterface;
 use Switchyard\Kit\Health\HealthCheckProviderInterface;
+use Switchyard\Kit\Product\ProductInterface;
+use Switchyard\Ui\Form\FormGuard;
 use Symfony\Component\Config\Definition\Configurator\DefinitionConfigurator;
 use Symfony\Component\DependencyInjection\Compiler\CompilerPassInterface;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
@@ -49,6 +65,7 @@ use Symfony\Component\DependencyInjection\Reference;
 use Symfony\Component\HttpKernel\Bundle\AbstractBundle;
 use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Component\Messenger\MessageBusInterface;
+use Symfony\Component\Security\Core\Authorization\Voter\Voter;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
 
 use function Symfony\Component\DependencyInjection\Loader\Configurator\param;
@@ -68,6 +85,8 @@ final class FlagmanBundle extends AbstractBundle
 {
     public const string ALERT_TYPES = 'switchyard.alert_type_provider';
     public const string STATES = 'switchyard.signal_state_provider';
+    private const string DASHBOARD = 'flagman.dashboard_available';
+    private const string SECURITY = 'flagman.security_available';
 
     protected string $extensionAlias = 'flagman';
 
@@ -88,8 +107,18 @@ final class FlagmanBundle extends AbstractBundle
 
     public function prependExtension(ContainerConfigurator $container, ContainerBuilder $builder): void
     {
+        $dashboard = $builder->hasExtension('twig') && $builder->hasExtension('switchyard_ui') && interface_exists(ProductInterface::class);
+        $builder->setParameter(self::DASHBOARD, $dashboard);
+        $builder->setParameter(self::SECURITY, class_exists(Voter::class) && $builder->hasExtension('security'));
+
         $builder->prependExtensionConfig('twig', ['paths' => [__DIR__.'/Resources/views' => 'Flagman']]);
         $builder->prependExtensionConfig('framework', ['translator' => ['paths' => [__DIR__.'/Resources/translations']]]);
+        if ($dashboard) {
+            $builder->prependExtensionConfig('switchyard_ui', [
+                'route_prefixes' => ['flagman_'],
+                'asset_packages' => ['flagman' => __DIR__.'/Resources/public'],
+            ]);
+        }
     }
 
     public function configure(DefinitionConfigurator $definition): void
@@ -194,9 +223,90 @@ final class FlagmanBundle extends AbstractBundle
             ->tag('messenger.message_handler', ['handles' => EvaluateSignal::class]);
         $services->set(FlagmanTasks::class)->tag('switchyard.recurring_task_provider');
 
+        $services->set(HealthChecks::class)
+            ->args([
+                service(TickLogInterface::class),
+                service(Channels::class),
+                service(DeliveryLogInterface::class),
+                service(SilenceStoreInterface::class),
+                service(StateCollector::class),
+                service('clock'),
+                service('router.request_context')->nullOnInvalid(),
+                service(MailerInterface::class)->nullOnInvalid(),
+            ])
+            ->tag('kernel.reset', ['method' => 'reset']);
+
+        if (true === $builder->getParameter(self::DASHBOARD)) {
+            $this->loadDashboard($container, $builder);
+        }
+
         $services->set(SetupCommand::class)->args([service(DbalStorage::class)])->tag('console.command');
         $services->set(EvaluateCommand::class)->args([service(Evaluator::class)])->tag('console.command');
         $services->set(PruneCommand::class)->args([service(DbalStorage::class), service('clock'), $config['retention']])->tag('console.command');
         $services->set(TestChannelCommand::class)->args([service(TestMessage::class), service(Channels::class)])->tag('console.command');
+    }
+
+    private function loadDashboard(ContainerConfigurator $container, ContainerBuilder $builder): void
+    {
+        $services = $container->services();
+        $services->set(Access::class)->args([service('security.authorization_checker')->nullOnInvalid(), service('security.token_storage')->nullOnInvalid()]);
+        $services->set(Board::class)->args([
+            service(AlertStoreInterface::class),
+            service(RuleStoreInterface::class),
+            service(SilenceStoreInterface::class),
+            service(Silences::class),
+            service(DeliveryLogInterface::class),
+            service(AlertTypeCatalog::class),
+            service(Channels::class),
+            service('clock'),
+        ]);
+        $services->set(DashboardController::class)
+            ->public()
+            ->args([
+                service(Board::class),
+                service(Access::class),
+                service('twig'),
+                service('router'),
+                service(FormGuard::class),
+                service(Evaluator::class),
+                service(RuleStoreInterface::class),
+                service(SilenceStoreInterface::class),
+                service(AlertTypeCatalog::class),
+                service(UserDirectoryInterface::class),
+                service(Channels::class),
+                service(TestMessage::class),
+                service(HealthChecks::class),
+                service(AcknowledgeLinks::class),
+                service('translator'),
+            ])
+            ->tag('controller.service_arguments');
+        $services->set(AccountController::class)
+            ->public()
+            ->args([
+                service(Access::class),
+                service(PreferenceStoreInterface::class),
+                service(RuleStoreInterface::class),
+                service(UserDirectoryInterface::class),
+                service(AlertTypeCatalog::class),
+                service('twig'),
+                service('router'),
+                service(FormGuard::class),
+            ])
+            ->tag('controller.service_arguments');
+
+        $services->set(FlagmanProduct::class)->args([service(AlertStoreInterface::class), service('translator')])->tag('switchyard.product');
+        $services->set(FlagmanNavigation::class)->args([service(AlertStoreInterface::class), service(HealthChecks::class)])->tag('switchyard.navigation');
+        $services->set(FlagmanHealth::class)->args([service(HealthChecks::class), service('translator'), service('router')])->tag('switchyard.health');
+        $services->set(FlagmanSummary::class)->args([service(AlertStoreInterface::class), service('translator'), service('router')])->tag('switchyard.summary');
+        if (interface_exists(AttentionProviderInterface::class)) {
+            $services->set(FlagmanAttention::class)->args([service(AlertStoreInterface::class), service('translator'), service('router')])->tag('switchyard.attention');
+        }
+        if (interface_exists(AccountSectionProviderInterface::class)) {
+            $services->set(FlagmanAccountSection::class)->args([service('translator'), service('router')])->tag('switchyard.account_section');
+        }
+
+        if (true === $builder->getParameter(self::SECURITY)) {
+            $services->set(AccessVoter::class)->args([service('security.access.decision_manager')])->tag('security.voter');
+        }
     }
 }
