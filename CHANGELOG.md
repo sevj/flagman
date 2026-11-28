@@ -26,5 +26,5 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   `ROLE_FLAGMAN_OPERATOR` and `ROLE_SWITCHYARD_ADMIN`.
 - Suite providers: product, navigation, health, home summary, and with switchyard-kit 0.4 the critical alerts in
   the suite bar and "My notifications" in the user menu.
-- Commands `flagman:setup`, `flagman:evaluate`, `flagman:prune`, `flagman:channel:test`; Headway runs the
+- Commands `flagman:setup`, `flagman:evaluate`, `flagman:prune`, `flagman:channel:test`, `flagman:rule:create`; Headway runs the
   evaluation every minute and the pruning every night when it is installed.

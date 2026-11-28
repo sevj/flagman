@@ -7,6 +7,7 @@ namespace Flagman;
 use Flagman\Alert\AlertStoreInterface;
 use Flagman\Alert\Silences;
 use Flagman\Alert\SilenceStoreInterface;
+use Flagman\Command\CreateRuleCommand;
 use Flagman\Command\EvaluateCommand;
 use Flagman\Command\PruneCommand;
 use Flagman\Command\SetupCommand;
@@ -243,6 +244,7 @@ final class FlagmanBundle extends AbstractBundle
         $services->set(SetupCommand::class)->args([service(DbalStorage::class)])->tag('console.command');
         $services->set(EvaluateCommand::class)->args([service(Evaluator::class)])->tag('console.command');
         $services->set(PruneCommand::class)->args([service(DbalStorage::class), service('clock'), $config['retention']])->tag('console.command');
+        $services->set(CreateRuleCommand::class)->args([service(RuleStoreInterface::class), service(AlertTypeCatalog::class)])->tag('console.command');
         $services->set(TestChannelCommand::class)->args([service(TestMessage::class), service(Channels::class)])->tag('console.command');
     }
 

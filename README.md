@@ -90,6 +90,7 @@ of their own: any critical check can alert without the product writing anything.
 | `flagman:evaluate` | states, windows and automatic resolution (every minute) |
 | `flagman:prune` | delete the alerts resolved long ago |
 | `flagman:channel:test <channel>` | send a test message, or `email:<address>` |
+| `flagman:rule:create <type> <name>` | create a rule from a script (`--role`, `--email`, `--channel`, `--filter attr=value`, `--count`, `--window`, `--duration`, `--threshold`, `--if-missing`) |
 
 ## License
 

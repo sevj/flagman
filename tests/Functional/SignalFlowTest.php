@@ -83,6 +83,27 @@ final class SignalFlowTest extends KernelTestCase
         self::assertSame(['flagman.evaluate', 'flagman.prune'], array_map(static fn ($task) => $task->id, (new FlagmanTasks())->recurringTasks()));
     }
 
+    public function testARuleIsCreatedFromTheConsoleOnce(): void
+    {
+        $tester = $this->command('flagman:rule:create');
+        $tester->execute(['type' => 'fake.run.failed', 'name' => 'Orders failing', '--filter' => ['workflow=orders_sync'], '--count' => '2', '--channel' => ['ops_teams'], '--if-missing' => true]);
+        $tester->assertCommandIsSuccessful();
+        $tester->execute(['type' => 'fake.run.failed', 'name' => 'Orders failing', '--if-missing' => true]);
+        $tester->assertCommandIsSuccessful();
+
+        $rules = self::getContainer()->get(RuleStoreInterface::class);
+        \assert($rules instanceof RuleStoreInterface);
+        $all = $rules->allRules();
+        self::assertCount(1, $all);
+        self::assertSame(['workflow' => ['orders_sync']], $all[0]->filters);
+        self::assertSame(2, $all[0]->count);
+        self::assertSame(Severity::Warning, $all[0]->severity, 'the severity the product suggests');
+        self::assertSame(['ops_teams'], $all[0]->recipients->channels);
+
+        $tester->execute(['type' => 'nobody.reports.this', 'name' => 'x']);
+        self::assertSame(1, $tester->getStatusCode());
+    }
+
     public function testATestMessageGoesThroughTheNotifierTransport(): void
     {
         $tester = $this->command('flagman:channel:test');
