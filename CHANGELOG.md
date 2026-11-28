@@ -19,5 +19,12 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Notifications on opening and resolution: emails through Mailer, chat channels through Notifier DSN, webhooks;
   three attempts, then the failure is recorded. User preferences (minimum severity, muted products) never hold
   back a critical alert. Emails carry a signed link to acknowledge.
-- Commands `flagman:setup`, `flagman:evaluate`, `flagman:prune`, `flagman:channel:test`; Headway runs the
+- Screens under `/switchyard/flagman` on switchyard-kit and switchyard-ui, in English and French: alerts, alert
+  (timeline, notifications sent, acknowledge with a note, resolve, silence), rules with suggestions from the
+  installed products, rule editor, silences, channels with Send a test, health. "My notifications" at
+  `/switchyard/me/notifications` (minimum severity, muted products). Permissions from `ROLE_FLAGMAN_VIEWER`,
+  `ROLE_FLAGMAN_OPERATOR` and `ROLE_SWITCHYARD_ADMIN`.
+- Suite providers: product, navigation, health, home summary, and with switchyard-kit 0.4 the critical alerts in
+  the suite bar and "My notifications" in the user menu.
+- Commands `flagman:setup`, `flagman:evaluate`, `flagman:prune`, `flagman:channel:test`, `flagman:rule:create`; Headway runs the
   evaluation every minute and the pruning every night when it is installed.

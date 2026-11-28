@@ -1,0 +1,47 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Flagman\Dashboard;
+
+use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
+use Symfony\Component\Security\Core\Authorization\AccessDecisionManagerInterface;
+use Symfony\Component\Security\Core\Authorization\Voter\Vote;
+use Symfony\Component\Security\Core\Authorization\Voter\Voter;
+
+/**
+ * Grants the screens from the suite roles: viewers read, operators acknowledge, resolve and silence one rule or
+ * alert, suite admins edit rules and silence everything.
+ *
+ * @internal
+ *
+ * @extends Voter<string, mixed>
+ */
+final class AccessVoter extends Voter
+{
+    private const array ROLES = [
+        Access::VIEW => ['ROLE_FLAGMAN_VIEWER', 'ROLE_FLAGMAN_OPERATOR', 'ROLE_SWITCHYARD_ADMIN'],
+        Access::OPERATE => ['ROLE_FLAGMAN_OPERATOR', 'ROLE_SWITCHYARD_ADMIN'],
+        Access::ADMIN => ['ROLE_SWITCHYARD_ADMIN'],
+    ];
+
+    public function __construct(private readonly AccessDecisionManagerInterface $decisions)
+    {
+    }
+
+    protected function supports(string $attribute, mixed $subject): bool
+    {
+        return isset(self::ROLES[$attribute]);
+    }
+
+    protected function voteOnAttribute(string $attribute, mixed $subject, TokenInterface $token, ?Vote $vote = null): bool
+    {
+        foreach (self::ROLES[$attribute] as $role) {
+            if ($this->decisions->decide($token, [$role])) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+}

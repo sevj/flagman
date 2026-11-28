@@ -1,0 +1,95 @@
+{% extends '@Flagman/layout.html.twig' %}
+{% trans_default_domain 'flagman' %}
+{% import '@Flagman/_macros.html.twig' as fm %}
+
+{% set editing = rule is not null %}
+{% set readonly = not can_admin %}
+{% set action = editing ? 'flagman_rule_update' : 'flagman_rule_create' %}
+{% block title %}{{ editing ? rule.name : 'rule.new'|trans }}{% endblock %}
+{% block crumbs %}<a href="{{ path('flagman_alerts') }}">flagman</a> <span class="slash">/</span> <a href="{{ path('flagman_rules') }}">{{ 'rules.crumb'|trans }}</a> <span class="slash">/</span> <span class="here">{{ editing ? rule.name : 'rule.new'|trans }}</span>{% endblock %}
+
+{% block body %}
+<div class="sy-head">
+<div><h1>{{ editing ? rule.name : 'rule.new'|trans }}</h1><div class="sub">{% if editing %}{{ 'rule.created'|trans({'%by%': rule.createdBy ?? '—', '%at%': rule.createdAt ? rule.createdAt|date('Y-m-d') : '—'}) }} · {{ 'rule.updated'|trans({'%at%': rule.updatedAt ? rule.updatedAt|date('Y-m-d H:i') : '—'}) }}{% else %}{{ fm.type_label(type, type_id) }} · {{ type_id }}{% endif %}</div></div>
+{% if editing and can_admin %}<div class="sy-actions">{{ fm.post('flagman_rule_delete', rule.id, 'rule.delete'|trans, null, 'sy-btn dng', 'rule.delete_confirm'|trans) }}</div>{% endif %}
+</div>
+
+{% if app.request.query.get('saved') %}<div class="sy-notice"><span class="sy-dot ok"></span><div>{{ 'rule.saved'|trans }}</div></div>{% endif %}
+{% if error %}<div class="sy-notice bad" role="alert"><span class="sy-dot bad"></span><div>{{ error|trans }}</div></div>{% endif %}
+{% if type is null %}<div class="sy-notice warning"><span class="sy-dot warning"></span><div>{{ 'rule.unknown_type'|trans({'%type%': type_id}) }}</div></div>{% endif %}
+
+<div class="fm-cols">
+<section class="sy-panel">
+<div class="sy-ph"><h2>{{ 'rule.panel'|trans }}</h2></div>
+{% if type %}
+<form class="sy-form" method="post" action="{{ editing ? path(action, {id: rule.id}) : path(action) }}">
+<input type="hidden" name="_token" value="{{ sy_token(action, editing ? rule.id ~ '' : '') }}">
+<input type="hidden" name="alert_type" value="{{ type.id }}">
+<fieldset style="border: 0; padding: 0; margin: 0; display: contents"{% if readonly %} disabled{% endif %}>
+<div class="sy-field"><label for="r-name">{{ 'rule.name'|trans }}</label><input id="r-name" name="name" value="{{ values.name ?? '' }}" maxlength="190" required></div>
+<div class="sy-field"><label>{{ 'rule.type'|trans }}</label><input value="{{ type.label|trans({}, type.translationDomain) }} · {{ type.id }}" disabled><small>{{ ('rule.kind_hint.' ~ type.kind.value)|trans }}{% if not editing %} · <a href="{{ path('flagman_rule_new') }}">{{ 'rule.other_type'|trans }}</a>{% endif %}</small></div>
+
+{% if type.attributes is not empty %}
+<div class="sy-field"><label>{{ 'rule.filters'|trans }}</label>
+<dl class="sy-kv" style="grid-template-columns: 110px minmax(0, 1fr); margin: 0">
+{% for attribute in type.attributes %}
+{% set chosen = (values.filters ?? {})[attribute.name] ?? [] %}
+<dt>{{ attribute.label|trans({}, type.translationDomain) }}</dt>
+<dd>{% if attribute.choices is not empty %}<span class="fm-picks">{% for choice in attribute.choices %}<label class="sy-check"><input type="checkbox" name="filters[{{ attribute.name }}][]" value="{{ choice }}"{% if choice in chosen %} checked{% endif %}>{{ choice }}</label>{% endfor %}</span>{% else %}<input name="filters[{{ attribute.name }}]" value="{{ chosen is iterable ? chosen|join(', ') : chosen }}" placeholder="{{ 'rule.any_value'|trans }}" style="width: 100%">{% endif %}</dd>
+{% endfor %}
+</dl>
+<small>{{ 'rule.filters_hint'|trans }}</small></div>
+{% endif %}
+
+<div class="sy-field"><label>{{ 'rule.condition'|trans }}</label>
+{% if type.kind.value == 'event' %}
+<div class="fm-inline">{{ 'rule.at_least'|trans }} <input name="count" type="number" min="1" value="{{ values.count ?? 1 }}"> {{ 'rule.events_within'|trans }} <input name="window" type="number" min="1" value="{{ values.window ?? 60 }}"> {{ 'rule.minutes'|trans }}</div>
+<small>{{ 'rule.event_hint'|trans }}</small>
+{% else %}
+<div class="fm-inline">{% if type.measure %}{{ (type.measure.higherIsWorse ? 'rule.above' : 'rule.below')|trans }} <input name="threshold" inputmode="decimal" value="{{ values.threshold ?? type.measure.defaultThreshold }}"> {{ type.measure.unit }} · {% endif %}{{ 'rule.for_at_least'|trans }} <input name="duration" type="number" min="0" value="{{ values.duration ?? 5 }}"> {{ 'rule.minutes'|trans }}</div>
+<input type="hidden" name="window" value="{{ values.window ?? 60 }}">
+<small>{{ 'rule.state_hint'|trans }}</small>
+{% endif %}
+</div>
+
+<div class="sy-field"><label>{{ 'rule.severity'|trans }}</label><div class="fm-picks">{% for option in ['info', 'warning', 'critical'] %}<label class="sy-check"><input type="radio" name="severity" value="{{ option }}"{% if (values.severity ?? 'warning') == option %} checked{% endif %}>{{ ('severity.' ~ option)|trans }}</label>{% endfor %}</div></div>
+<div class="sy-field"><label>{{ 'rule.grouping'|trans }}</label><div class="fm-picks">{% for option in ['subject', 'rule'] %}<label class="sy-check"><input type="radio" name="grouping" value="{{ option }}"{% if (values.grouping ?? 'subject') == option %} checked{% endif %}>{{ ('rule.grouping_' ~ option)|trans }}</label>{% endfor %}</div></div>
+
+<div class="sy-field"><label>{{ 'rule.recipients'|trans }}</label>
+<dl class="sy-kv" style="grid-template-columns: 110px minmax(0, 1fr); margin: 0; align-items: start">
+<dt>{{ 'rule.roles'|trans }}</dt><dd class="fm-picks">{% for role in roles %}<label class="sy-check"><input type="checkbox" name="roles[]" value="{{ role }}"{% if role in (values.roles ?? []) %} checked{% endif %}>{{ ('role.' ~ (role == 'suite_admin' ? 'suite_admin' : role|split(':')|last))|trans({'%product%': role|split(':')|first}) }}</label>{% endfor %}</dd>
+{% if users is not empty %}<dt>{{ 'rule.users'|trans }}</dt><dd class="fm-picks">{% for user in users %}<label class="sy-check"><input type="checkbox" name="users[]" value="{{ user.email }}"{% if user.email in (values.users ?? []) %} checked{% endif %}>{{ user.email }}</label>{% endfor %}</dd>{% endif %}
+<dt>{{ 'rule.emails'|trans }}</dt><dd><input name="emails" value="{{ values.emails ?? '' }}" placeholder="support@partner.example, oncall@…" style="width: 100%"></dd>
+<dt>{{ 'rule.channels'|trans }}</dt><dd class="fm-picks">{% for channel in channels %}<label class="sy-check"><input type="checkbox" name="channels[]" value="{{ channel }}"{% if channel in (values.channels ?? []) %} checked{% endif %}>{{ channel }}</label>{% else %}<span class="sy-mu">{{ 'rule.no_channels'|trans }}</span>{% endfor %}</dd>
+</dl>
+<small>{{ 'rule.recipients_hint'|trans }}</small></div>
+
+<label class="sy-switch"><input type="checkbox" name="notify_resolved" value="1"{% if (values.notify_resolved ?? '1') == '1' %} checked{% endif %}><span class="knob"></span><span class="txt"><b>{{ 'rule.notify_resolved'|trans }}</b><small>{{ 'rule.notify_resolved_hint'|trans }}</small></span></label>
+</fieldset>
+{% if can_admin %}<div class="sy-form-actions"><button class="sy-btn pri" type="submit">{{ 'rule.save'|trans }}</button><a class="sy-btn ghost" href="{{ path('flagman_rules') }}">{{ 'rule.cancel'|trans }}</a></div>{% endif %}
+</form>
+{% endif %}
+</section>
+
+<div>
+{% if editing and type %}
+<section class="sy-panel">
+<div class="sy-ph"><h2>{{ 'rule.in_words'|trans }}</h2></div>
+<div class="fm-words">{{ ('rule.words'|trans|e)|replace({'%type%': '<b>' ~ (type.label|trans({}, type.translationDomain)|e) ~ '</b>', '%condition%': fm.condition(rule, type), '%severity%': '<b>' ~ (('severity.' ~ rule.severity.value)|trans|e) ~ '</b>', '%grouping%': ('rule.grouping_' ~ rule.grouping.value)|trans|e, '%recipients%': '<b>' ~ fm.recipients(rule.recipients) ~ '</b>'})|raw }}{% for attribute, values_of in rule.filters %} {{ 'rule.words_filter'|trans({'%attribute%': attribute, '%values%': values_of|join(', ')}) }}{% endfor %}</div>
+</section>
+<section class="sy-panel">
+<div class="sy-ph"><h2>{{ 'rule.recent'|trans }}</h2></div>
+<div class="sy-feed">
+{% for row in recent %}
+<div class="sy-feed-row"><time>{{ row.alert.openedAt|date('m-d') }}</time><span class="sy-dot {{ row.alert.state.isOpen ? 'bad' : 'ok' }}"></span><span><a href="{{ path('flagman_alert', {id: row.alert.id}) }}">{{ row.alert.subject }}</a> · {{ row.alert.state.isOpen ? 'rules.open_since'|trans({'%at%': row.alert.openedAt|date('H:i')}) : fm.duration(row.alert.openFor(row.alert.resolvedAt)) }}</span></div>
+{% else %}
+<div class="sy-empty">{{ 'rule.no_recent'|trans }}</div>
+{% endfor %}
+</div>
+</section>
+{% else %}
+<section class="sy-panel"><div class="sy-ph"><h2>{{ 'rule.about'|trans }}</h2></div><div class="fm-words">{{ type and type.description ? type.description : 'rule.about_text'|trans }}</div></section>
+{% endif %}
+</div>
+</div>
+{% endblock %}

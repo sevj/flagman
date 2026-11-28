@@ -8,6 +8,8 @@ use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\DriverManager;
 use Flagman\FlagmanBundle;
 use Psr\Log\NullLogger;
+use Switchyard\Kit\SwitchyardKitBundle;
+use Switchyard\Ui\SwitchyardUiBundle;
 use Symfony\Bundle\FrameworkBundle\FrameworkBundle;
 use Symfony\Bundle\FrameworkBundle\Kernel\MicroKernelTrait;
 use Symfony\Bundle\TwigBundle\TwigBundle;
@@ -23,6 +25,8 @@ class TestKernel extends Kernel
     {
         yield new FrameworkBundle();
         yield new TwigBundle();
+        yield new SwitchyardUiBundle();
+        yield new SwitchyardKitBundle();
         yield new FlagmanBundle();
     }
 
@@ -69,5 +73,7 @@ class TestKernel extends Kernel
 
     protected function configureRoutes(RoutingConfigurator $routes): void
     {
+        $routes->import(\dirname(__DIR__, 2).'/config/routes.php');
+        $routes->import('.', 'switchyard');
     }
 }

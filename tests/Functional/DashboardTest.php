@@ -1,0 +1,198 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Flagman\Tests\Functional;
+
+use Flagman\Alert\AlertStoreInterface;
+use Flagman\Evaluation\Evaluator;
+use Flagman\Notification\AcknowledgeLinks;
+use Flagman\Rule\Recipients;
+use Flagman\Rule\Rule;
+use Flagman\Rule\RuleStoreInterface;
+use Flagman\Storage\DbalStorage;
+use Flagman\Tests\Fixtures\TestKernel;
+use Switchyard\Contracts\Reference\ObjectReference;
+use Switchyard\Contracts\Signal\Severity;
+use Switchyard\Contracts\Signal\SignalEvent;
+use Symfony\Bundle\FrameworkBundle\KernelBrowser;
+use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
+use Symfony\Component\DomCrawler\Field\ChoiceFormField;
+
+final class DashboardTest extends WebTestCase
+{
+    private KernelBrowser $browser;
+
+    protected static function getKernelClass(): string
+    {
+        return TestKernel::class;
+    }
+
+    protected function setUp(): void
+    {
+        @unlink(TestKernel::database());
+        $this->browser = self::createClient();
+        $storage = self::getContainer()->get(DbalStorage::class);
+        \assert($storage instanceof DbalStorage);
+        $storage->setup();
+    }
+
+    public function testEveryScreenRendersWithItsData(): void
+    {
+        $rule = $this->rules()->saveRule(new Rule(null, 'Workflow failures', 'fake.run.failed', Severity::Critical, new Recipients(emails: ['ops@demo.test'], channels: ['ops_teams']), ['workflow' => ['orders_sync']]));
+        $this->evaluator()->onEvent(new SignalEvent('fake.run.failed', new ObjectReference('fake', 'workflow', 'orders_sync'), 'step push_erp failed: ERP timeout', ['workflow' => 'orders_sync']));
+        $alert = $this->alerts()->openAlerts()[0] ?? self::fail('no alert opened');
+
+        $alerts = $this->page('/switchyard/flagman/alerts');
+        self::assertStringContainsString('Workflow failures', $alerts);
+        self::assertStringContainsString('step push_erp failed: ERP timeout', $alerts);
+        self::assertStringContainsString('CRITICAL', $alerts);
+        self::assertMatchesRegularExpression('#<link rel="icon" type="image/svg\+xml" href="[^"]*/flagman/favicon\.svg#', $alerts);
+
+        $page = $this->page('/switchyard/flagman/alerts/'.$alert->id);
+        self::assertStringContainsString('fake:workflow:orders_sync', $page);
+        self::assertStringContainsString('ops@demo.test', $page, 'the notifications sent');
+        self::assertStringContainsString('Acknowledge', $page);
+
+        $rules = $this->page('/switchyard/flagman/rules');
+        self::assertStringContainsString('Workflow failures', $rules);
+        self::assertStringContainsString('Suggestions', $rules);
+        self::assertStringContainsString('fake.worker.none', $rules, 'a type no rule watches is suggested');
+
+        $editor = $this->page('/switchyard/flagman/rules/'.$rule->id);
+        self::assertStringContainsString('In words', $editor);
+        self::assertStringContainsString('orders_sync', $editor);
+
+        self::assertStringContainsString('Choose what the rule watches', $this->page('/switchyard/flagman/rules/new'));
+        self::assertStringContainsString('name="threshold"', $this->page('/switchyard/flagman/rules/new?type=fake.endpoint.error_rate'));
+        self::assertStringContainsString('New silence', $this->page('/switchyard/flagman/silences?alert='.$alert->id));
+        self::assertStringContainsString('ops_teams', $this->page('/switchyard/flagman/channels'));
+        self::assertStringContainsString('evaluation', $this->page('/switchyard/flagman/health'));
+    }
+
+    public function testARuleIsCreatedFromASuggestion(): void
+    {
+        $crawler = $this->browser->request('GET', '/switchyard/flagman/rules/new?type=fake.endpoint.error_rate');
+        $form = $crawler->selectButton('Save the rule')->form();
+        $form['threshold'] = '10';
+        $form['duration'] = '2';
+        $this->browser->submit($form);
+
+        self::assertResponseRedirects();
+        $rules = $this->rules()->allRules();
+        self::assertCount(1, $rules);
+        self::assertSame(10.0, $rules[0]->threshold);
+        self::assertSame(120, $rules[0]->duration);
+        self::assertSame(['suite_admin'], $rules[0]->recipients->roles, 'a suggestion goes to the suite admins');
+    }
+
+    public function testARuleWithoutRecipientIsRefused(): void
+    {
+        $crawler = $this->browser->request('GET', '/switchyard/flagman/rules/new?type=fake.run.failed');
+        $form = $crawler->selectButton('Save the rule')->form();
+        $roles = $form['roles'];
+        \assert(\is_array($roles));
+        foreach ($roles as $role) {
+            \assert($role instanceof ChoiceFormField);
+            $role->untick();
+        }
+        $this->browser->submit($form);
+
+        self::assertResponseStatusCodeSame(422);
+        self::assertStringContainsString('Choose at least one recipient', (string) $this->browser->getResponse()->getContent());
+        self::assertSame([], $this->rules()->allRules());
+    }
+
+    public function testAnAlertIsAcknowledgedThenResolvedFromItsPage(): void
+    {
+        $this->rules()->saveRule(new Rule(null, 'Workflow failures', 'fake.run.failed', Severity::Warning, new Recipients(emails: ['ops@demo.test'])));
+        $this->evaluator()->onEvent(new SignalEvent('fake.run.failed', new ObjectReference('fake', 'workflow', 'stock'), 'failed', ['workflow' => 'stock']));
+        $alert = $this->alerts()->openAlerts()[0] ?? self::fail('no alert opened');
+
+        $crawler = $this->browser->request('GET', '/switchyard/flagman/alerts/'.$alert->id);
+        $this->browser->submit($crawler->selectButton('Acknowledge')->form(['note' => 'on it']));
+        $crawler = $this->browser->followRedirect();
+        self::assertStringContainsString('on it', $crawler->html());
+        self::assertSame('acknowledged', $this->alerts()->openAlerts()[0]->state->value);
+
+        $this->browser->submit($crawler->selectButton('Resolve')->form());
+        self::assertSame([], $this->alerts()->openAlerts());
+    }
+
+    public function testAFormWithoutAValidTokenIsRefused(): void
+    {
+        $rule = $this->rules()->saveRule(new Rule(null, 'Workflow failures', 'fake.run.failed', Severity::Warning, new Recipients(emails: ['ops@demo.test'])));
+
+        $this->browser->request('POST', '/switchyard/flagman/rules/'.$rule->id.'/delete', ['_token' => 'forged']);
+
+        self::assertResponseStatusCodeSame(403);
+        self::assertCount(1, $this->rules()->allRules());
+    }
+
+    public function testTheSignedLinkOfAnEmailAcknowledgesAfterAClick(): void
+    {
+        $this->rules()->saveRule(new Rule(null, 'Workflow failures', 'fake.run.failed', Severity::Critical, new Recipients(emails: ['ops@demo.test'])));
+        $this->evaluator()->onEvent(new SignalEvent('fake.run.failed', new ObjectReference('fake', 'workflow', 'stock'), 'failed', ['workflow' => 'stock']));
+        $alert = $this->alerts()->openAlerts()[0] ?? self::fail('no alert opened');
+        \assert(null !== $alert->id);
+        $links = self::getContainer()->get(AcknowledgeLinks::class);
+        \assert($links instanceof AcknowledgeLinks);
+        $link = $links->for($alert->id, 'ops@demo.test', new \DateTimeImmutable()) ?? self::fail('no link');
+
+        $crawler = $this->browser->request('GET', $link);
+        self::assertResponseIsSuccessful();
+        self::assertSame('open', $this->alerts()->openAlerts()[0]->state->value, 'opening the link acknowledges nothing');
+
+        $this->browser->submit($crawler->selectButton('Acknowledge as ops@demo.test')->form());
+        self::assertResponseIsSuccessful();
+        self::assertSame('ops@demo.test', $this->alerts()->openAlerts()[0]->acknowledgedBy);
+
+        $this->browser->request('GET', str_replace('by=ops', 'by=evil', $link));
+        self::assertResponseStatusCodeSame(403);
+    }
+
+    public function testASilenceIsCreatedAndEnded(): void
+    {
+        $rule = $this->rules()->saveRule(new Rule(null, 'Workflow failures', 'fake.run.failed', Severity::Warning, new Recipients(emails: ['ops@demo.test'])));
+        $crawler = $this->browser->request('GET', '/switchyard/flagman/silences?rule='.$rule->id);
+        $this->browser->submit($crawler->selectButton('Silence')->form(['scope' => 'rule', 'rule' => (string) $rule->id, 'until' => '1h', 'reason' => 'ERP maintenance']));
+        $crawler = $this->browser->followRedirect();
+        self::assertStringContainsString('ERP maintenance', $crawler->html());
+
+        $this->browser->submit($crawler->selectButton('End now')->form());
+        $crawler = $this->browser->followRedirect();
+        self::assertStringContainsString('Nothing is silenced.', $crawler->html());
+    }
+
+    private function page(string $url): string
+    {
+        $this->browser->request('GET', $url);
+        self::assertResponseIsSuccessful($url);
+
+        return (string) $this->browser->getResponse()->getContent();
+    }
+
+    private function rules(): RuleStoreInterface
+    {
+        $rules = self::getContainer()->get(RuleStoreInterface::class);
+        \assert($rules instanceof RuleStoreInterface);
+
+        return $rules;
+    }
+
+    private function alerts(): AlertStoreInterface
+    {
+        $alerts = self::getContainer()->get(AlertStoreInterface::class);
+        \assert($alerts instanceof AlertStoreInterface);
+
+        return $alerts;
+    }
+
+    private function evaluator(): Evaluator
+    {
+        $evaluator = self::getContainer()->get(Evaluator::class);
+        \assert($evaluator instanceof Evaluator);
+
+        return $evaluator;
+    }
+}

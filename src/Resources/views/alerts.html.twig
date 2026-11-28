@@ -1,0 +1,61 @@
+{% extends '@Flagman/layout.html.twig' %}
+{% trans_default_domain 'flagman' %}
+{% import '@Flagman/_macros.html.twig' as fm %}
+
+{% block title %}{{ 'alerts.title'|trans }}{% endblock %}
+{% block crumbs %}<a href="{{ path('flagman_alerts') }}">flagman</a> <span class="slash">/</span> <span class="here">{{ 'alerts.crumb'|trans }}</span>{% endblock %}
+
+{% block body %}
+<div class="sy-head">
+<div><h1>{{ 'alerts.title'|trans }}</h1><div class="sub">{{ 'alerts.sub'|trans({'%open%': figures.open, '%critical%': figures.critical, '%acknowledged%': figures.acknowledged}) }}</div></div>
+<div class="sy-actions">{% if can_operate %}<a class="sy-btn" href="{{ path('flagman_silences') }}">{{ sy_icon('pause', 14) }}{{ 'alerts.silence'|trans }}</a>{% endif %}</div>
+</div>
+
+<div class="sy-stats">
+<div class="sy-stat"><div class="sy-th">{{ 'alerts.figures.open'|trans }}</div><div class="v">{{ figures.open|sy_number }}</div></div>
+<div class="sy-stat"><div class="sy-th">{{ 'alerts.figures.critical'|trans }}</div><div class="v{{ figures.critical > 0 ? ' bad' : '' }}">{{ figures.critical|sy_number }}</div></div>
+<div class="sy-stat"><div class="sy-th">{{ 'alerts.figures.sent'|trans }}</div><div class="v">{{ figures.sent|sy_number }}{% if figures.failed > 0 %} <small>{{ 'alerts.figures.failed'|trans({'%count%': figures.failed}) }}</small>{% endif %}</div></div>
+<div class="sy-stat"><div class="sy-th">{{ 'alerts.figures.acknowledged'|trans }}</div><div class="v">{{ figures.acknowledged|sy_number }}</div></div>
+</div>
+
+<form class="sy-filters" method="get" action="{{ path('flagman_alerts') }}">
+<div class="sy-segs" role="group" aria-label="{{ 'alerts.filter.state'|trans }}">
+{% for option in ['open', 'resolved', 'all'] %}<a class="sy-seg{{ state == option ? ' sel' : '' }}" href="{{ path('flagman_alerts', app.request.query.all|merge({state: option})) }}">{{ ('alerts.filter.' ~ option)|trans }}</a>{% endfor %}
+</div>
+<div class="sy-segs" role="group" aria-label="{{ 'alerts.filter.severity'|trans }}">
+<a class="sy-seg{{ severity is null ? ' sel' : '' }}" href="{{ path('flagman_alerts', app.request.query.all|merge({severity: ''})) }}">{{ 'alerts.filter.any'|trans }}</a>
+{% for option in ['critical', 'warning', 'info'] %}<a class="sy-seg{{ severity and severity.value == option ? ' sel' : '' }}" href="{{ path('flagman_alerts', app.request.query.all|merge({severity: option})) }}">{{ ('severity.' ~ option)|trans }}</a>{% endfor %}
+</div>
+{% if products|length > 1 %}
+<div class="sy-segs" role="group" aria-label="{{ 'alerts.filter.product'|trans }}">
+<a class="sy-seg{{ product is null ? ' sel' : '' }}" href="{{ path('flagman_alerts', app.request.query.all|merge({product: ''})) }}">{{ 'alerts.filter.any'|trans }}</a>
+{% for option in products %}<a class="sy-seg{{ product == option ? ' sel' : '' }}" href="{{ path('flagman_alerts', app.request.query.all|merge({product: option})) }}">{{ option == 'switchyard' ? 'product.suite'|trans : option }}</a>{% endfor %}
+</div>
+{% endif %}
+</form>
+
+<section class="sy-panel">
+<div class="sy-table-wrap">
+<div class="sy-table" role="table" style="--cols: 110px minmax(260px, 1.8fr) 130px 140px 150px 120px minmax(170px, 1fr); --min: 1100px">
+<div class="sy-tr head" role="row"><span role="columnheader">{{ 'alerts.col.severity'|trans }}</span><span role="columnheader">{{ 'alerts.col.alert'|trans }}</span><span role="columnheader">{{ 'alerts.col.product'|trans }}</span><span role="columnheader">{{ 'alerts.col.state'|trans }}</span><span role="columnheader">{{ 'alerts.col.condition'|trans }}</span><span role="columnheader">{{ 'alerts.col.since'|trans }}</span><span role="columnheader">{{ 'alerts.col.notified'|trans }}</span></div>
+{% set resolved_header = false %}
+{% for row in rows %}
+{% set alert = row.alert %}
+{% if not alert.state.isOpen and not resolved_header and state != 'resolved' %}{% set resolved_header = true %}<div class="sy-group" role="row">{{ 'alerts.resolved'|trans }}<span class="n"></span></div>{% endif %}
+<a class="sy-tr{{ alert.state.isOpen and not row.silenced and alert.state.value == 'open' ? (alert.severity.value == 'critical' ? ' bad' : (alert.severity.value == 'warning' ? ' warn' : '')) : '' }}" role="row" href="{{ path('flagman_alert', {id: alert.id}) }}" data-search-text="{{ alert.subject }} {{ alert.lastMessage }} {{ row.rule ? row.rule.name : '' }}">
+<span role="cell"><span class="sy-cell-label">{{ 'alerts.col.severity'|trans }}</span>{{ fm.severity(alert.severity) }}</span>
+<span role="cell" class="cell-stack"><span class="sy-cell-label">{{ 'alerts.col.alert'|trans }}</span><span class="strong{{ alert.state.isOpen and not row.silenced ? '' : ' sy-mu' }}">{{ row.rule ? row.rule.name : alert.alertType }}</span><small>{{ alert.lastMessage|sy_truncate(110) }}</small></span>
+<span role="cell"><span class="sy-cell-label">{{ 'alerts.col.product'|trans }}</span>{{ fm.product(alert.product) }}</span>
+<span role="cell"><span class="sy-cell-label">{{ 'alerts.col.state'|trans }}</span>{{ fm.state(alert, row.silenced) }}</span>
+<span role="cell" class="cell-stack"><span class="sy-cell-label">{{ 'alerts.col.condition'|trans }}</span><span>{{ alert.kind.value == 'event' ? 'alerts.occurrences'|trans({'%count%': alert.count}) : (alert.value is not null ? alert.value : 'alerts.ongoing'|trans) }}</span><small>{{ ('kind.' ~ alert.kind.value)|trans }}</small></span>
+<span role="cell" class="cell-stack"><span class="sy-cell-label">{{ 'alerts.col.since'|trans }}</span><span>{{ fm.when(alert.openedAt) }}</span><small>{% if alert.resolvedAt %}→ {{ fm.when(alert.resolvedAt) }}{% else %}{{ 'alerts.last'|trans }} {{ fm.when(alert.lastSeenAt) }}{% endif %}</small></span>
+<span role="cell"><span class="sy-cell-label">{{ 'alerts.col.notified'|trans }}</span><span style="white-space: normal">{{ row.rule ? fm.recipients(row.rule.recipients) : '—' }}</span></span>
+</a>
+{% else %}
+<div class="sy-empty">{{ (state == 'open' ? 'alerts.empty_open' : 'alerts.empty')|trans }}</div>
+{% endfor %}
+</div>
+</div>
+<div class="sy-foot"><span>{{ 'alerts.foot'|trans }}</span></div>
+</section>
+{% endblock %}

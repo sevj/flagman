@@ -1,0 +1,58 @@
+{% extends '@Flagman/layout.html.twig' %}
+{% trans_default_domain 'flagman' %}
+{% import '@Flagman/_macros.html.twig' as fm %}
+
+{% block title %}{{ 'rules.title'|trans }}{% endblock %}
+{% block crumbs %}<a href="{{ path('flagman_alerts') }}">flagman</a> <span class="slash">/</span> <span class="here">{{ 'rules.crumb'|trans }}</span>{% endblock %}
+
+{% block body %}
+{% set disabled = rows|filter(row => not row.rule.enabled)|length %}
+<div class="sy-head">
+<div><h1>{{ 'rules.title'|trans }}</h1><div class="sub">{{ 'rules.sub'|trans({'%count%': rows|length, '%disabled%': disabled}) }}</div></div>
+<div class="sy-actions">{% if can_admin %}<a class="sy-btn pri" href="{{ path('flagman_rule_new') }}">{{ 'rules.new'|trans }}</a>{% endif %}</div>
+</div>
+
+{% if rows is empty %}
+<div class="sy-notice"><span class="sy-dot info"></span><div><b>{{ 'rules.none_title'|trans }}</b> {{ 'rules.none'|trans }}</div></div>
+{% else %}
+<section class="sy-panel">
+<div class="sy-table-wrap">
+<div class="sy-table" role="table" style="--cols: minmax(240px, 1.5fr) 120px minmax(200px, 1.3fr) 100px minmax(160px, 1fr) 130px 110px; --min: 1120px">
+<div class="sy-tr head" role="row"><span role="columnheader">{{ 'rules.col.rule'|trans }}</span><span role="columnheader">{{ 'rules.col.product'|trans }}</span><span role="columnheader">{{ 'rules.col.condition'|trans }}</span><span role="columnheader">{{ 'rules.col.severity'|trans }}</span><span role="columnheader">{{ 'rules.col.recipients'|trans }}</span><span role="columnheader">{{ 'rules.col.last'|trans }}</span><span role="columnheader">{{ 'rules.col.enabled'|trans }}</span></div>
+{% for row in rows %}
+{% set rule = row.rule %}
+<div class="sy-tr" role="row" data-search-text="{{ rule.name }} {{ rule.alertType }}">
+<span role="cell" class="cell-stack"><span class="sy-cell-label">{{ 'rules.col.rule'|trans }}</span><a class="strong{{ rule.enabled ? '' : ' sy-mu' }}" href="{{ path('flagman_rule', {id: rule.id}) }}">{{ rule.name }}</a><small>{{ rule.alertType }}{% if row.type is null %} · {{ 'rules.unknown_type'|trans }}{% endif %}</small></span>
+<span role="cell"><span class="sy-cell-label">{{ 'rules.col.product'|trans }}</span>{{ fm.product(rule.alertType|split('.')|first == 'switchyard' ? 'switchyard' : rule.alertType|split('.')|first) }}</span>
+<span role="cell"><span class="sy-cell-label">{{ 'rules.col.condition'|trans }}</span><span style="white-space: normal">{{ fm.condition(rule, row.type) }}{% for attribute, values in rule.filters %} · {{ attribute }} ∈ [{{ values|join(', ') }}]{% endfor %}</span></span>
+<span role="cell"><span class="sy-cell-label">{{ 'rules.col.severity'|trans }}</span>{{ fm.severity(rule.severity) }}</span>
+<span role="cell"><span class="sy-cell-label">{{ 'rules.col.recipients'|trans }}</span><span style="white-space: normal">{{ fm.recipients(rule.recipients) }}</span></span>
+<span role="cell"><span class="sy-cell-label">{{ 'rules.col.last'|trans }}</span>{% if row.last %}<a href="{{ path('flagman_alert', {id: row.last.id}) }}">{{ row.last.state.isOpen ? 'rules.open_since'|trans({'%at%': row.last.openedAt|date('H:i')}) : fm.when(row.last.openedAt) }}</a>{% else %}<span class="sy-mu">{{ 'rules.never'|trans }}</span>{% endif %}</span>
+<span role="cell"><span class="sy-cell-label">{{ 'rules.col.enabled'|trans }}</span>{% if can_admin %}{{ fm.post('flagman_rule_toggle', rule.id, (rule.enabled ? 'rules.disable' : 'rules.enable')|trans, null, 'sy-btn sm') }}{% else %}{{ (rule.enabled ? 'rules.on' : 'rules.off')|trans }}{% endif %}</span>
+</div>
+{% endfor %}
+</div>
+</div>
+<div class="sy-foot"><span>{{ 'rules.foot'|trans }}</span></div>
+</section>
+{% endif %}
+
+{% if suggestions is not empty and can_admin %}
+<section class="sy-panel">
+<div class="sy-ph"><h2>{{ 'rules.suggestions'|trans }} <small>{{ 'rules.suggestions_hint'|trans }}</small></h2></div>
+<div class="sy-table-wrap">
+<div class="sy-table" role="table" style="--cols: minmax(260px, 1.6fr) 120px 110px minmax(160px, 1fr) 110px; --min: 820px">
+{% for type in suggestions %}
+<div class="sy-tr" role="row">
+<span role="cell" class="cell-stack"><span class="sy-cell-label">{{ 'rules.col.rule'|trans }}</span><span class="strong">{{ type.label|trans({}, type.translationDomain) }}</span><small>{{ type.id }}</small></span>
+<span role="cell"><span class="sy-cell-label">{{ 'rules.col.product'|trans }}</span>{{ fm.product(type.product) }}</span>
+<span role="cell"><span class="sy-cell-label">{{ 'rules.col.severity'|trans }}</span>{{ fm.severity(type.suggestedSeverity) }}</span>
+<span role="cell"><span class="sy-cell-label">{{ 'rules.col.kind'|trans }}</span>{{ ('kind.' ~ type.kind.value)|trans }}{% if type.measure %} · {{ type.measure.unit }}{% endif %}</span>
+<span role="cell"><a class="sy-btn sm" href="{{ path('flagman_rule_new', {type: type.id}) }}">{{ 'rules.add'|trans }}</a></span>
+</div>
+{% endfor %}
+</div>
+</div>
+</section>
+{% endif %}
+{% endblock %}
