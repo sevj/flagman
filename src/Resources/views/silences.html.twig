@@ -11,7 +11,7 @@
 
 <div class="sy-split">
 {% if can_operate %}
-<section class="sy-panel">
+<div><section class="sy-panel">
 <div class="sy-ph"><h2>{{ 'silences.new'|trans }}</h2></div>
 <form class="sy-form" method="post" action="{{ path('flagman_silence_create') }}">
 <input type="hidden" name="_token" value="{{ sy_token('flagman_silence_create') }}">
@@ -29,7 +29,7 @@
 <div class="sy-field"><label for="s-reason">{{ 'silences.reason'|trans }}</label><input id="s-reason" name="reason" value="{{ values.reason ?? '' }}" maxlength="500" required><small>{{ 'silences.reason_hint'|trans }}</small></div>
 <div class="sy-form-actions"><button class="sy-btn pri" type="submit">{{ sy_icon('pause', 14) }}{{ 'silences.create'|trans }}</button></div>
 </form>
-</section>
+</section></div>
 {% endif %}
 
 <div>

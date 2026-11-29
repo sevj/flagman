@@ -69,7 +69,7 @@
 </section>
 </div>
 
-<section class="sy-panel">
+<div><section class="sy-panel">
 <div class="sy-ph"><h2>{{ 'alert.timeline'|trans }} <small>{{ 'alert.timeline_hint'|trans }}</small></h2></div>
 <div class="sy-feed">
 {% set entry_tones = {signal: alert.severity.value == 'critical' ? 'bad' : alert.severity.value, opened: 'neutral', acknowledged: 'waiting', resolved: 'ok'} %}
@@ -78,7 +78,7 @@
 {% endfor %}
 </div>
 {% if rule %}<div class="sy-facts"><span>{{ 'alert.fact.grouped'|trans }} <b>{{ ('grouping.' ~ rule.grouping.value)|trans }}</b></span>{% if alert.kind.value == 'event' %}<span>{{ 'alert.fact.window'|trans }} <b>{{ fm.duration(rule.window) }}</b></span><span>{{ 'alert.fact.threshold'|trans }} <b>{{ rule.count }}</b></span>{% else %}<span>{{ 'alert.fact.duration'|trans }} <b>{{ fm.duration(rule.duration) }}</b></span>{% endif %}</div>{% endif %}
-</section>
+</section></div>
 </div>
 {% endblock %}
 

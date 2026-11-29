@@ -10,7 +10,7 @@
 {% if saved %}<div class="sy-notice"><span class="sy-dot ok"></span><div>{{ 'account.saved'|trans }}</div></div>{% endif %}
 
 <div class="sy-split">
-<section class="sy-panel">
+<div><section class="sy-panel">
 <div class="sy-ph"><h2>{{ 'account.preferences'|trans }}</h2></div>
 <form class="sy-form" method="post" action="{{ path('flagman_account_notifications_save') }}">
 <input type="hidden" name="_token" value="{{ sy_token('flagman_account_notifications_save') }}">
@@ -27,9 +27,9 @@
 <label class="sy-mu"><input type="radio" disabled>{{ 'account.delivery_chat'|trans }} <span class="sy-tag">{{ 'account.later'|trans }}</span></label></div></div>
 <div class="sy-form-actions"><button class="sy-btn pri" type="submit">{{ 'account.save'|trans }}</button></div>
 </form>
-</section>
+</section></div>
 
-<section class="sy-panel">
+<div><section class="sy-panel">
 <div class="sy-ph"><h2>{{ 'account.rules'|trans }} <small>{{ rules|length }}</small></h2></div>
 <div class="sy-feed">
 {% set tones = {critical: 'bad', warning: 'warning', info: 'info'} %}
@@ -42,6 +42,6 @@
 {% endfor %}
 </div>
 <div class="sy-foot"><span>{{ 'account.rules_hint'|trans }}</span></div>
-</section>
+</section></div>
 </div>
 {% endblock %}

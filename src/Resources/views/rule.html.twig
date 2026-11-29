@@ -20,7 +20,7 @@
 {% if type is null %}<div class="sy-notice warning"><span class="sy-dot warning"></span><div>{{ 'rule.unknown_type'|trans({'%type%': type_id}) }}</div></div>{% endif %}
 
 <div class="sy-split">
-<section class="sy-panel">
+<div><section class="sy-panel">
 <div class="sy-ph"><h2>{{ 'rule.panel'|trans }}</h2></div>
 {% if type %}
 <form class="sy-form" method="post" action="{{ editing ? path(action, {id: rule.id}) : path(action) }}">
@@ -83,7 +83,7 @@
 {% if can_admin %}<div class="sy-form-actions"><button class="sy-btn pri" type="submit">{{ 'rule.save'|trans }}</button><a class="sy-btn ghost" href="{{ path('flagman_rules') }}">{{ 'rule.cancel'|trans }}</a></div>{% endif %}
 </form>
 {% endif %}
-</section>
+</section></div>
 
 <div>
 {% if editing and type %}
