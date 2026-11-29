@@ -9,6 +9,16 @@ interface DeliveryLogInterface
     public function recordDelivery(Delivery $delivery): void;
 
     /**
+     * Saves another try of a recorded delivery (one with an id).
+     */
+    public function updateDelivery(Delivery $delivery): void;
+
+    /**
+     * @return list<Delivery> the deliveries waiting for another try that is due, oldest first
+     */
+    public function dueRetries(\DateTimeImmutable $now, int $limit = 50): array;
+
+    /**
      * @return list<Delivery> newest first
      */
     public function deliveriesForAlert(int $alertId): array;

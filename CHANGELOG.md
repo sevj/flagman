@@ -13,6 +13,13 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   opened in the last 30 days, the open count on the tab). The header silences the rule or deletes it.
 - The alerts list, an alert, the channels and the health page refresh themselves with switchyard-ui's live
   indicator (`sy_live()`).
+- A send that fails is tried again later instead of three times in a row: 1, 5 then 15 minutes after, by
+  `flagman:evaluate`, then failed for good. Meanwhile it shows as **retrying** with the time of the next try,
+  on the alert and the channels. A silence that starts in between holds it back; a test still answers at once.
+
+### Upgrade
+- Run `bin/console flagman:setup` again (or `--dump-sql` for a migration): the delivery table gets a `retry_at`
+  column and an index.
 
 ## [0.2.2] - 2026-11-28
 

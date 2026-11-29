@@ -374,7 +374,7 @@ final readonly class DbalStorage implements RuleStoreInterface, AlertStoreInterf
 
     public function lastOnChannel(string $channel, int $limit = 3): array
     {
-        return $this->deliveries(\sprintf('WHERE channel = ? AND status IN (?, ?) ORDER BY at DESC, id DESC LIMIT %d', max(1, $limit)), [$channel, DeliveryStatus::Sent->value, DeliveryStatus::Failed->value]);
+        return $this->deliveries(\sprintf('WHERE channel = ? AND status IN (?, ?, ?) ORDER BY at DESC, id DESC LIMIT %d', max(1, $limit)), [$channel, DeliveryStatus::Sent->value, DeliveryStatus::Failed->value, DeliveryStatus::Retrying->value]);
     }
 
     public function countDeliveriesSince(\DateTimeImmutable $since, ?DeliveryStatus $status = null): int
@@ -382,8 +382,8 @@ final readonly class DbalStorage implements RuleStoreInterface, AlertStoreInterf
         $sql = \sprintf('SELECT COUNT(*) FROM %s WHERE at >= ?', $this->table('delivery'));
         $parameters = [$this->time($since)];
         if (null === $status) {
-            $sql .= ' AND status IN (?, ?)';
-            array_push($parameters, DeliveryStatus::Sent->value, DeliveryStatus::Failed->value);
+            $sql .= ' AND status IN (?, ?, ?)';
+            array_push($parameters, DeliveryStatus::Sent->value, DeliveryStatus::Failed->value, DeliveryStatus::Retrying->value);
         } else {
             $sql .= ' AND status = ?';
             $parameters[] = $status->value;
@@ -529,10 +529,12 @@ final readonly class DbalStorage implements RuleStoreInterface, AlertStoreInterf
         $deliveries->addColumn('status', Types::STRING, ['length' => 20]);
         $deliveries->addColumn('attempts', Types::INTEGER, ['default' => 0]);
         $deliveries->addColumn('error', Types::STRING, ['length' => 500, 'notnull' => false]);
+        $deliveries->addColumn('retry_at', Types::STRING, $optionalTime);
         $deliveries->setPrimaryKey(['id']);
         $deliveries->addIndex(['alert_id'], $this->table('delivery').'_by_alert');
         $deliveries->addIndex(['channel', 'at'], $this->table('delivery').'_by_channel');
         $deliveries->addIndex(['at'], $this->table('delivery').'_by_time');
+        $deliveries->addIndex(['status', 'retry_at'], $this->table('delivery').'_retries');
 
         $preferences = $schema->createTable($this->table('preference'));
         $preferences->addColumn('email', Types::STRING, ['length' => 190]);
@@ -718,7 +720,27 @@ final readonly class DbalStorage implements RuleStoreInterface, AlertStoreInterf
             'status' => $delivery->status->value,
             'attempts' => $delivery->attempts,
             'error' => $delivery->error,
+            'retry_at' => null === $delivery->retryAt ? null : $this->time($delivery->retryAt),
         ]);
+    }
+
+    public function updateDelivery(Delivery $delivery): void
+    {
+        if (null === $delivery->id) {
+            throw new \LogicException('Only a recorded delivery can be updated.');
+        }
+
+        $this->connection->update($this->table('delivery'), [
+            'status' => $delivery->status->value,
+            'attempts' => $delivery->attempts,
+            'error' => null === $delivery->error ? null : mb_substr($delivery->error, 0, 500),
+            'retry_at' => null === $delivery->retryAt ? null : $this->time($delivery->retryAt),
+        ], ['id' => $delivery->id]);
+    }
+
+    public function dueRetries(\DateTimeImmutable $now, int $limit = 50): array
+    {
+        return $this->deliveries(\sprintf('WHERE status = ? AND retry_at <= ? ORDER BY retry_at, id LIMIT %d', max(1, $limit)), [DeliveryStatus::Retrying->value, $this->time($now)]);
     }
 
     /**
@@ -739,6 +761,8 @@ final readonly class DbalStorage implements RuleStoreInterface, AlertStoreInterf
             DeliveryStatus::from(self::str($row['status'])),
             self::int($row['attempts']),
             self::nstr($row['error']),
+            $this->ndate($row['retry_at']),
+            self::int($row['id']),
         ), $rows);
     }
 

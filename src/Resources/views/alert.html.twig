@@ -53,14 +53,14 @@
 <div class="sy-ph"><h2>{{ 'alert.notifications'|trans }} <small>{{ 'alert.notifications_hint'|trans }}</small></h2></div>
 <div class="sy-table-wrap"><div class="sy-table" role="table" style="--cols: 64px 80px minmax(90px, 0.8fr) minmax(130px, 1.2fr) minmax(150px, 1.2fr); --min: 540px">
 <div class="sy-tr head" role="row"><span role="columnheader">{{ 'alert.col.at'|trans }}</span><span role="columnheader">{{ 'alert.col.why'|trans }}</span><span role="columnheader">{{ 'alert.col.channel'|trans }}</span><span role="columnheader">{{ 'alert.col.to'|trans }}</span><span role="columnheader">{{ 'alert.col.status'|trans }}</span></div>
-{% set delivery_tones = {sent: 'ok', failed: 'bad', skipped_preferences: 'off', held_by_silence: 'off'} %}
+{% set delivery_tones = {sent: 'ok', failed: 'bad', retrying: 'warning', skipped_preferences: 'off', held_by_silence: 'off'} %}
 {% for delivery in deliveries %}
 <div class="sy-tr" role="row">
 <span role="cell"><span class="sy-cell-label">{{ 'alert.col.at'|trans }}</span>{{ delivery.at|date('H:i') }}</span>
 <span role="cell"><span class="sy-cell-label">{{ 'alert.col.why'|trans }}</span>{{ ('notification.reason.' ~ delivery.reason.value)|trans }}</span>
 <span role="cell"><span class="sy-cell-label">{{ 'alert.col.channel'|trans }}</span>{{ delivery.channel }}</span>
 <span role="cell"><span class="sy-cell-label">{{ 'alert.col.to'|trans }}</span>{{ delivery.recipient }}</span>
-<span role="cell" class="cell-stack"><span class="sy-cell-label">{{ 'alert.col.status'|trans }}</span><span><span class="sy-badge {{ delivery_tones[delivery.status.value] }}">{{ ('delivery.' ~ delivery.status.value)|trans|upper }}{% if delivery.attempts > 1 %} · {{ 'delivery.attempts'|trans({'%count%': delivery.attempts})|upper }}{% endif %}</span></span>{% if delivery.error %}<small title="{{ delivery.error }}" style="white-space: normal; overflow-wrap: anywhere">{{ delivery.error|sy_truncate(90) }}</small>{% endif %}</span>
+<span role="cell" class="cell-stack"><span class="sy-cell-label">{{ 'alert.col.status'|trans }}</span><span><span class="sy-badge {{ delivery_tones[delivery.status.value] }}">{{ ('delivery.' ~ delivery.status.value)|trans|upper }}{% if delivery.attempts > 1 %} · {{ 'delivery.attempts'|trans({'%count%': delivery.attempts})|upper }}{% endif %}</span></span>{% if delivery.retryAt %}<small>{{ 'delivery.retry_at'|trans({'%at%': delivery.retryAt|date('H:i')}) }}</small>{% endif %}{% if delivery.error %}<small title="{{ delivery.error }}" style="white-space: normal; overflow-wrap: anywhere">{{ delivery.error|sy_truncate(90) }}</small>{% endif %}</span>
 </div>
 {% else %}
 <div class="sy-empty">{{ 'alert.no_notifications'|trans }}</div>

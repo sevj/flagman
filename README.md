@@ -56,6 +56,8 @@ flagman:
 - **Links in notifications** need the router to know the public address: set `framework.router.default_uri`.
 - **Events are evaluated through Messenger** when it is there. Route `Flagman\Evaluation\EvaluateSignal` to an
   async transport so a request or a worker that emits a signal never waits for the rules and the sending.
+- **A failed send is tried again** 1, 5 then 15 minutes later by `flagman:evaluate`, then recorded as failed;
+  the channels page and the suite health show a channel whose last sends failed.
 - **Acknowledge from an email**: the link opens a page with one button, so mail scanners that follow links
   acknowledge nothing. It is signed and valid 7 days, and works without signing in: let it through your firewall
   if your back office needs a sign-in, before the rule that protects `/switchyard`: `{ path: ^/switchyard/flagman/acknowledge/, roles: PUBLIC_ACCESS }`.

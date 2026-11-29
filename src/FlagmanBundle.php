@@ -42,6 +42,7 @@ use Flagman\Notification\Notifications;
 use Flagman\Notification\NoUsers;
 use Flagman\Notification\PreferenceStoreInterface;
 use Flagman\Notification\RecipientResolver;
+use Flagman\Notification\Retries;
 use Flagman\Notification\TestMessage;
 use Flagman\Notification\UserDirectoryInterface;
 use Flagman\Rule\RuleStoreInterface;
@@ -207,6 +208,14 @@ final class FlagmanBundle extends AbstractBundle
             service(Channels::class),
             service('logger'),
         ]);
+        $services->set(Retries::class)->args([
+            service(DeliveryLogInterface::class),
+            service(AlertStoreInterface::class),
+            service(RuleStoreInterface::class),
+            service(UserDirectoryInterface::class),
+            service(Notifications::class),
+            service('clock'),
+        ]);
         $services->set(TestMessage::class)->args([service(Notifications::class), service('translator'), service('clock'), param('kernel.default_locale')]);
 
         $services->set(Evaluator::class)->public()->args([
@@ -246,7 +255,7 @@ final class FlagmanBundle extends AbstractBundle
         }
 
         $services->set(SetupCommand::class)->args([service(DbalStorage::class)])->tag('console.command');
-        $services->set(EvaluateCommand::class)->args([service(Evaluator::class)])->tag('console.command');
+        $services->set(EvaluateCommand::class)->args([service(Evaluator::class), service(Retries::class)])->tag('console.command');
         $services->set(PruneCommand::class)->args([service(DbalStorage::class), service('clock'), $config['retention']])->tag('console.command');
         $services->set(CreateRuleCommand::class)->args([service(RuleStoreInterface::class), service(AlertTypeCatalog::class)])->tag('console.command');
         $services->set(TestChannelCommand::class)->args([service(TestMessage::class), service(Channels::class)])->tag('console.command');

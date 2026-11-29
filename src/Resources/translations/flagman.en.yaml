@@ -31,6 +31,8 @@ entry:
 delivery:
   sent: sent
   failed: failed
+  retrying: retrying
+  retry_at: 'next try %at%'
   skipped_preferences: skipped · preferences
   held_by_silence: held · silence
   attempts: '%count% tries'

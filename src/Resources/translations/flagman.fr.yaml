@@ -31,6 +31,8 @@ entry:
 delivery:
   sent: envoyé
   failed: échec
+  retrying: nouvel essai
+  retry_at: 'prochain essai %at%'
   skipped_preferences: ignoré · préférences
   held_by_silence: retenu · silence
   attempts: '%count% essais'
