@@ -127,7 +127,12 @@ final readonly class DashboardController
             return $this->render('rule_type.html.twig', ['types' => $this->catalog->byProduct()]);
         }
 
-        $draft = RuleForm::suggest($type, $this->translator->trans($type->label, [], $type->translationDomain), $this->access->operator());
+        $filters = RuleForm::requestedFilters($request->query->all()['filters'] ?? null, $type);
+        $name = $this->translator->trans($type->label, [], $type->translationDomain);
+        if ([] !== $filters) {
+            $name .= ' · '.implode(', ', array_merge(...array_values($filters)));
+        }
+        $draft = RuleForm::suggest($type, $name, $this->access->operator(), $filters);
 
         return $this->editor($type->id, null, RuleForm::values($draft));
     }

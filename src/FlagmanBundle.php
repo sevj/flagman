@@ -22,6 +22,7 @@ use Flagman\Dashboard\Suite\FlagmanAttention;
 use Flagman\Dashboard\Suite\FlagmanHealth;
 use Flagman\Dashboard\Suite\FlagmanNavigation;
 use Flagman\Dashboard\Suite\FlagmanProduct;
+use Flagman\Dashboard\Suite\FlagmanRuleLinks;
 use Flagman\Dashboard\Suite\FlagmanSummary;
 use Flagman\Evaluation\EvaluateSignal;
 use Flagman\Evaluation\EvaluateSignalHandler;
@@ -51,6 +52,7 @@ use Flagman\Signal\EventLogInterface;
 use Flagman\Signal\StateCollector;
 use Flagman\Signal\SuiteHealthSignals;
 use Flagman\Storage\DbalStorage;
+use Switchyard\Contracts\Signal\AlertRuleLinkInterface;
 use Switchyard\Contracts\Signal\AlertTypeProviderInterface;
 use Switchyard\Contracts\Signal\SignalEvent;
 use Switchyard\Contracts\Signal\SignalStateProviderInterface;
@@ -318,6 +320,10 @@ final class FlagmanBundle extends AbstractBundle
         }
         if (interface_exists(AccountSectionProviderInterface::class)) {
             $services->set(FlagmanAccountSection::class)->args([service('translator'), service('router')])->tag('switchyard.account_section');
+        }
+        if (interface_exists(AlertRuleLinkInterface::class)) {
+            $services->set(FlagmanRuleLinks::class)->args([service(AlertTypeCatalog::class), service(Access::class), service('router')]);
+            $services->alias(AlertRuleLinkInterface::class, FlagmanRuleLinks::class)->public();
         }
 
         if (true === $builder->getParameter(self::SECURITY)) {

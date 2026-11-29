@@ -8,6 +8,10 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ## [Unreleased]
 
 ### Added
+- `AlertRuleLinkInterface` (switchyard-contracts 1.4): products ask Flagman for the address of a new rule on one of
+  their objects, and show "Create an alert" only when Flagman answers (switchyard-kit's `sy_alert_rule_url()`).
+  The rule editor takes `filters[<attribute>]=<value>` in its address: the object becomes the filter and is added
+  to the name; an attribute or value the type does not declare is ignored. Nothing for a user who may not edit rules.
 - A home page, the entry of Flagman (`/switchyard/flagman/`, first item of the menu and the product's home route).
   It holds links only, no actions:
   - the open alerts to handle, worst first, with who is on each one and since when;

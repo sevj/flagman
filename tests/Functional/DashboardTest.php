@@ -107,6 +107,31 @@ final class DashboardTest extends WebTestCase
         self::assertSame(['suite_admin'], $rules[0]->recipients->roles, 'a suggestion goes to the suite admins');
     }
 
+    public function testAProductLinkPrefillsTheRuleWithItsObject(): void
+    {
+        $editor = $this->page('/switchyard/flagman/rules/new?type=fake.run.failed&filters[workflow]=orders_sync&filters[unknown]=x&filters[endpoint]=y');
+
+        self::assertMatchesRegularExpression('#value="orders_sync" checked#', $editor, 'the object is the filter');
+        self::assertDoesNotMatchRegularExpression('#value="stock" checked#', $editor);
+        self::assertStringContainsString('value="fake.run_failed · orders_sync"', $editor, 'and is in the name');
+        self::assertStringNotContainsString('unknown', $editor, 'an attribute the type does not declare is ignored');
+
+        $other = $this->page('/switchyard/flagman/rules/new?type=fake.run.failed&filters[workflow]=nowhere');
+        self::assertStringContainsString('value="fake.run_failed"', $other, 'a value the type does not list is ignored');
+    }
+
+    public function testTheLinkForProductsKnowsTheTypes(): void
+    {
+        if (!interface_exists(\Switchyard\Contracts\Signal\AlertRuleLinkInterface::class)) {
+            self::markTestSkipped('switchyard-contracts without AlertRuleLinkInterface');
+        }
+
+        $links = self::getContainer()->get(\Switchyard\Contracts\Signal\AlertRuleLinkInterface::class);
+        \assert($links instanceof \Switchyard\Contracts\Signal\AlertRuleLinkInterface);
+        self::assertSame('/switchyard/flagman/rules/new?type=fake.run.failed&filters%5Bworkflow%5D%5B0%5D=orders_sync', $links->newRuleUrl('fake.run.failed', ['workflow' => 'orders_sync']));
+        self::assertNull($links->newRuleUrl('nobody.knows'), 'nothing for a type Flagman does not know');
+    }
+
     public function testARuleWithoutRecipientIsRefused(): void
     {
         $crawler = $this->browser->request('GET', '/switchyard/flagman/rules/new?type=fake.run.failed');
