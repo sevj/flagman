@@ -70,6 +70,16 @@ final class DashboardTest extends WebTestCase
         self::assertStringContainsString('data-refresh-region="rows"', $ruleAlerts);
         self::assertStringContainsString('data-refresh', $this->page('/switchyard/flagman/alerts'), 'the alerts list is live');
 
+        $home = $this->page('/switchyard/flagman/');
+        self::assertStringContainsString('To handle', $home);
+        self::assertStringContainsString('href="/switchyard/flagman/alerts/'.$alert->id.'"', $home, 'an alert to handle links to it');
+        self::assertStringContainsString('Workflow failures', $home, 'the rule that opened it, among the noisiest');
+        self::assertStringContainsString('/rules/'.$rule->id.'/alerts', $home);
+        self::assertStringContainsString('ops_teams', $home, 'the channels');
+        self::assertStringContainsString('data-refresh-region="handle"', $home, 'the home page is live');
+        self::assertStringNotContainsString('/acknowledge', $home, 'no action from the home page');
+        self::assertStringNotContainsString('/resolve', $home);
+
         $types = $this->page('/switchyard/flagman/rules/new');
         self::assertStringContainsString('rules/new?type=fake.run.failed', $types);
         self::assertStringNotContainsString('class="sub"', $types, 'no descriptive line under the title');

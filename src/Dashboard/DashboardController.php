@@ -56,9 +56,11 @@ final readonly class DashboardController
     }
 
     #[Route('', name: 'flagman_home', methods: ['GET'])]
-    public function home(): RedirectResponse
+    public function home(): Response
     {
-        return new RedirectResponse($this->urls->generate('flagman_alerts'));
+        $this->access->require(Access::VIEW);
+
+        return $this->render('home.html.twig', $this->board->home());
     }
 
     #[Route('/alerts', name: 'flagman_alerts', methods: ['GET'])]

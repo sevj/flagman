@@ -239,6 +239,18 @@ final readonly class DbalStorage implements RuleStoreInterface, AlertStoreInterf
         return $this->alerts('WHERE rule_id = ? ORDER BY opened_at DESC, id DESC LIMIT 1', [$ruleId])[0] ?? null;
     }
 
+    public function openingsSince(\DateTimeImmutable $since): array
+    {
+        $rows = $this->connection->fetchAllAssociative(\sprintf('SELECT opened_at, rule_id FROM %s WHERE opened_at >= ? ORDER BY opened_at', $this->table('alert')), [$this->time($since)]);
+
+        return array_map(fn (array $row): array => ['at' => $this->date(self::str($row['opened_at'])), 'ruleId' => self::int($row['rule_id'])], $rows);
+    }
+
+    public function countResolvedSince(\DateTimeImmutable $since): int
+    {
+        return self::int($this->connection->fetchOne(\sprintf('SELECT COUNT(*) FROM %s WHERE resolved_at >= ?', $this->table('alert')), [$this->time($since)]));
+    }
+
     public function pruneAlerts(\DateTimeImmutable $before): int
     {
         $old = \sprintf('SELECT id FROM %s WHERE open_key IS NULL AND resolved_at < ?', $this->table('alert'));
@@ -377,10 +389,14 @@ final readonly class DbalStorage implements RuleStoreInterface, AlertStoreInterf
         return $this->deliveries(\sprintf('WHERE channel = ? AND status IN (?, ?, ?) ORDER BY at DESC, id DESC LIMIT %d', max(1, $limit)), [$channel, DeliveryStatus::Sent->value, DeliveryStatus::Failed->value, DeliveryStatus::Retrying->value]);
     }
 
-    public function countDeliveriesSince(\DateTimeImmutable $since, ?DeliveryStatus $status = null): int
+    public function countDeliveriesSince(\DateTimeImmutable $since, ?DeliveryStatus $status = null, ?string $channel = null): int
     {
         $sql = \sprintf('SELECT COUNT(*) FROM %s WHERE at >= ?', $this->table('delivery'));
         $parameters = [$this->time($since)];
+        if (null !== $channel) {
+            $sql .= ' AND channel = ?';
+            $parameters[] = $channel;
+        }
         if (null === $status) {
             $sql .= ' AND status IN (?, ?, ?)';
             array_push($parameters, DeliveryStatus::Sent->value, DeliveryStatus::Failed->value, DeliveryStatus::Retrying->value);

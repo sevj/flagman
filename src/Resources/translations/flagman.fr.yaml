@@ -57,6 +57,7 @@ search:
   placeholder: Filtrer alertes, règles, sujets
 
 nav:
+  home: Accueil
   alerts: Alertes
   rules: Règles
   silences: Silences
@@ -405,3 +406,37 @@ notification:
 email:
   acknowledge: Prendre en charge
   open: Ouvrir l'alerte
+
+home:
+  title: Flagman
+  sub: '%open% alertes ouvertes · %rules% règles · %silences% silences actifs · %channels% canaux'
+  handle: À traiter
+  all_alerts: toutes les alertes
+  taken_by: 'prise en charge par %by%'
+  nobody: personne dessus
+  since: depuis
+  nothing: Rien à traiter. Toutes les alertes sont résolues.
+  figure:
+    raised: Déclenchées · 24 h
+    resolved: Résolues · 24 h
+    sent: Notifications envoyées · 24 h
+    failing: Envois en échec · 24 h
+  per_day: Alertes par jour
+  seven_days: 7 derniers jours
+  noisiest: Règles les plus bruyantes
+  all_rules: toutes les règles
+  raised: '{1} 1 déclenchement|]1,Inf[ %count% déclenchements'
+  quiet: Aucune règle n''a rien déclenché en 7 jours.
+  channels: Canaux
+  all_channels: tous les canaux
+  sent: '{0} rien envoyé · 24 h|{1} 1 envoyé · 24 h|]1,Inf[ %count% envoyés · 24 h'
+  silences: Silences actifs
+  all_silences: tous les silences
+  day:
+    1: lun
+    2: mar
+    3: mer
+    4: jeu
+    5: ven
+    6: sam
+    7: dim

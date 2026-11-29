@@ -28,7 +28,10 @@ interface DeliveryLogInterface
      */
     public function lastOnChannel(string $channel, int $limit = 3): array;
 
-    public function countDeliveriesSince(\DateTimeImmutable $since, ?DeliveryStatus $status = null): int;
+    /**
+     * @param DeliveryStatus|null $status null for every attempted send (sent, failed or retrying)
+     */
+    public function countDeliveriesSince(\DateTimeImmutable $since, ?DeliveryStatus $status = null, ?string $channel = null): int;
 
     public function pruneDeliveries(\DateTimeImmutable $before): int;
 }

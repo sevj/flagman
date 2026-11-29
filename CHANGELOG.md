@@ -7,6 +7,16 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+- A home page, the entry of Flagman (`/switchyard/flagman/`, first item of the menu and the product's home route).
+  It holds links only, no actions:
+  - the open alerts to handle, worst first, with who is on each one and since when;
+  - four figures over 24 hours: alerts raised, alerts resolved, notifications sent, sends failing;
+  - the alerts per day over 7 days, and the noisiest rules over 7 days;
+  - the channels, with the next try of a failing one, and the active silences.
+
+  It refreshes itself with the live indicator.
+
 ### Changed
 - No descriptive line under the page titles: the line under a title only holds identifiers and figures.
 - An open rule has a header and tabs: **Configuration** (the editor and the rule in words) and **Alerts** (what it

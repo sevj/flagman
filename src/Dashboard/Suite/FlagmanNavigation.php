@@ -37,6 +37,7 @@ final readonly class FlagmanNavigation implements NavigationProviderInterface
 
         return [
             new NavSection([
+                new NavItem('nav.home', 'flagman_home', icon: 'grid', domain: 'flagman'),
                 new NavItem('nav.alerts', 'flagman_alerts', icon: 'alert', domain: 'flagman', active: static fn (string $route): bool => str_starts_with($route, 'flagman_alert'), counter: $open > 0 ? $open : null, counterTone: $counts['critical'] > 0 ? Tone::Bad : ($counts['warning'] > 0 ? Tone::Warning : Tone::Info)),
                 new NavItem('nav.rules', 'flagman_rules', icon: 'sliders', domain: 'flagman', active: static fn (string $route): bool => str_starts_with($route, 'flagman_rule')),
                 new NavItem('nav.silences', 'flagman_silences', icon: 'pause', domain: 'flagman', active: static fn (string $route): bool => str_starts_with($route, 'flagman_silence')),

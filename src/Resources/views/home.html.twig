@@ -1,0 +1,84 @@
+{% extends '@Flagman/layout.html.twig' %}
+{% trans_default_domain 'flagman' %}
+{% import '@Flagman/_macros.html.twig' as fm %}
+
+{% block title %}{{ 'home.title'|trans }}{% endblock %}
+{% block crumbs %}<span class="here">flagman</span>{% endblock %}
+
+{% block body %}
+{# Links only: every action is on the page of the item. #}
+<div class="sy-head">
+<div><h1>{{ 'home.title'|trans }}</h1><div class="sub" data-refresh-region="sub">{{ 'home.sub'|trans({'%open%': open, '%rules%': rule_count, '%silences%': silences|length, '%channels%': channels|length}) }}</div></div>
+<div class="sy-actions">{{ sy_live() }}</div>
+</div>
+
+<section class="sy-panel" data-refresh-region="handle">
+<div class="sy-ph"><h2>{{ 'home.handle'|trans }} {% if open > 0 %}<small class="{{ critical > 0 ? 'fm-bad' : '' }}">{{ open|sy_number }}</small>{% endif %}</h2><a href="{{ path('flagman_alerts') }}">{{ 'home.all_alerts'|trans }} →</a></div>
+<div class="sy-feed">
+{% for row in handle %}
+{% set alert = row.alert %}
+<a class="fm-handle{{ alert.state.value == 'open' and not row.silenced ? (alert.severity.value == 'critical' ? ' bad' : (alert.severity.value == 'warning' ? ' warn' : '')) : '' }}" href="{{ path('flagman_alert', {id: alert.id}) }}">
+{{ fm.severity(alert.severity) }}
+<span class="fm-handle-what"><b>{{ row.rule ? row.rule.name : alert.alertType }}</b> · {{ fm.subject(alert.subject) }}<small>{{ alert.lastMessage|sy_truncate(120) }}</small></span>
+{{ fm.product(alert.product) }}
+<span class="fm-handle-who">{% if row.silenced %}{{ 'state.silenced'|trans }}{% elseif alert.state.value == 'acknowledged' %}{{ 'home.taken_by'|trans({'%by%': alert.acknowledgedBy}) }}{% else %}{{ 'home.nobody'|trans }}{% endif %}<small>{{ 'home.since'|trans }} {{ fm.when(alert.openedAt) }}</small></span>
+</a>
+{% else %}
+<div class="sy-empty">{{ 'home.nothing'|trans }}</div>
+{% endfor %}
+</div>
+</section>
+
+<div class="sy-stats" data-refresh-region="figures">
+<a class="sy-stat" href="{{ path('flagman_alerts', {state: 'all'}) }}"><div class="sy-th">{{ 'home.figure.raised'|trans }}</div><div class="v">{{ raised|sy_number }}</div></a>
+<a class="sy-stat" href="{{ path('flagman_alerts', {state: 'resolved'}) }}"><div class="sy-th">{{ 'home.figure.resolved'|trans }}</div><div class="v{{ resolved > 0 ? ' ok' : '' }}">{{ resolved|sy_number }}</div></a>
+<a class="sy-stat" href="{{ path('flagman_channels') }}"><div class="sy-th">{{ 'home.figure.sent'|trans }}</div><div class="v">{{ sent|sy_number }}</div></a>
+<a class="sy-stat" href="{{ path('flagman_channels') }}"><div class="sy-th">{{ 'home.figure.failing'|trans }}</div><div class="v{{ failing > 0 ? ' warning' : '' }}">{{ failing|sy_number }}</div></a>
+</div>
+
+<div class="fm-cols" data-refresh-region="week">
+<div>
+<section class="sy-panel">
+<div class="sy-ph"><h2>{{ 'home.per_day'|trans }} <small>{{ 'home.seven_days'|trans }}</small></h2></div>
+<div class="fm-bars" role="img" aria-label="{{ 'home.per_day'|trans }}: {{ days|map(d => d.count)|join(', ') }}">
+{% for day in days %}
+<div class="fm-bar{{ loop.last ? ' today' : '' }}" title="{{ day.day|date('Y-m-d') }} · {{ day.count }}"><span class="n">{{ day.count }}</span><span class="b" style="height: {{ (day.count / busiest_day * 100)|round }}%"></span><span class="d">{{ ('home.day.' ~ day.day|date('N'))|trans }}</span></div>
+{% endfor %}
+</div>
+</section>
+<section class="sy-panel">
+<div class="sy-ph"><h2>{{ 'home.noisiest'|trans }} <small>{{ 'home.seven_days'|trans }}</small></h2><a href="{{ path('flagman_rules') }}">{{ 'home.all_rules'|trans }} →</a></div>
+<div class="sy-feed">
+{% for row in noisiest %}
+<div class="sy-feed-row fm-line">{% if row.rule %}<a href="{{ path('flagman_rule_alerts', {id: row.id}) }}"><b>{{ row.rule.name }}</b> <span class="sy-mu">· {{ row.rule.alertType }}</span></a>{% else %}<span class="sy-mu">{{ 'alert.rule_gone'|trans }}</span>{% endif %}<span>{{ 'home.raised'|trans({'%count%': row.count}) }}</span></div>
+{% else %}
+<div class="sy-empty">{{ 'home.quiet'|trans }}</div>
+{% endfor %}
+</div>
+</section>
+</div>
+<div>
+<section class="sy-panel">
+<div class="sy-ph"><h2>{{ 'home.channels'|trans }}</h2><a href="{{ path('flagman_channels') }}">{{ 'home.all_channels'|trans }} →</a></div>
+<div class="sy-feed">
+{% for channel in channels %}
+{% set last = channel.last %}
+{% set tone = last is null ? 'off' : (last.status.value == 'sent' ? 'ok' : (last.status.value == 'retrying' ? 'warning' : 'bad')) %}
+<a class="sy-feed-row fm-line" href="{{ path('flagman_channels') }}"><span><span class="sy-dot {{ tone }}"></span>&nbsp; {{ channel.name }}</span><span class="{{ tone == 'warning' ? 'fm-warn' : (tone == 'bad' ? 'fm-bad' : 'sy-mu') }}">{% if last and last.status.value == 'retrying' %}{{ 'delivery.retry_at'|trans({'%at%': last.retryAt|date('H:i')}) }}{% elseif last and last.status.value == 'failed' %}{{ 'delivery.failed'|trans }} · {{ fm.when(last.at) }}{% else %}{{ 'home.sent'|trans({'%count%': channel.sent}) }}{% endif %}</span></a>
+{% endfor %}
+</div>
+</section>
+<section class="sy-panel">
+<div class="sy-ph"><h2>{{ 'home.silences'|trans }}</h2><a href="{{ path('flagman_silences') }}">{{ 'home.all_silences'|trans }} →</a></div>
+<div class="sy-feed">
+{% for row in silences %}
+{% set silence = row.silence %}
+<a class="sy-feed-row fm-line" href="{{ path('flagman_silences') }}"><span><b>{{ ('silences.scope_' ~ silence.scope.value)|trans }}</b>{% if row.label %} · {{ row.label }}{% endif %}</span><span class="sy-mu">{{ 'silences.until_short'|trans({'%at%': silence.endsAt|date('Y-m-d H:i')}) }}</span></a>
+{% else %}
+<div class="sy-empty">{{ 'silences.none_active'|trans }}</div>
+{% endfor %}
+</div>
+</section>
+</div>
+</div>
+{% endblock %}
