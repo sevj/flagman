@@ -24,3 +24,9 @@
   .fm-subject { display: inline-flex; flex-wrap: wrap; gap: 6px; align-items: center }
   .fm-sub { font: 12px var(--sy-mono); color: var(--sy-muted) }
 }
+
+/* The tabs of an open rule, as Tollbooth's API tabs. */
+.fm-tabs a[role=tab] { display: inline-flex; align-items: center; gap: 6px; text-decoration: none; }
+.fm-tabs a[role=tab]:hover { color: var(--sy-text); }
+.fm-tabs .n { font: 11px var(--sy-mono); color: var(--sy-faint); }
+.fm-tabs .n.bad { color: var(--sy-bad); }

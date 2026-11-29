@@ -7,7 +7,7 @@
 {% set resolved_header = false %}{% set state = state ?? 'all' %}
 {% for row in rows %}
 {% set alert = row.alert %}
-{% if not alert.state.isOpen and not resolved_header and state != 'resolved' %}{% set resolved_header = true %}<div class="sy-group" role="row">{{ 'alerts.resolved'|trans }}<span class="n"></span></div>{% endif %}
+{% if not alert.state.isOpen and not resolved_header and state != 'resolved' %}{% set resolved_header = true %}<div class="sy-group" role="row">{{ (resolved_label ?? 'alerts.resolved')|trans }}<span class="n"></span></div>{% endif %}
 <a class="sy-tr{{ alert.state.isOpen and not row.silenced and alert.state.value == 'open' ? (alert.severity.value == 'critical' ? ' bad' : (alert.severity.value == 'warning' ? ' warn' : '')) : '' }}" role="row" href="{{ path('flagman_alert', {id: alert.id}) }}" data-search-text="{{ alert.subject }} {{ alert.lastMessage }} {{ row.rule ? row.rule.name : '' }}">
 <span role="cell"><span class="sy-cell-label">{{ 'alerts.col.severity'|trans }}</span>{{ fm.severity(alert.severity) }}</span>
 <span role="cell" class="cell-stack"><span class="sy-cell-label">{{ 'alerts.col.alert'|trans }}</span><span class="strong{{ alert.state.isOpen and not row.silenced ? '' : ' sy-mu' }}">{{ row.rule ? row.rule.name : alert.alertType }}</span><small>{{ alert.lastMessage|sy_truncate(110) }}</small></span>

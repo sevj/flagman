@@ -190,6 +190,7 @@ rule:
   tab:
     configuration: Configuration
     alerts: Alertes
+  resolved_30_days: Résolues · 30 derniers jours
   new: Nouvelle règle
   created: 'créée par %by% le %at%'
   updated: 'modifiée le %at%'
