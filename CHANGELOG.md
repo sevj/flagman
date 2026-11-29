@@ -18,6 +18,12 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   It refreshes itself with the live indicator.
 
 ### Changed
+- From the UI audit:
+  - a filter with many choices (the suite's health checks) is folded per product, without the product repeated;
+  - times out of today carry their day: notifications, timeline, acknowledged, last alert of a rule;
+  - the past silences say from, to, how long, whether ended early, then the reason and who;
+  - the suggestions line up with the rules table;
+  - every way to a new rule reads "New rule…".
 - No descriptive line under the page titles: the line under a title only holds identifiers and figures.
 - An open rule has a header and tabs: **Configuration** (the editor and the rule in words) and **Alerts** (what it
   opened in the last 30 days, the open count on the tab). The header silences the rule or deletes it.

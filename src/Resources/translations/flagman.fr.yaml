@@ -155,7 +155,7 @@ rules:
   title: Règles
   crumb: règles
   sub: '{1} 1 règle · %disabled% désactivée(s)|[0,Inf[ %count% règles · %disabled% désactivée(s)'
-  new: Nouvelle règle
+  new: Nouvelle règle…
   none_title: Aucune règle pour l'instant.
   none: Flagman n'envoie rien tant qu'une règle ne dit pas quoi surveiller. Partez d'une suggestion ci-dessous.
   col:
@@ -177,12 +177,12 @@ rules:
   foot: une règle désactivée n'ouvre rien ; ses alertes ouvertes se résolvent à l'évaluation suivante
   suggestions: Suggestions
   suggestions_hint: ce que les produits installés savent signaler et qu'aucune règle ne surveille encore
-  add: Ajouter…
+  add: Nouvelle règle…
 
 rule_type:
   title: Nouvelle règle
   crumb: nouvelle
-  choose: Choisir
+  choose: Nouvelle règle…
   none: Aucun produit installé ne signale quoi que ce soit pour l'instant.
 
 rule:
@@ -210,6 +210,8 @@ rule:
   other_type: en choisir un autre
   filters: Filtres
   any_value: n'importe quelle valeur ; plusieurs séparées par des virgules
+  picked: '%picked% sur %count% cochés'
+  choices: '{1} 1 choix|]1,Inf[ %count% choix'
   filters_hint: rien de coché = n'importe quelle valeur
   condition: Condition
   at_least: au moins
@@ -279,6 +281,8 @@ silences:
   end: Terminer
   past: Passés
   past_hint: 30 jours
+  span: '%from% → %to% (%duration%)'
+  ended_early: arrêté avant la fin
   none_past: Aucun silence ces 30 derniers jours.
 
 channels:

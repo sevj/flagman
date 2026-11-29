@@ -36,7 +36,19 @@
 {% for attribute in type.attributes %}
 {% set chosen = (values.filters ?? {})[attribute.name] ?? [] %}
 <dt>{{ attribute.label|trans({}, type.translationDomain) }}</dt>
-<dd>{% if attribute.choices is not empty %}<span class="fm-picks">{% for choice in attribute.choices %}<label class="sy-check"><input type="checkbox" name="filters[{{ attribute.name }}][]" value="{{ choice }}"{% if choice in chosen %} checked{% endif %}>{{ choice }}</label>{% endfor %}</span>{% else %}<input name="filters[{{ attribute.name }}]" value="{{ chosen is iterable ? chosen|join(', ') : chosen }}" placeholder="{{ 'rule.any_value'|trans }}" style="width: 100%">{% endif %}</dd>
+<dd>{% if attribute.choices|length > 8 %}
+{# Many choices ("fluxx.workers", "headway.headway.failed"…): grouped by product, without the product repeated. #}
+{% set groups = {} %}
+{% for choice in attribute.choices %}{% set group = choice|split('.')|first %}{% set groups = groups|merge({(group): (groups[group] ?? [])|merge([choice])}) %}{% endfor %}
+<div class="fm-groups">
+{% for group, list in groups %}
+{% set picked = list|filter(choice => choice in chosen)|length %}
+<details class="fm-group"{% if picked > 0 %} open{% endif %}><summary>{{ fm.product(group) }} <small>{{ picked > 0 ? 'rule.picked'|trans({'%picked%': picked, '%count%': list|length}) : 'rule.choices'|trans({'%count%': list|length}) }}</small></summary>
+<span class="fm-picks">{% for choice in list %}{% set short = '.' in choice ? choice|slice(group|length + 1) : choice %}{% if short starts with group ~ '.' %}{% set short = short|slice(group|length + 1) %}{% endif %}<label class="sy-check" title="{{ choice }}"><input type="checkbox" name="filters[{{ attribute.name }}][]" value="{{ choice }}"{% if choice in chosen %} checked{% endif %}>{{ short }}</label>{% endfor %}</span>
+</details>
+{% endfor %}
+</div>
+{% elseif attribute.choices is not empty %}<span class="fm-picks">{% for choice in attribute.choices %}<label class="sy-check"><input type="checkbox" name="filters[{{ attribute.name }}][]" value="{{ choice }}"{% if choice in chosen %} checked{% endif %}>{{ choice }}</label>{% endfor %}</span>{% else %}<input name="filters[{{ attribute.name }}]" value="{{ chosen is iterable ? chosen|join(', ') : chosen }}" placeholder="{{ 'rule.any_value'|trans }}" style="width: 100%">{% endif %}</dd>
 {% endfor %}
 </dl>
 <small>{{ 'rule.filters_hint'|trans }}</small></div>

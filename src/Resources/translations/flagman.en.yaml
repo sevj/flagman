@@ -155,7 +155,7 @@ rules:
   title: Rules
   crumb: rules
   sub: '{1} 1 rule · %disabled% disabled|[0,Inf[ %count% rules · %disabled% disabled'
-  new: New rule
+  new: New rule…
   none_title: No rule yet.
   none: Flagman sends nothing until a rule says what to watch. Start from a suggestion below.
   col:
@@ -177,12 +177,12 @@ rules:
   foot: a disabled rule opens nothing; its open alerts resolve at the next evaluation
   suggestions: Suggestions
   suggestions_hint: what the installed products can report and no rule watches yet
-  add: Add…
+  add: New rule…
 
 rule_type:
   title: New rule
   crumb: new
-  choose: Choose
+  choose: New rule…
   none: No installed product reports anything yet.
 
 rule:
@@ -210,6 +210,8 @@ rule:
   other_type: choose another
   filters: Filters
   any_value: any value; several separated by commas
+  picked: '%picked% of %count% checked'
+  choices: '{1} 1 choice|]1,Inf[ %count% choices'
   filters_hint: nothing checked means any value
   condition: Condition
   at_least: at least
@@ -279,6 +281,8 @@ silences:
   end: End now
   past: Past
   past_hint: 30 days
+  span: '%from% → %to% (%duration%)'
+  ended_early: ended early
   none_past: No silence in the last 30 days.
 
 channels:

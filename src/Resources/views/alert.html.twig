@@ -28,7 +28,7 @@
 {% if silence %}
 <div class="sy-notice"><span class="sy-dot off"></span><div><b>{{ 'alert.silenced'|trans({'%until%': silence.endsAt|date('Y-m-d H:i')}) }}</b> {{ silence.reason }} · {{ silence.createdBy }}</div></div>
 {% elseif alert.state.value == 'acknowledged' %}
-<div class="sy-notice"><span class="sy-dot waiting"></span><div><b>{{ 'alert.acknowledged_by'|trans({'%by%': alert.acknowledgedBy, '%at%': alert.acknowledgedAt|date('H:i')}) }}</b>{% if alert.acknowledgeNote %} “{{ alert.acknowledgeNote }}”{% endif %} {{ (alert.kind.value == 'event' ? 'alert.resolves_event' : 'alert.resolves_state')|trans({'%window%': rule ? fm.duration(rule.window) : '—'}) }}</div></div>
+<div class="sy-notice"><span class="sy-dot waiting"></span><div><b>{{ 'alert.acknowledged_by'|trans({'%by%': alert.acknowledgedBy, '%at%': fm.at(alert.acknowledgedAt)}) }}</b>{% if alert.acknowledgeNote %} “{{ alert.acknowledgeNote }}”{% endif %} {{ (alert.kind.value == 'event' ? 'alert.resolves_event' : 'alert.resolves_state')|trans({'%window%': rule ? fm.duration(rule.window) : '—'}) }}</div></div>
 {% elseif alert.state.value == 'resolved' %}
 <div class="sy-notice"><span class="sy-dot ok"></span><div><b>{{ (alert.resolvedBy ? 'alert.resolved_by' : 'alert.resolved_itself')|trans({'%by%': alert.resolvedBy, '%duration%': fm.duration(alert.openFor(alert.resolvedAt))}) }}</b></div></div>
 {% endif %}
@@ -51,12 +51,12 @@
 
 <section class="sy-panel">
 <div class="sy-ph"><h2>{{ 'alert.notifications'|trans }} <small>{{ 'alert.notifications_hint'|trans }}</small></h2></div>
-<div class="sy-table-wrap"><div class="sy-table" role="table" style="--cols: 64px 80px minmax(90px, 0.8fr) minmax(130px, 1.2fr) minmax(150px, 1.2fr); --min: 540px">
+<div class="sy-table-wrap"><div class="sy-table" role="table" style="--cols: 96px 80px minmax(90px, 0.8fr) minmax(130px, 1.2fr) minmax(150px, 1.2fr); --min: 540px">
 <div class="sy-tr head" role="row"><span role="columnheader">{{ 'alert.col.at'|trans }}</span><span role="columnheader">{{ 'alert.col.why'|trans }}</span><span role="columnheader">{{ 'alert.col.channel'|trans }}</span><span role="columnheader">{{ 'alert.col.to'|trans }}</span><span role="columnheader">{{ 'alert.col.status'|trans }}</span></div>
 {% set delivery_tones = {sent: 'ok', failed: 'bad', retrying: 'warning', skipped_preferences: 'off', held_by_silence: 'off'} %}
 {% for delivery in deliveries %}
 <div class="sy-tr" role="row">
-<span role="cell"><span class="sy-cell-label">{{ 'alert.col.at'|trans }}</span>{{ delivery.at|date('H:i') }}</span>
+<span role="cell"><span class="sy-cell-label">{{ 'alert.col.at'|trans }}</span>{{ fm.at(delivery.at) }}</span>
 <span role="cell"><span class="sy-cell-label">{{ 'alert.col.why'|trans }}</span>{{ ('notification.reason.' ~ delivery.reason.value)|trans }}</span>
 <span role="cell"><span class="sy-cell-label">{{ 'alert.col.channel'|trans }}</span>{{ delivery.channel }}</span>
 <span role="cell"><span class="sy-cell-label">{{ 'alert.col.to'|trans }}</span>{{ delivery.recipient }}</span>
@@ -74,7 +74,7 @@
 <div class="sy-feed">
 {% set entry_tones = {signal: alert.severity.value == 'critical' ? 'bad' : alert.severity.value, opened: 'neutral', acknowledged: 'waiting', resolved: 'ok'} %}
 {% for entry in entries %}
-<div class="sy-feed-row"><time datetime="{{ entry.at|date('c') }}" title="{{ entry.at|date('Y-m-d H:i:s') }}">{{ entry.at|date('H:i') }}</time><span class="sy-dot {{ entry_tones[entry.kind.value] }}"></span><span>{% if entry.kind.value != 'signal' %}<b>{{ ('entry.' ~ entry.kind.value)|trans }}</b>{% if entry.actor %} · {{ entry.actor }}{% endif %}{% if entry.message %} · {{ entry.message }}{% endif %}{% else %}{% if entry.subject %}{{ fm.subject(entry.subject) }} · {% endif %}{{ entry.message }}{% endif %}</span></div>
+<div class="sy-feed-row"><time datetime="{{ entry.at|date('c') }}" title="{{ entry.at|date('Y-m-d H:i:s') }}">{{ fm.at(entry.at) }}</time><span class="sy-dot {{ entry_tones[entry.kind.value] }}"></span><span>{% if entry.kind.value != 'signal' %}<b>{{ ('entry.' ~ entry.kind.value)|trans }}</b>{% if entry.actor %} · {{ entry.actor }}{% endif %}{% if entry.message %} · {{ entry.message }}{% endif %}{% else %}{% if entry.subject %}{{ fm.subject(entry.subject) }} · {% endif %}{{ entry.message }}{% endif %}</span></div>
 {% endfor %}
 </div>
 {% if rule %}<div class="sy-facts"><span>{{ 'alert.fact.grouped'|trans }} <b>{{ ('grouping.' ~ rule.grouping.value)|trans }}</b></span>{% if alert.kind.value == 'event' %}<span>{{ 'alert.fact.window'|trans }} <b>{{ fm.duration(rule.window) }}</b></span><span>{{ 'alert.fact.threshold'|trans }} <b>{{ rule.count }}</b></span>{% else %}<span>{{ 'alert.fact.duration'|trans }} <b>{{ fm.duration(rule.duration) }}</b></span>{% endif %}</div>{% endif %}

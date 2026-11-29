@@ -27,7 +27,7 @@
 <span role="cell"><span class="sy-cell-label">{{ 'rules.col.condition'|trans }}</span><span style="white-space: normal">{{ fm.condition(rule, row.type) }}{% for attribute, values in rule.filters %} · {{ attribute }} ∈ [{{ values|join(', ') }}]{% endfor %}</span></span>
 <span role="cell"><span class="sy-cell-label">{{ 'rules.col.severity'|trans }}</span>{{ fm.severity(rule.severity) }}</span>
 <span role="cell"><span class="sy-cell-label">{{ 'rules.col.recipients'|trans }}</span><span style="white-space: normal">{{ fm.recipients(rule.recipients) }}</span></span>
-<span role="cell"><span class="sy-cell-label">{{ 'rules.col.last'|trans }}</span>{% if row.last %}<a href="{{ path('flagman_alert', {id: row.last.id}) }}">{{ row.last.state.isOpen ? 'rules.open_since'|trans({'%at%': row.last.openedAt|date('H:i')}) : fm.when(row.last.openedAt) }}</a>{% else %}<span class="sy-mu">{{ 'rules.never'|trans }}</span>{% endif %}</span>
+<span role="cell"><span class="sy-cell-label">{{ 'rules.col.last'|trans }}</span>{% if row.last %}<a href="{{ path('flagman_alert', {id: row.last.id}) }}">{{ row.last.state.isOpen ? 'rules.open_since'|trans({'%at%': fm.at(row.last.openedAt)}) : fm.when(row.last.openedAt) }}</a>{% else %}<span class="sy-mu">{{ 'rules.never'|trans }}</span>{% endif %}</span>
 <span role="cell"><span class="sy-cell-label">{{ 'rules.col.enabled'|trans }}</span>{% if can_admin %}{{ fm.post('flagman_rule_toggle', rule.id, (rule.enabled ? 'rules.disable' : 'rules.enable')|trans, null, 'sy-btn sm') }}{% else %}{{ (rule.enabled ? 'rules.on' : 'rules.off')|trans }}{% endif %}</span>
 </div>
 {% endfor %}
@@ -41,14 +41,15 @@
 <section class="sy-panel">
 <div class="sy-ph"><h2>{{ 'rules.suggestions'|trans }} <small>{{ 'rules.suggestions_hint'|trans }}</small></h2></div>
 <div class="sy-table-wrap">
-<div class="sy-table" role="table" style="--cols: minmax(260px, 1.6fr) 120px 110px minmax(160px, 1fr) 110px; --min: 820px">
+<div class="sy-table" role="table" style="--cols: minmax(240px, 1.5fr) 120px minmax(200px, 1.3fr) 100px minmax(160px, 1fr) 130px 110px; --min: 1120px">
 {% for type in suggestions %}
 <div class="sy-tr" role="row">
 <span role="cell" class="cell-stack"><span class="sy-cell-label">{{ 'rules.col.rule'|trans }}</span><span class="strong">{{ type.label|trans({}, type.translationDomain) }}</span><small>{{ type.id }}</small></span>
 <span role="cell"><span class="sy-cell-label">{{ 'rules.col.product'|trans }}</span>{{ fm.product(type.product) }}</span>
-<span role="cell"><span class="sy-cell-label">{{ 'rules.col.severity'|trans }}</span>{{ fm.severity(type.suggestedSeverity) }}</span>
 <span role="cell"><span class="sy-cell-label">{{ 'rules.col.kind'|trans }}</span>{{ ('kind.' ~ type.kind.value)|trans }}{% if type.measure %} · {{ type.measure.unit }}{% endif %}</span>
-<span role="cell"><a class="sy-btn sm" href="{{ path('flagman_rule_new', {type: type.id}) }}">{{ 'rules.add'|trans }}</a></span>
+<span role="cell"><span class="sy-cell-label">{{ 'rules.col.severity'|trans }}</span>{{ fm.severity(type.suggestedSeverity) }}</span>
+<span role="cell"></span><span role="cell"></span>
+<span role="cell"><a class="sy-btn sm" href="{{ path('flagman_rule_new', {type: type.id}) }}" style="white-space: nowrap">{{ 'rules.add'|trans }}</a></span>
 </div>
 {% endfor %}
 </div>

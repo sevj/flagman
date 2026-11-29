@@ -54,4 +54,12 @@
   a.sy-stat:hover { background: var(--sy-hover) }
   .sy-ph > a { font: 12px var(--sy-mono); color: var(--sy-muted); text-decoration: none; white-space: nowrap }
   .sy-ph > a:hover { color: var(--sy-text) }
+
+  /* A filter with many choices: one fold per product. */
+  .fm-groups { display: flex; flex-direction: column; gap: 6px; width: 100% }
+  .fm-group { border: 1px solid var(--sy-line); background: var(--sy-bg) }
+  .fm-group > summary { display: flex; align-items: center; gap: 8px; padding: 6px 10px; cursor: pointer; font-size: 13px }
+  .fm-group > summary small { color: var(--sy-muted); font: 11px var(--sy-mono) }
+  .fm-group[open] > summary { border-bottom: 1px solid var(--sy-line) }
+  .fm-group > .fm-picks { padding: 8px 10px }
 }
