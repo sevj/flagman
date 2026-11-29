@@ -2,13 +2,13 @@
 {% trans_default_domain 'flagman' %}
 {% import '@Flagman/_macros.html.twig' as fm %}
 
-{% block title %}{{ 'home.title'|trans }}{% endblock %}
+{% block title %}{{ 'nav.home'|trans }}{% endblock %}
 {% block crumbs %}<span class="here">flagman</span>{% endblock %}
 
 {% block body %}
 {# Links only: every action is on the page of the item. #}
 <div class="sy-head">
-<div><h1>{{ 'home.title'|trans }}</h1><div class="sub" data-refresh-region="sub">{{ 'home.sub'|trans({'%open%': open, '%rules%': rule_count, '%silences%': silences|length, '%channels%': channels|length}) }}</div></div>
+<div><h1>{{ 'home.title'|trans }}</h1><div class="sub" data-refresh-region="sub">{{ 'home.sub.open'|trans({'%count%': open}) }} · {{ 'home.sub.rules'|trans({'%count%': rule_count}) }} · {{ 'home.sub.silences'|trans({'%count%': silences|length}) }} · {{ 'home.sub.channels'|trans({'%count%': channels|length}) }}</div></div>
 <div class="sy-actions">{{ sy_live() }}</div>
 </div>
 

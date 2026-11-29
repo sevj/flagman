@@ -409,7 +409,11 @@ email:
 
 home:
   title: Flagman
-  sub: '%open% alertes ouvertes · %rules% règles · %silences% silences actifs · %channels% canaux'
+  sub:
+    open: '{0} aucune alerte ouverte|{1} 1 alerte ouverte|]1,Inf[ %count% alertes ouvertes'
+    rules: '{0} aucune règle|{1} 1 règle|]1,Inf[ %count% règles'
+    silences: '{0} aucun silence actif|{1} 1 silence actif|]1,Inf[ %count% silences actifs'
+    channels: '{1} 1 canal|]1,Inf[ %count% canaux'
   handle: À traiter
   all_alerts: toutes les alertes
   taken_by: 'prise en charge par %by%'
