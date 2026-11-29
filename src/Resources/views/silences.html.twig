@@ -6,7 +6,7 @@
 {% block crumbs %}<a href="{{ path('flagman_alerts') }}">flagman</a> <span class="slash">/</span> <span class="here">{{ 'silences.crumb'|trans }}</span>{% endblock %}
 
 {% block body %}
-<div class="sy-head"><div><h1>{{ 'silences.title'|trans }}</h1><div class="sub">{{ 'silences.sub'|trans }}</div></div></div>
+<div class="sy-head"><div><h1>{{ 'silences.title'|trans }}</h1><div class="sub">{{ 'silences.sub'|trans({'%active%': active|length, '%past%': past|length}) }}</div></div></div>
 {% if values.error is defined %}<div class="sy-notice bad" role="alert"><span class="sy-dot bad"></span><div>{{ values.error|trans }}</div></div>{% endif %}
 
 <div class="fm-cols">

@@ -7,6 +7,13 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Changed
+- No descriptive line under the page titles: the line under a title only holds identifiers and figures.
+- An open rule has a header and tabs: **Configuration** (the editor and the rule in words) and **Alerts** (what it
+  opened in the last 30 days, the open count on the tab). The header silences the rule or deletes it.
+- The alerts list, an alert, the channels and the health page refresh themselves with switchyard-ui's live
+  indicator (`sy_live()`).
+
 ## [0.2.2] - 2026-11-28
 
 ### Changed

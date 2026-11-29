@@ -6,7 +6,7 @@
 {% block crumbs %}<a href="{{ path('flagman_alerts') }}">flagman</a> <span class="slash">/</span> <a href="{{ path('flagman_rules') }}">{{ 'rules.crumb'|trans }}</a> <span class="slash">/</span> <span class="here">{{ 'rule_type.crumb'|trans }}</span>{% endblock %}
 
 {% block body %}
-<div class="sy-head"><div><h1>{{ 'rule_type.title'|trans }}</h1><div class="sub">{{ 'rule_type.sub'|trans }}</div></div></div>
+<div class="sy-head"><div><h1>{{ 'rule_type.title'|trans }}</h1></div></div>
 {% for product, product_types in types %}
 <section class="sy-panel">
 <div class="sy-ph"><h2>{{ fm.product(product) }}</h2></div>

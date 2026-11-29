@@ -72,7 +72,7 @@ attribute:
 alerts:
   title: Alerts
   crumb: alerts
-  sub: '%open% open · %critical% critical · %acknowledged% acknowledged · worst first'
+  sub: '%open% open · %critical% critical · %acknowledged% acknowledged'
   silence: Silence…
   figures:
     open: Open
@@ -151,7 +151,7 @@ alert:
 rules:
   title: Rules
   crumb: rules
-  sub: '{1} 1 rule · %disabled% disabled · edited here, stored in the database|[0,Inf[ %count% rules · %disabled% disabled · edited here, stored in the database'
+  sub: '{1} 1 rule · %disabled% disabled|[0,Inf[ %count% rules · %disabled% disabled'
   new: New rule
   none_title: No rule yet.
   none: Flagman sends nothing until a rule says what to watch. Start from a suggestion below.
@@ -179,11 +179,15 @@ rules:
 rule_type:
   title: New rule
   crumb: new
-  sub: Choose what the rule watches. The list comes from the installed products.
   choose: Choose
   none: No installed product reports anything yet.
 
 rule:
+  silence: Silence…
+  tabs_label: 'Rule %rule%'
+  tab:
+    configuration: Configuration
+    alerts: Alerts
   new: New rule
   created: 'created by %by% on %at%'
   updated: 'last changed %at%'
@@ -230,7 +234,6 @@ rule:
   in_words: In words
   words: 'Watch “%type%” (%condition%), open a %severity% alert, %grouping%, and notify %recipients%.'
   words_filter: 'Only when %attribute% is %values%.'
-  recent: Last 30 days
   no_recent: No alert from this rule yet.
   about: About
   about_text: A rule decides what becomes an alert, how serious it is and who is told.
@@ -248,7 +251,7 @@ rule_form:
 silences:
   title: Silences
   crumb: silences
-  sub: silenced alerts still open and resolve; they only send nothing
+  sub: '%active% active · %past% in 30 days'
   new: New silence
   scope: Silence
   scope_everything: everything
@@ -277,7 +280,7 @@ silences:
 channels:
   title: Channels
   crumb: channels
-  sub: '%count% channels · chat and webhook channels are declared in configuration, their secrets stay in the environment'
+  sub: '{1} 1 channel|[0,Inf[ %count% channels'
   test_sent: 'Test sent on %channel%.'
   test_failed: 'The test on %channel% failed:'
   failing: '%channel% failed its last %count% sends.'
@@ -297,7 +300,7 @@ channels:
 health:
   title: Health
   crumb: health
-  sub: '%count% checks · %problems% to look at · also on the suite health page'
+  sub: '%count% checks · %problems% to look at'
   watcher: If the evaluation stops for 5 minutes, its check turns critical and Flagman can no longer tell anyone. Have an external monitor poll /switchyard/health.json (HTTP 503 when critical).
   tick:
     label: evaluation
@@ -341,7 +344,6 @@ account:
   description: What you receive when a rule sends to you
   crumb_account: my account
   crumb: notifications
-  sub: applies whenever a rule sends to you
   saved: Saved.
   preferences: Preferences
   minimum: Send me

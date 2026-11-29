@@ -7,10 +7,10 @@
 
 {% block body %}
 <div class="sy-head">
-<div><h1>{{ rule ? rule.name : alert.alertType }} {{ fm.severity(alert.severity, true) }} {{ fm.state(alert, silence is not null) }}</h1>
+<div data-refresh-region="title"><h1>{{ rule ? rule.name : alert.alertType }} {{ fm.severity(alert.severity, true) }} {{ fm.state(alert, silence is not null) }}</h1>
 <div class="sub">{{ fm.product(alert.product) }} · {% if rule %}{{ 'alert.rule'|trans }} <a href="{{ path('flagman_rule', {id: rule.id}) }}">{{ rule.name }}</a>{% else %}{{ 'alert.rule_gone'|trans }}{% endif %} · {{ fm.subject(alert.subject) }}</div></div>
+<div class="sy-actions">{{ sy_live() }}
 {% if can_operate and alert.state.isOpen %}
-<div class="sy-actions">
 {% if alert.state.value == 'open' %}
 <form method="post" action="{{ path('flagman_alert_acknowledge', {id: alert.id}) }}" class="fm-ack">
 <input type="hidden" name="_token" value="{{ sy_token('flagman_alert_acknowledge', alert.id ~ '') }}">
@@ -20,10 +20,11 @@
 {% endif %}
 {{ fm.post('flagman_alert_resolve', alert.id, 'alert.resolve'|trans, 'check', 'sy-btn', {title: 'alert.resolve_confirm'|trans, text: 'alert.resolve_confirm_text'|trans, what: (rule ? rule.name ~ ' · ' : '') ~ alert.subject, action: 'alert.resolve'|trans}) }}
 <a class="sy-btn" href="{{ path('flagman_silences', {alert: alert.id}) }}">{{ sy_icon('pause', 14) }}{{ 'alert.silence'|trans }}</a>
-</div>
 {% endif %}
 </div>
+</div>
 
+<div data-refresh-region="notice">
 {% if silence %}
 <div class="sy-notice"><span class="sy-dot off"></span><div><b>{{ 'alert.silenced'|trans({'%until%': silence.endsAt|date('Y-m-d H:i')}) }}</b> {{ silence.reason }} · {{ silence.createdBy }}</div></div>
 {% elseif alert.state.value == 'acknowledged' %}
@@ -31,8 +32,9 @@
 {% elseif alert.state.value == 'resolved' %}
 <div class="sy-notice"><span class="sy-dot ok"></span><div><b>{{ (alert.resolvedBy ? 'alert.resolved_by' : 'alert.resolved_itself')|trans({'%by%': alert.resolvedBy, '%duration%': fm.duration(alert.openFor(alert.resolvedAt))}) }}</b></div></div>
 {% endif %}
+</div>
 
-<div class="fm-cols">
+<div class="fm-cols" data-refresh-region="detail">
 <div>
 <section class="sy-panel">
 <div class="sy-ph"><h2>{{ 'alert.subject_panel'|trans }}</h2></div>

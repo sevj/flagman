@@ -6,13 +6,14 @@
 {% block crumbs %}<a href="{{ path('flagman_alerts') }}">flagman</a> <span class="slash">/</span> <span class="here">{{ 'channels.crumb'|trans }}</span>{% endblock %}
 
 {% block body %}
-<div class="sy-head"><div><h1>{{ 'channels.title'|trans }}</h1><div class="sub">{{ 'channels.sub'|trans({'%count%': rows|length}) }}</div></div></div>
+<div class="sy-head"><div><h1>{{ 'channels.title'|trans }}</h1><div class="sub">{{ 'channels.sub'|trans({'%count%': rows|length}) }}</div></div><div class="sy-actions">{{ sy_live() }}</div></div>
 
 {% if tested %}
 {% if error %}<div class="sy-notice bad" role="alert"><span class="sy-dot bad"></span><div><b>{{ 'channels.test_failed'|trans({'%channel%': tested}) }}</b> {{ error }}</div></div>
 {% else %}<div class="sy-notice"><span class="sy-dot ok"></span><div>{{ 'channels.test_sent'|trans({'%channel%': tested}) }}</div></div>{% endif %}
 {% endif %}
 
+<div data-refresh-region="channels">
 {% set failing = rows|filter(row => row.last is not empty and row.last|filter(d => d.status.value == 'sent') is empty) %}
 {% for row in failing %}
 <div class="sy-notice bad"><span class="sy-dot bad"></span><div><b>{{ 'channels.failing'|trans({'%channel%': row.name, '%count%': row.last|length}) }}</b> {{ row.last|first.error }}</div></div>
@@ -34,6 +35,7 @@
 </div></div>
 <div class="sy-foot"><span>{{ 'channels.foot'|trans }}</span></div>
 </section>
+</div>
 
 <section class="sy-panel">
 <div class="sy-ph"><h2>{{ 'channels.adding'|trans }} <small>config/packages/flagman.yaml</small></h2></div>

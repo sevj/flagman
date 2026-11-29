@@ -6,7 +6,7 @@
 {% block crumbs %}<a href="{{ path('switchyard_account') }}">{{ 'account.crumb_account'|trans }}</a> <span class="slash">/</span> <span class="here">{{ 'account.crumb'|trans }}</span>{% endblock %}
 
 {% block body %}
-<div class="sy-head"><div><h1>{{ 'account.title'|trans }}</h1><div class="sub">{{ email }} · {{ 'account.sub'|trans }}</div></div></div>
+<div class="sy-head"><div><h1>{{ 'account.title'|trans }}</h1><div class="sub">{{ email }}</div></div></div>
 {% if saved %}<div class="sy-notice"><span class="sy-dot ok"></span><div>{{ 'account.saved'|trans }}</div></div>{% endif %}
 
 <div class="fm-cols">

@@ -62,8 +62,17 @@ final class DashboardTest extends WebTestCase
         $editor = $this->page('/switchyard/flagman/rules/'.$rule->id);
         self::assertStringContainsString('In words', $editor);
         self::assertStringContainsString('orders_sync', $editor);
+        self::assertStringContainsString('role="tab"', $editor, 'an open rule has tabs');
+        self::assertStringContainsString('/rules/'.$rule->id.'/alerts', $editor);
 
-        self::assertStringContainsString('Choose what the rule watches', $this->page('/switchyard/flagman/rules/new'));
+        $ruleAlerts = $this->page('/switchyard/flagman/rules/'.$rule->id.'/alerts');
+        self::assertStringContainsString('/switchyard/flagman/alerts/'.$alert->id, $ruleAlerts, 'the alerts tab lists what the rule opened');
+        self::assertStringContainsString('data-refresh-region="rows"', $ruleAlerts);
+        self::assertStringContainsString('data-refresh', $this->page('/switchyard/flagman/alerts'), 'the alerts list is live');
+
+        $types = $this->page('/switchyard/flagman/rules/new');
+        self::assertStringContainsString('rules/new?type=fake.run.failed', $types);
+        self::assertStringNotContainsString('class="sub"', $types, 'no descriptive line under the title');
         self::assertStringContainsString('name="threshold"', $this->page('/switchyard/flagman/rules/new?type=fake.endpoint.error_rate'));
         self::assertStringContainsString('New silence', $this->page('/switchyard/flagman/silences?alert='.$alert->id));
         self::assertStringContainsString('ops_teams', $this->page('/switchyard/flagman/channels'));

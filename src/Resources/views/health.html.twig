@@ -7,8 +7,8 @@
 {% block body %}
 {% set tones = {ok: 'ok', info: 'info', warning: 'warning', critical: 'bad'} %}
 {% set problems = checks|filter(check => check.status in ['warning', 'critical'])|length %}
-<div class="sy-head"><div><h1>{{ 'health.title'|trans }}</h1><div class="sub">{{ 'health.sub'|trans({'%count%': checks|length, '%problems%': problems}) }}</div></div></div>
-<section class="sy-panel"><div class="sy-checks">
+<div class="sy-head"><div><h1>{{ 'health.title'|trans }}</h1><div class="sub" data-refresh-region="sub">{{ 'health.sub'|trans({'%count%': checks|length, '%problems%': problems}) }}</div></div><div class="sy-actions">{{ sy_live() }}</div></div>
+<section class="sy-panel" data-refresh-region="checks"><div class="sy-checks">
 {% for check in checks %}
 <div class="sy-check-row{{ check.status in ['warning', 'critical'] ? ' ' ~ (check.status == 'critical' ? 'bad' : 'warning') : '' }}"><span class="sy-dot {{ tones[check.status] }}"></span><span class="n">{{ ('health.' ~ check.id ~ '.label')|trans }}</span><span>{{ check.detail|trans(check.parameters) }}</span><span class="t"></span></div>
 {% endfor %}

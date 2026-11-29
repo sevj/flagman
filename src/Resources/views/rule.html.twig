@@ -9,10 +9,11 @@
 {% block crumbs %}<a href="{{ path('flagman_alerts') }}">flagman</a> <span class="slash">/</span> <a href="{{ path('flagman_rules') }}">{{ 'rules.crumb'|trans }}</a> <span class="slash">/</span> <span class="here">{{ editing ? rule.name : 'rule.new'|trans }}</span>{% endblock %}
 
 {% block body %}
-<div class="sy-head">
-<div><h1>{{ editing ? rule.name : 'rule.new'|trans }}</h1><div class="sub">{% if editing %}{{ 'rule.created'|trans({'%by%': rule.createdBy ?? '—', '%at%': rule.createdAt ? rule.createdAt|date('Y-m-d') : '—'}) }} · {{ 'rule.updated'|trans({'%at%': rule.updatedAt ? rule.updatedAt|date('Y-m-d H:i') : '—'}) }}{% else %}{{ fm.type_label(type, type_id) }} · {{ type_id }}{% endif %}</div></div>
-{% if editing and can_admin %}<div class="sy-actions">{{ fm.post('flagman_rule_delete', rule.id, 'rule.delete'|trans, null, 'sy-btn dng', {title: 'rule.delete_confirm'|trans, text: 'rule.delete_confirm_text'|trans, what: rule.name ~ ' · ' ~ rule.alertType, action: 'rule.delete_action'|trans}) }}</div>{% endif %}
-</div>
+{% if editing %}
+{{ include('@Flagman/_rule_head.html.twig', {active_tab: 'configuration'}) }}
+{% else %}
+<div class="sy-head"><div><h1>{{ 'rule.new'|trans }}</h1><div class="sub">{{ fm.type_label(type, type_id) }} · {{ type_id }}</div></div></div>
+{% endif %}
 
 {% if app.request.query.get('saved') %}<div class="sy-notice"><span class="sy-dot ok"></span><div>{{ 'rule.saved'|trans }}</div></div>{% endif %}
 {% if error %}<div class="sy-notice bad" role="alert"><span class="sy-dot bad"></span><div>{{ error|trans }}</div></div>{% endif %}
@@ -76,16 +77,6 @@
 <section class="sy-panel">
 <div class="sy-ph"><h2>{{ 'rule.in_words'|trans }}</h2></div>
 <div class="fm-words">{{ ('rule.words'|trans|e)|replace({'%type%': '<b>' ~ (type.label|trans({}, type.translationDomain)|e) ~ '</b>', '%condition%': fm.condition(rule, type), '%severity%': '<b>' ~ (('severity.' ~ rule.severity.value)|trans|e) ~ '</b>', '%grouping%': ('rule.grouping_' ~ rule.grouping.value)|trans|e, '%recipients%': '<b>' ~ fm.recipients(rule.recipients) ~ '</b>'})|raw }}{% for attribute, values_of in rule.filters %} {{ 'rule.words_filter'|trans({'%attribute%': attribute, '%values%': values_of|join(', ')}) }}{% endfor %}</div>
-</section>
-<section class="sy-panel">
-<div class="sy-ph"><h2>{{ 'rule.recent'|trans }}</h2></div>
-<div class="sy-feed">
-{% for row in recent %}
-<div class="sy-feed-row"><time>{{ row.alert.openedAt|date('m-d') }}</time><span class="sy-dot {{ row.alert.state.isOpen ? 'bad' : 'ok' }}"></span><span><a href="{{ path('flagman_alert', {id: row.alert.id}) }}">{{ fm.subject(row.alert.subject) }}</a> · {{ row.alert.state.isOpen ? 'rules.open_since'|trans({'%at%': row.alert.openedAt|date('H:i')}) : fm.duration(row.alert.openFor(row.alert.resolvedAt)) }}</span></div>
-{% else %}
-<div class="sy-empty">{{ 'rule.no_recent'|trans }}</div>
-{% endfor %}
-</div>
 </section>
 {% else %}
 <section class="sy-panel"><div class="sy-ph"><h2>{{ 'rule.about'|trans }}</h2></div><div class="fm-words">{{ type and type.description ? type.description : 'rule.about_text'|trans }}</div></section>
