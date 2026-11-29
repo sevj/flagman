@@ -49,6 +49,4 @@
   .sy-feed-row.fm-row-dot { grid-template-columns: 10px minmax(0, 1fr) auto; align-items: center }
   .sy-feed-row.fm-row-pick { grid-template-columns: minmax(0, 1fr) auto auto; align-items: center }
   .sy-bars-axis .fm-today { color: var(--sy-text-strong) }
-  /* switchyard-ui: .sy-field input outweighs .sy-choices input inside a field (reported). */
-  .sy-field .sy-choices input { height: 14px; padding: 0 }
 }
