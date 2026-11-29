@@ -51,12 +51,12 @@
 
 <section class="sy-panel">
 <div class="sy-ph"><h2>{{ 'alert.notifications'|trans }} <small>{{ 'alert.notifications_hint'|trans }}</small></h2></div>
-<div class="sy-table-wrap"><div class="sy-table" role="table" style="--cols: 96px 80px minmax(90px, 0.8fr) minmax(130px, 1.2fr) minmax(150px, 1.2fr); --min: 540px">
+<div class="sy-table-wrap"><div class="sy-table" role="table" style="--cols: 112px 80px minmax(90px, 0.8fr) minmax(130px, 1.2fr) minmax(150px, 1.2fr); --min: 540px">
 <div class="sy-tr head" role="row"><span role="columnheader">{{ 'alert.col.at'|trans }}</span><span role="columnheader">{{ 'alert.col.why'|trans }}</span><span role="columnheader">{{ 'alert.col.channel'|trans }}</span><span role="columnheader">{{ 'alert.col.to'|trans }}</span><span role="columnheader">{{ 'alert.col.status'|trans }}</span></div>
 {% set delivery_tones = {sent: 'ok', failed: 'bad', retrying: 'warning', skipped_preferences: 'off', held_by_silence: 'off'} %}
 {% for delivery in deliveries %}
 <div class="sy-tr" role="row">
-<span role="cell"><span class="sy-cell-label">{{ 'alert.col.at'|trans }}</span>{{ fm.at(delivery.at) }}</span>
+<span role="cell"><span class="sy-cell-label">{{ 'alert.col.at'|trans }}</span><span style="white-space: nowrap">{{ fm.at(delivery.at) }}</span></span>
 <span role="cell"><span class="sy-cell-label">{{ 'alert.col.why'|trans }}</span>{{ ('notification.reason.' ~ delivery.reason.value)|trans }}</span>
 <span role="cell"><span class="sy-cell-label">{{ 'alert.col.channel'|trans }}</span>{{ delivery.channel }}</span>
 <span role="cell"><span class="sy-cell-label">{{ 'alert.col.to'|trans }}</span>{{ delivery.recipient }}</span>

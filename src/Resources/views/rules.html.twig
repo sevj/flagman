@@ -17,7 +17,7 @@
 {% else %}
 <section class="sy-panel">
 <div class="sy-table-wrap">
-<div class="sy-table" role="table" style="--cols: minmax(240px, 1.5fr) 120px minmax(200px, 1.3fr) 100px minmax(160px, 1fr) 130px 110px; --min: 1120px">
+<div class="sy-table" role="table" style="--cols: minmax(210px, 1.5fr) 110px minmax(160px, 1.2fr) 96px minmax(140px, 1fr) 104px 120px; --min: 980px">
 <div class="sy-tr head" role="row"><span role="columnheader">{{ 'rules.col.rule'|trans }}</span><span role="columnheader">{{ 'rules.col.product'|trans }}</span><span role="columnheader">{{ 'rules.col.condition'|trans }}</span><span role="columnheader">{{ 'rules.col.severity'|trans }}</span><span role="columnheader">{{ 'rules.col.recipients'|trans }}</span><span role="columnheader">{{ 'rules.col.last'|trans }}</span><span role="columnheader">{{ 'rules.col.enabled'|trans }}</span></div>
 {% for row in rows %}
 {% set rule = row.rule %}
@@ -41,7 +41,7 @@
 <section class="sy-panel">
 <div class="sy-ph"><h2>{{ 'rules.suggestions'|trans }} <small>{{ 'rules.suggestions_hint'|trans }}</small></h2></div>
 <div class="sy-table-wrap">
-<div class="sy-table" role="table" style="--cols: minmax(240px, 1.5fr) 120px minmax(200px, 1.3fr) 100px minmax(160px, 1fr) 130px 110px; --min: 1120px">
+<div class="sy-table" role="table" style="--cols: minmax(210px, 1.5fr) 110px minmax(160px, 1.2fr) 96px minmax(140px, 1fr) 104px 120px; --min: 980px">
 {% for type in suggestions %}
 <div class="sy-tr" role="row">
 <span role="cell" class="cell-stack"><span class="sy-cell-label">{{ 'rules.col.rule'|trans }}</span><span class="strong">{{ type.label|trans({}, type.translationDomain) }}</span><small>{{ type.id }}</small></span>

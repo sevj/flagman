@@ -50,7 +50,7 @@
 {% for row in past %}
 {% set silence = row.silence %}
 {% set ended = silence.endedAt ?? silence.endsAt %}
-<div class="sy-feed-row"><time datetime="{{ silence.startsAt|date('c') }}">{{ silence.startsAt|date('m-d') }}</time><span class="sy-dot off"></span><span><b>{{ ('silences.scope_' ~ silence.scope.value)|trans }}</b>{% if row.label %} · {{ row.label }}{% endif %} · {{ 'silences.span'|trans({'%from%': fm.at(silence.startsAt), '%to%': fm.at(ended), '%duration%': fm.duration(ended.timestamp - silence.startsAt.timestamp)}) }}{% if silence.endedAt and silence.endedAt < silence.endsAt %} · {{ 'silences.ended_early'|trans }}{% endif %}<br><span class="sy-mu">“{{ silence.reason }}” · {{ silence.createdBy }}</span></span></div>
+<div class="sy-feed-row"><time datetime="{{ silence.startsAt|date('c') }}">{{ silence.startsAt|date('m-d') }}</time><span class="sy-dot off"></span><span><b>{{ ('silences.scope_' ~ silence.scope.value)|trans }}</b>{% if row.label %} · {{ row.label }}{% endif %} · {{ 'silences.span'|trans({'%from%': silence.startsAt|date('H:i'), '%to%': ended|date(ended|date('Y-m-d') == silence.startsAt|date('Y-m-d') ? 'H:i' : 'm-d H:i'), '%duration%': fm.duration(ended.timestamp - silence.startsAt.timestamp)}) }}{% if silence.endedAt and silence.endedAt < silence.endsAt %} · {{ 'silences.ended_early'|trans }}{% endif %}<br><span class="sy-mu">“{{ silence.reason }}” · {{ silence.createdBy }}</span></span></div>
 {% else %}
 <div class="sy-empty">{{ 'silences.none_past'|trans }}</div>
 {% endfor %}
