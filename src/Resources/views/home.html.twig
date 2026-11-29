@@ -13,7 +13,7 @@
 </div>
 
 <section class="sy-panel" data-refresh-region="handle">
-<div class="sy-ph"><h2>{{ 'home.handle'|trans }} {% if open > 0 %}<small class="{{ critical > 0 ? 'fm-bad' : '' }}">{{ open|sy_number }}</small>{% endif %}</h2><a href="{{ path('flagman_alerts') }}">{{ 'home.all_alerts'|trans }} →</a></div>
+<div class="sy-ph"><h2>{{ 'home.handle'|trans }} {% if open > 0 %}<small class="{{ critical > 0 ? 'fm-bad' : '' }}">{{ open|sy_number }}</small>{% endif %}</h2><a class="more" href="{{ path('flagman_alerts') }}">{{ 'home.all_alerts'|trans }} →</a></div>
 <div class="sy-feed">
 {% for row in handle %}
 {% set alert = row.alert %}
@@ -36,18 +36,19 @@
 <a class="sy-stat" href="{{ path('flagman_channels') }}"><div class="sy-th">{{ 'home.figure.failing'|trans }}</div><div class="v{{ failing > 0 ? ' warning' : '' }}">{{ failing|sy_number }}</div></a>
 </div>
 
-<div class="fm-cols" data-refresh-region="week">
+<div class="sy-split" data-refresh-region="week">
 <div>
 <section class="sy-panel">
 <div class="sy-ph"><h2>{{ 'home.per_day'|trans }} <small>{{ 'home.seven_days'|trans }}</small></h2></div>
-<div class="fm-bars" role="img" aria-label="{{ 'home.per_day'|trans }}: {{ days|map(d => d.count)|join(', ') }}">
-{% for day in days %}
-<div class="fm-bar{{ loop.last ? ' today' : '' }}" title="{{ day.day|date('Y-m-d') }} · {{ day.count }}"><span class="n">{{ day.count }}</span><span class="b" style="height: {{ (day.count / busiest_day * 100)|round }}%"></span><span class="d">{{ ('home.day.' ~ day.day|date('N'))|trans }}</span></div>
-{% endfor %}
+<div class="sy-pad">
+<div class="sy-bars" style="--max: {{ busiest_day }}; --h: 120px" role="img" aria-label="{{ 'home.per_day'|trans }}: {{ days|map(d => d.count)|join(', ') }}">
+{% for day in days %}<span style="--v: {{ day.count }}{% if not loop.last %}; --tone: var(--sy-line-strong){% endif %}" title="{{ day.day|date('Y-m-d') }} · {{ day.count }}"></span>{% endfor %}
+</div>
+<div class="sy-bars-axis">{% for day in days %}<span{% if loop.last %} class="fm-today"{% endif %}>{{ ('home.day.' ~ day.day|date('N'))|trans }} · {{ day.count }}</span>{% endfor %}</div>
 </div>
 </section>
 <section class="sy-panel">
-<div class="sy-ph"><h2>{{ 'home.noisiest'|trans }} <small>{{ 'home.seven_days'|trans }}</small></h2><a href="{{ path('flagman_rules') }}">{{ 'home.all_rules'|trans }} →</a></div>
+<div class="sy-ph"><h2>{{ 'home.noisiest'|trans }} <small>{{ 'home.seven_days'|trans }}</small></h2><a class="more" href="{{ path('flagman_rules') }}">{{ 'home.all_rules'|trans }} →</a></div>
 <div class="sy-feed">
 {% for row in noisiest %}
 <div class="sy-feed-row fm-line">{% if row.rule %}<a href="{{ path('flagman_rule_alerts', {id: row.id}) }}"><b>{{ row.rule.name }}</b> <span class="sy-mu">· {{ row.rule.alertType }}</span></a>{% else %}<span class="sy-mu">{{ 'alert.rule_gone'|trans }}</span>{% endif %}<span>{{ 'home.raised'|trans({'%count%': row.count}) }}</span></div>
@@ -59,7 +60,7 @@
 </div>
 <div>
 <section class="sy-panel">
-<div class="sy-ph"><h2>{{ 'home.channels'|trans }}</h2><a href="{{ path('flagman_channels') }}">{{ 'home.all_channels'|trans }} →</a></div>
+<div class="sy-ph"><h2>{{ 'home.channels'|trans }}</h2><a class="more" href="{{ path('flagman_channels') }}">{{ 'home.all_channels'|trans }} →</a></div>
 <div class="sy-feed">
 {% for channel in channels %}
 {% set last = channel.last %}
@@ -69,7 +70,7 @@
 </div>
 </section>
 <section class="sy-panel">
-<div class="sy-ph"><h2>{{ 'home.silences'|trans }}</h2><a href="{{ path('flagman_silences') }}">{{ 'home.all_silences'|trans }} →</a></div>
+<div class="sy-ph"><h2>{{ 'home.silences'|trans }}</h2><a class="more" href="{{ path('flagman_silences') }}">{{ 'home.all_silences'|trans }} →</a></div>
 <div class="sy-feed">
 {% for row in silences %}
 {% set silence = row.silence %}

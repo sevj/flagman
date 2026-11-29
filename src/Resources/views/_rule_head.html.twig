@@ -5,7 +5,7 @@
 <div><h1>{{ rule.name }}{% if not rule.enabled %} <span class="sy-badge off">{{ 'rules.off'|trans|upper }}</span>{% endif %}</h1><div class="sub">{{ rule.alertType }} · {{ 'rule.created'|trans({'%by%': rule.createdBy ?? '—', '%at%': rule.createdAt ? rule.createdAt|date('Y-m-d') : '—'}) }} · {{ 'rule.updated'|trans({'%at%': rule.updatedAt ? rule.updatedAt|date('Y-m-d H:i') : '—'}) }}</div></div>
 <div class="sy-actions">{% if live ?? false %}{{ sy_live() }}{% endif %}{% if can_operate ?? false %}<a class="sy-btn" href="{{ path('flagman_silences', {rule: rule.id}) }}">{{ sy_icon('pause', 14) }}{{ 'rule.silence'|trans }}</a>{% endif %}{% if can_admin %}{{ fm.post('flagman_rule_delete', rule.id, 'rule.delete'|trans, null, 'sy-btn dng', {title: 'rule.delete_confirm'|trans, text: 'rule.delete_confirm_text'|trans, what: rule.name ~ ' · ' ~ rule.alertType, action: 'rule.delete_action'|trans}) }}{% endif %}</div>
 </div>
-<nav class="sy-tabs sy-page-tabs fm-tabs" aria-label="{{ 'rule.tabs_label'|trans({'%rule%': rule.name}) }}">
+<nav class="sy-tabs sy-page-tabs" aria-label="{{ 'rule.tabs_label'|trans({'%rule%': rule.name}) }}">
 <div role="tablist" style="display: flex">
 {% for tab in [{name: 'configuration', route: 'flagman_rule', counter: null}, {name: 'alerts', route: 'flagman_rule_alerts', counter: open_count}] %}
 <a role="tab" href="{{ path(tab.route, {id: rule.id}) }}" aria-selected="{{ tab.name == active_tab ? 'true' : 'false' }}"{% if tab.name == active_tab %} aria-current="page"{% endif %}>{{ ('rule.tab.' ~ tab.name)|trans }}{% if tab.counter %}<span class="n bad">{{ tab.counter|sy_number }}</span>{% endif %}</a>

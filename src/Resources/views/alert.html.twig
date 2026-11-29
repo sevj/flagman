@@ -34,11 +34,11 @@
 {% endif %}
 </div>
 
-<div class="fm-cols" data-refresh-region="detail">
+<div class="sy-split" data-refresh-region="detail">
 <div>
 <section class="sy-panel">
 <div class="sy-ph"><h2>{{ 'alert.subject_panel'|trans }}</h2></div>
-<dl class="sy-kv" style="padding: 16px 20px; margin: 0">
+<dl class="sy-kv sy-pad" style="margin: 0">
 <dt>{{ 'alert.kv.subject'|trans }}</dt><dd>{{ fm.subject(alert.subject) }}</dd>
 <dt>{{ 'alert.kv.last_message'|trans }}</dt><dd>{{ alert.lastMessage }}</dd>
 <dt>{{ 'alert.kv.occurrences'|trans }}</dt><dd>{{ alert.count }} · {{ 'alert.kv.first'|trans }} {{ fm.when(alert.firstSeenAt) }} · {{ 'alert.kv.last'|trans }} {{ fm.when(alert.lastSeenAt) }}</dd>

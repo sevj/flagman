@@ -9,23 +9,23 @@
 <div class="sy-head"><div><h1>{{ 'silences.title'|trans }}</h1><div class="sub">{{ 'silences.sub'|trans({'%active%': active|length, '%past%': past|length}) }}</div></div></div>
 {% if values.error is defined %}<div class="sy-notice bad" role="alert"><span class="sy-dot bad"></span><div>{{ values.error|trans }}</div></div>{% endif %}
 
-<div class="fm-cols">
+<div class="sy-split">
 {% if can_operate %}
 <section class="sy-panel">
 <div class="sy-ph"><h2>{{ 'silences.new'|trans }}</h2></div>
 <form class="sy-form" method="post" action="{{ path('flagman_silence_create') }}">
 <input type="hidden" name="_token" value="{{ sy_token('flagman_silence_create') }}">
-<div class="sy-field"><label>{{ 'silences.scope'|trans }}</label><div class="fm-picks">
-{% if can_admin %}<label class="sy-check"><input type="radio" name="scope" value="everything"{% if values.scope == 'everything' %} checked{% endif %}>{{ 'silences.scope_everything'|trans }}</label>{% endif %}
-<label class="sy-check"><input type="radio" name="scope" value="rule"{% if values.scope == 'rule' %} checked{% endif %}>{{ 'silences.scope_rule'|trans }}</label>
-{% if alert %}<label class="sy-check"><input type="radio" name="scope" value="alert"{% if values.scope == 'alert' %} checked{% endif %}>{{ 'silences.scope_alert'|trans }}</label>{% endif %}
+<div class="sy-field"><label>{{ 'silences.scope'|trans }}</label><div class="sy-choices">
+{% if can_admin %}<label><input type="radio" name="scope" value="everything"{% if values.scope == 'everything' %} checked{% endif %}>{{ 'silences.scope_everything'|trans }}</label>{% endif %}
+<label><input type="radio" name="scope" value="rule"{% if values.scope == 'rule' %} checked{% endif %}>{{ 'silences.scope_rule'|trans }}</label>
+{% if alert %}<label><input type="radio" name="scope" value="alert"{% if values.scope == 'alert' %} checked{% endif %}>{{ 'silences.scope_alert'|trans }}</label>{% endif %}
 </div></div>
 <div class="sy-field"><label for="s-rule">{{ 'silences.rule'|trans }}</label><select id="s-rule" name="rule">{% for rule in rules %}<option value="{{ rule.id }}"{% if values.rule == rule.id ~ '' or (alert and alert.alert.ruleId == rule.id) %} selected{% endif %}>{{ rule.name }}</option>{% endfor %}</select><small>{{ 'silences.rule_hint'|trans }}</small></div>
 {% if alert %}<input type="hidden" name="alert" value="{{ alert.alert.id }}"><div class="sy-field"><label>{{ 'silences.alert'|trans }}</label><div class="fm-inline">#{{ alert.alert.id }} · {{ fm.subject(alert.alert.subject) }}</div></div>{% endif %}
-<div class="sy-field"><label>{{ 'silences.until'|trans }}</label><div class="fm-picks">
-{% for option in ['1h', '4h', 'tomorrow', 'at'] %}<label class="sy-check"><input type="radio" name="until" value="{{ option }}"{% if (values.until ?? '4h') == option %} checked{% endif %}>{{ ('silences.until_' ~ option)|trans }}</label>{% endfor %}
-<input type="datetime-local" name="until_at" value="{{ values.until_at ?? '' }}" aria-label="{{ 'silences.until_at'|trans }}">
-</div></div>
+<div class="sy-field"><label>{{ 'silences.until'|trans }}</label><div class="sy-choices">
+{% for option in ['1h', '4h', 'tomorrow', 'at'] %}<label><input type="radio" name="until" value="{{ option }}"{% if (values.until ?? '4h') == option %} checked{% endif %}>{{ ('silences.until_' ~ option)|trans }}</label>{% endfor %}
+</div>
+<input type="datetime-local" name="until_at" value="{{ values.until_at ?? '' }}" aria-label="{{ 'silences.until_at'|trans }}" style="margin-top: 8px"></div>
 <div class="sy-field"><label for="s-reason">{{ 'silences.reason'|trans }}</label><input id="s-reason" name="reason" value="{{ values.reason ?? '' }}" maxlength="500" required><small>{{ 'silences.reason_hint'|trans }}</small></div>
 <div class="sy-form-actions"><button class="sy-btn pri" type="submit">{{ sy_icon('pause', 14) }}{{ 'silences.create'|trans }}</button></div>
 </form>
@@ -38,7 +38,7 @@
 <div class="sy-feed">
 {% for row in active %}
 {% set silence = row.silence %}
-<div class="sy-feed-row" style="grid-template-columns: 10px minmax(0, 1fr) auto; align-items: center"><span class="sy-dot off"></span><span><b>{{ ('silences.scope_' ~ silence.scope.value)|trans }}</b>{% if row.label %} · {{ row.label }}{% endif %} · {{ 'silences.until_short'|trans({'%at%': silence.endsAt|date('Y-m-d H:i')}) }}<br><span class="sy-mu">{{ silence.reason }} · {{ silence.createdBy }}</span></span>{% if can_operate and (can_admin or silence.scope.value != 'everything') %}{{ fm.post('flagman_silence_end', silence.id, 'silences.end'|trans, null, 'sy-btn sm') }}{% endif %}</div>
+<div class="sy-feed-row fm-row-dot"><span class="sy-dot off"></span><span><b>{{ ('silences.scope_' ~ silence.scope.value)|trans }}</b>{% if row.label %} · {{ row.label }}{% endif %} · {{ 'silences.until_short'|trans({'%at%': silence.endsAt|date('Y-m-d H:i')}) }}<br><span class="sy-mu">{{ silence.reason }} · {{ silence.createdBy }}</span></span>{% if can_operate and (can_admin or silence.scope.value != 'everything') %}{{ fm.post('flagman_silence_end', silence.id, 'silences.end'|trans, null, 'sy-btn sm') }}{% endif %}</div>
 {% else %}
 <div class="sy-empty">{{ 'silences.none_active'|trans }}</div>
 {% endfor %}
