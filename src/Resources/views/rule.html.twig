@@ -36,7 +36,7 @@
 {% for attribute in type.attributes %}
 {% set chosen = (values.filters ?? {})[attribute.name] ?? [] %}
 <dt>{{ attribute.label|trans({}, type.translationDomain) }}</dt>
-<dd>{% set sep = attribute.choices|filter(c => '.' in c) is not empty ? '.' : (attribute.choices|filter(c => ':' in c) is not empty ? ':' : null) %}
+<dd>{% set sep = attribute.choices|filter(c => ':' in c)|length == attribute.choices|length ? ':' : (attribute.choices|filter(c => '.' in c)|length == attribute.choices|length ? '.' : null) %}
 {% if attribute.choices|length > 8 and sep %}
 {# Many choices ("fluxx.workers", "headway.headway.failed", "command:app:import"…): grouped by their first part, without it repeated. #}
 {% set groups = {} %}
