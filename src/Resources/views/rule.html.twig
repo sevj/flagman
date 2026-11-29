@@ -36,15 +36,16 @@
 {% for attribute in type.attributes %}
 {% set chosen = (values.filters ?? {})[attribute.name] ?? [] %}
 <dt>{{ attribute.label|trans({}, type.translationDomain) }}</dt>
-<dd>{% if attribute.choices|length > 8 %}
-{# Many choices ("fluxx.workers", "headway.headway.failed"…): grouped by product, without the product repeated. #}
+<dd>{% set sep = attribute.choices|filter(c => '.' in c) is not empty ? '.' : (attribute.choices|filter(c => ':' in c) is not empty ? ':' : null) %}
+{% if attribute.choices|length > 8 and sep %}
+{# Many choices ("fluxx.workers", "headway.headway.failed", "command:app:import"…): grouped by their first part, without it repeated. #}
 {% set groups = {} %}
-{% for choice in attribute.choices %}{% set group = choice|split('.')|first %}{% set groups = groups|merge({(group): (groups[group] ?? [])|merge([choice])}) %}{% endfor %}
+{% for choice in attribute.choices %}{% set group = choice|split(sep)|first %}{% set groups = groups|merge({(group): (groups[group] ?? [])|merge([choice])}) %}{% endfor %}
 <div class="fm-groups">
 {% for group, list in groups %}
 {% set picked = list|filter(choice => choice in chosen)|length %}
-<details class="fm-group"{% if picked > 0 %} open{% endif %}><summary>{{ fm.product(group) }} <small>{{ picked > 0 ? 'rule.picked'|trans({'%picked%': picked, '%count%': list|length}) : 'rule.choices'|trans({'%count%': list|length}) }}</small></summary>
-<span class="fm-picks">{% for choice in list %}{% set short = '.' in choice ? choice|slice(group|length + 1) : choice %}{% if short starts with group ~ '.' %}{% set short = short|slice(group|length + 1) %}{% endif %}<label class="sy-check" title="{{ choice }}"><input type="checkbox" name="filters[{{ attribute.name }}][]" value="{{ choice }}"{% if choice in chosen %} checked{% endif %}>{{ short }}</label>{% endfor %}</span>
+<details class="fm-group"{% if picked > 0 %} open{% endif %}><summary>{% if sep == '.' %}{{ fm.product(group) }}{% else %}<b>{{ group }}</b>{% endif %} <small>{{ picked > 0 ? 'rule.picked'|trans({'%picked%': picked, '%count%': list|length}) : 'rule.choices'|trans({'%count%': list|length}) }}</small></summary>
+<span class="fm-picks">{% for choice in list %}{% set short = sep in choice ? choice|slice(group|length + 1) : choice %}{% if short starts with group ~ sep %}{% set short = short|slice(group|length + 1) %}{% endif %}<label class="sy-check" title="{{ choice }}"><input type="checkbox" name="filters[{{ attribute.name }}][]" value="{{ choice }}"{% if choice in chosen %} checked{% endif %}>{{ short }}</label>{% endfor %}</span>
 </details>
 {% endfor %}
 </div>
