@@ -7,6 +7,8 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-11-30
+
 ### Added
 - The suite's links (switchyard-contracts' experimental `Link`, drawn by switchyard-kit's yard plan): each enabled
   rule declares that it watches the signals of its alert type's product, or of one object when its filter names
