@@ -328,6 +328,7 @@ health:
     label: mailer
     ok: Mailer est configuré.
     missing: Mailer n'est pas configuré ; aucun mail ne peut partir.
+    no_sender: 'Aucun expéditeur : renseignez flagman.sender (ou un en-tête From pour tous les mails dans framework.mailer), sinon chaque mail d''alerte échoue.'
   sources:
     label: sources
     ok: 'Toutes les sources d''états répondent (%count% états en ce moment).'

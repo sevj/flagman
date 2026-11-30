@@ -257,6 +257,8 @@ final class FlagmanBundle extends AbstractBundle
                 service('clock'),
                 '',
                 service(MailerInterface::class)->nullOnInvalid(),
+                300,
+                null !== $config['sender'] || self::hostSender($builder),
             ])
             ->tag('kernel.reset', ['method' => 'reset']);
 
@@ -269,6 +271,24 @@ final class FlagmanBundle extends AbstractBundle
         $services->set(PruneCommand::class)->args([service(DbalStorage::class), service('clock'), $config['retention']])->tag('console.command');
         $services->set(CreateRuleCommand::class)->args([service(RuleStoreInterface::class), service(AlertTypeCatalog::class)])->tag('console.command');
         $services->set(TestChannelCommand::class)->args([service(TestMessage::class), service(Channels::class)])->tag('console.command');
+    }
+
+    /**
+     * Whether the host gives every email a sender (framework.mailer.headers.From or envelope.sender): then
+     * alert emails go out without flagman.sender.
+     */
+    private static function hostSender(ContainerBuilder $builder): bool
+    {
+        foreach ($builder->getExtensionConfig('framework') as $framework) {
+            $mailer = \is_array($framework) && \is_array($framework['mailer'] ?? null) ? $framework['mailer'] : [];
+            $headers = \is_array($mailer['headers'] ?? null) ? array_change_key_case($mailer['headers']) : [];
+            $envelope = \is_array($mailer['envelope'] ?? null) ? $mailer['envelope'] : [];
+            if (isset($headers['from']) || isset($envelope['sender'])) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private function loadDashboard(ContainerConfigurator $container, ContainerBuilder $builder): void

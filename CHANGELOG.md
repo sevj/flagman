@@ -7,6 +7,13 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-11-30
+
+### Added
+- The "mailer" health check warns when no sender is configured: neither `flagman.sender` nor a `From` header or
+  envelope sender for every email in `framework.mailer`. Every alert email failed then ("An email must have a From
+  or a Sender header") without any check saying so.
+
 ## [1.0.0] - 2026-11-30
 
 ### Added
