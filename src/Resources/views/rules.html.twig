@@ -17,7 +17,7 @@
 {% else %}
 <section class="sy-panel">
 <div class="sy-table-wrap">
-<div class="sy-table" role="table" style="--cols: minmax(190px, 1.4fr) 120px minmax(150px, 1.3fr) minmax(120px, 1fr) 110px 96px; --min: 0">
+<div class="sy-table" role="table" style="--cols: minmax(190px, 1.4fr) 120px minmax(150px, 1.3fr) minmax(120px, 1fr) 110px auto; --min: 0">
 <div class="sy-tr head" role="row"><span role="columnheader">{{ 'rules.col.rule'|trans }}</span><span role="columnheader">{{ 'rules.col.product'|trans }}</span><span role="columnheader">{{ 'rules.col.condition'|trans }}</span><span role="columnheader">{{ 'rules.col.recipients'|trans }}</span><span role="columnheader">{{ 'rules.col.last'|trans }}</span><span role="columnheader">{{ 'rules.col.enabled'|trans }}</span></div>
 {% for row in rows %}
 {% set rule = row.rule %}
