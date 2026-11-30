@@ -17,6 +17,7 @@ use Flagman\Dashboard\AccessVoter;
 use Flagman\Dashboard\AccountController;
 use Flagman\Dashboard\Board;
 use Flagman\Dashboard\DashboardController;
+use Flagman\Dashboard\Home\HomeStatus;
 use Flagman\Dashboard\Suite\FlagmanAccountSection;
 use Flagman\Dashboard\Suite\FlagmanAttention;
 use Flagman\Dashboard\Suite\FlagmanHealth;
@@ -277,6 +278,7 @@ final class FlagmanBundle extends AbstractBundle
             service(Channels::class),
             service('clock'),
         ]);
+        $services->set(HomeStatus::class)->args([service(Board::class), service(HealthChecks::class), service('translator'), service('router')]);
         $services->set(DashboardController::class)
             ->public()
             ->args([
@@ -295,6 +297,7 @@ final class FlagmanBundle extends AbstractBundle
                 service(HealthChecks::class),
                 service(AcknowledgeLinks::class),
                 service('translator'),
+                service(HomeStatus::class),
             ])
             ->tag('controller.service_arguments');
         $services->set(AccountController::class)

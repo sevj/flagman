@@ -71,12 +71,11 @@ final class DashboardTest extends WebTestCase
         self::assertStringContainsString('data-refresh', $this->page('/switchyard/flagman/alerts'), 'the alerts list is live');
 
         $home = $this->page('/switchyard/flagman/');
-        self::assertStringContainsString('To handle', $home);
-        self::assertStringContainsString('href="/switchyard/flagman/alerts/'.$alert->id.'"', $home, 'an alert to handle links to it');
-        self::assertStringContainsString('Workflow failures', $home, 'the rule that opened it, among the noisiest');
-        self::assertStringContainsString('/rules/'.$rule->id.'/alerts', $home);
-        self::assertStringContainsString('ops_teams', $home, 'the channels');
-        self::assertStringContainsString('data-refresh-region="handle"', $home, 'the home page is live');
+        self::assertStringContainsString('data-refresh-region="home" class="fm-hello failing"', $home, 'the home page is live');
+        self::assertStringContainsString('<a href="/switchyard/flagman/alerts/'.$alert->id.'"><strong>Workflow failures</strong><span class="what">step push_erp failed: ERP timeout</span>', $home, 'an open alert links to it');
+        self::assertStringContainsString('<strong>Evaluation</strong>', $home, 'an evaluation that never ran is a failure too');
+        self::assertStringContainsString('<h1>Two alerts.</h1>', $home);
+        self::assertStringNotContainsString('sy-stat', $home, 'the figures stay on their screens');
         self::assertStringNotContainsString('/acknowledge', $home, 'no action from the home page');
         self::assertStringNotContainsString('/resolve', $home);
 
@@ -89,6 +88,33 @@ final class DashboardTest extends WebTestCase
         $health = $this->page('/switchyard/flagman/health');
         self::assertStringContainsString('evaluation', $health);
         self::assertStringContainsString('Notifications link to https://ops.example.test.', $health, 'framework.router.default_uri is what links are built on');
+    }
+
+    public function testTheCalmHomePageNamesTheLastAlertResolved(): void
+    {
+        $this->evaluating();
+        self::assertStringContainsString('<h1>Nothing watched.</h1>', $this->page('/switchyard/flagman/'), 'no rule yet');
+
+        $this->rules()->saveRule(new Rule(null, 'Workflow failures', 'fake.run.failed', Severity::Critical, new Recipients(emails: ['ops@demo.test'])));
+        $this->evaluator()->onEvent(new SignalEvent('fake.run.failed', new ObjectReference('fake', 'workflow', 'orders_sync'), 'step push_erp failed: ERP timeout', ['workflow' => 'orders_sync']));
+        $alert = $this->alerts()->openAlerts()[0] ?? self::fail('no alert opened');
+
+        $this->evaluator()->acknowledge($alert, 'ops@demo.test', null);
+        $home = $this->page('/switchyard/flagman/');
+        self::assertStringContainsString('<h1>Nothing to report.</h1>', $home, 'an alert someone took is not a failure');
+        self::assertStringContainsString('<a href="/switchyard/flagman/alerts">The open alerts are taken by someone or silenced.</a>', $home);
+
+        $this->evaluator()->resolveByHand($this->alerts()->alert((int) $alert->id) ?? self::fail('alert gone'), 'ops@demo.test');
+        $home = $this->page('/switchyard/flagman/');
+        self::assertStringContainsString('class="fm-hello calm"', $home);
+        self::assertMatchesRegularExpression('#No open alert\.\s+Last alert: <a href="/switchyard/flagman/alerts/'.$alert->id.'">Workflow failures</a>, resolved at [0-9 -]*\d\d:\d\d\.#', $home);
+    }
+
+    private function evaluating(): void
+    {
+        $storage = self::getContainer()->get(DbalStorage::class);
+        \assert($storage instanceof DbalStorage);
+        $storage->beat(new \DateTimeImmutable());
     }
 
     public function testARuleIsCreatedFromASuggestion(): void

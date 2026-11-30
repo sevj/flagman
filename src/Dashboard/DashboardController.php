@@ -8,6 +8,7 @@ use Flagman\Alert\AlertFilter;
 use Flagman\Alert\Silence;
 use Flagman\Alert\SilenceScope;
 use Flagman\Alert\SilenceStoreInterface;
+use Flagman\Dashboard\Home\HomeStatus;
 use Flagman\Evaluation\Evaluator;
 use Flagman\Health\HealthChecks;
 use Flagman\Notification\AcknowledgeLinks;
@@ -52,6 +53,7 @@ final readonly class DashboardController
         private HealthChecks $health,
         private AcknowledgeLinks $links,
         private TranslatorInterface $translator,
+        private HomeStatus $home,
     ) {
     }
 
@@ -60,7 +62,7 @@ final readonly class DashboardController
     {
         $this->access->require(Access::VIEW);
 
-        return $this->render('home.html.twig', $this->board->home());
+        return $this->render('home.html.twig', ['status' => $this->home->current()]);
     }
 
     #[Route('/alerts', name: 'flagman_alerts', methods: ['GET'])]

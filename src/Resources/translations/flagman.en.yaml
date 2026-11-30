@@ -412,39 +412,17 @@ email:
   open: Open the alert
 
 home:
-  title: Flagman
-  sub:
-    open: '{0} no open alert|{1} 1 open alert|]1,Inf[ %count% open alerts'
-    rules: '{0} no rule|{1} 1 rule|]1,Inf[ %count% rules'
-    silences: '{0} no active silence|{1} 1 active silence|]1,Inf[ %count% active silences'
-    channels: '{1} 1 channel|]1,Inf[ %count% channels'
-  handle: To handle
-  all_alerts: all alerts
-  taken_by: '%by% is on it'
-  nobody: nobody on it
-  since: since
-  nothing: Nothing to handle. Every alert is resolved.
-  figure:
-    raised: Raised · 24 h
-    resolved: Resolved · 24 h
-    sent: Notifications sent · 24 h
-    failing: Sends failing · 24 h
-  per_day: Alerts per day
-  seven_days: last 7 days
-  noisiest: Noisiest rules
-  all_rules: all rules
-  raised: '{1} raised once|]1,Inf[ raised %count% times'
-  quiet: No rule raised anything in 7 days.
-  channels: Channels
-  all_channels: all channels
-  sent: '{0} nothing sent · 24 h|{1} 1 sent · 24 h|]1,Inf[ %count% sent · 24 h'
-  silences: Active silences
-  all_silences: all silences
-  day:
-    1: Mon
-    2: Tue
-    3: Wed
-    4: Thu
-    5: Fri
-    6: Sat
-    7: Sun
+  failing:
+    title: '{1}One alert.|{2}Two alerts.|{3}Three alerts.|{4}Four alerts.|{5}Five alerts.|]5,Inf[%count% alerts.'
+    since: Since %time%, with nobody on them.
+    see: See the alerts
+  calm:
+    title: Nothing to report.
+    text: No open alert.
+    handled: The open alerts are taken by someone or silenced.
+    last: 'Last alert:'
+    resolved: resolved at %time%.
+    never: No alert raised yet.
+  empty:
+    title: Nothing watched.
+    text: No alert rule yet.

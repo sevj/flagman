@@ -20,20 +20,22 @@
   .fm-sub { font: 12px var(--sy-mono); color: var(--sy-muted) }
 
 
-  /* Home: the alerts to handle, the bars of the week and the one-line lists. */
-  .fm-handle { display: grid; grid-template-columns: 96px minmax(0, 1fr) 130px 190px; gap: 16px; align-items: center; padding: 12px 20px; border-bottom: 1px solid var(--sy-line); color: var(--sy-text); text-decoration: none; font-size: 13px }
-  .fm-handle:last-child { border-bottom: 0 }
-  .fm-handle:hover { background: var(--sy-hover, var(--sy-bg)) }
-  .fm-handle.bad { background: var(--sy-tint-bad) }
-  .fm-handle.warn { background: var(--sy-tint-warn) }
-  .fm-handle small { display: block; color: var(--sy-muted); font: 11px var(--sy-mono); margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
-  .fm-handle-who { font: 12px var(--sy-mono) }
-  @media (max-width: 900px) { .fm-handle { grid-template-columns: 96px minmax(0, 1fr) } .fm-handle > .fm-prod, .fm-handle-who { grid-column: 2 } }
-  .fm-line { display: flex; justify-content: space-between; gap: 12px; align-items: center; color: var(--sy-text); text-decoration: none }
-  a.fm-line:hover { background: var(--sy-hover, var(--sy-bg)) }
-  .fm-line a { color: var(--sy-text); text-decoration: none }
-  .fm-bad { color: var(--sy-bad) }
-  .fm-warn { color: var(--sy-warn) }
+  /* Home: one sentence on how Flagman is doing, large, and only links. */
+  .fm-hello-live { display: flex; justify-content: flex-end }
+  .fm-hello { display: flex; flex-direction: column; gap: 28px; max-width: 760px; min-height: 60vh; justify-content: center; padding: 0 0 8vh clamp(0px, 3vw, 40px) }
+  .fm-hello-mark { border-radius: 12px }
+  .fm-hello h1 { margin: 0; font-size: clamp(44px, 7vw, 72px); line-height: 1; font-weight: 600; letter-spacing: -0.035em; color: var(--sy-text-strong) }
+  .fm-hello.failing h1 { color: var(--sy-bad) }
+  .fm-hello p { margin: 0 }
+  .fm-hello-text { font-size: 19px; line-height: 1.5; color: var(--sy-muted); max-width: 600px }
+  .fm-hello-text a { color: var(--sy-text); text-decoration: none; border-bottom: 1px solid var(--sy-edge) }
+  .fm-hello-text a:hover { color: var(--sy-accent-hover); border-color: currentColor }
+  .fm-hello-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--sy-line); max-width: 680px }
+  .fm-hello-list a { display: flex; align-items: baseline; gap: 16px; padding: 14px 4px; border-bottom: 1px solid var(--sy-line); color: var(--sy-text); text-decoration: none }
+  .fm-hello-list a:hover { background: var(--sy-row-hover) }
+  .fm-hello-list strong { font-weight: 500; font-size: 15px; white-space: nowrap }
+  .fm-hello-list .what { flex: 1; min-width: 0; font-size: 14px; color: var(--sy-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+  .fm-hello-list .at { margin-left: auto; font: 12px var(--sy-mono); color: var(--sy-faint) }
   a.sy-stat { color: inherit; text-decoration: none }
   a.sy-stat:hover { background: var(--sy-hover) }
 

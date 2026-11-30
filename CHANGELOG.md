@@ -13,13 +13,14 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   The rule editor takes `filters[<attribute>]=<value>` in its address: the object becomes the filter and is added
   to the name; an attribute or value the type does not declare is ignored. Nothing for a user who may not edit rules.
 - A home page, the entry of Flagman (`/switchyard/flagman/`, first item of the menu and the product's home route).
-  It holds links only, no actions:
-  - the open alerts to handle, worst first, with who is on each one and since when;
-  - four figures over 24 hours: alerts raised, alerts resolved, notifications sent, sends failing;
-  - the alerts per day over 7 days, and the noisiest rules over 7 days;
-  - the channels, with the next try of a failing one, and the active silences.
+  It says in one large sentence how Flagman is doing, and holds links only, no actions:
+  - when something needs someone: the open alerts nobody has taken (neither acknowledged nor silenced) and the
+    critical checks, such as an evaluation that stopped, each with its message and time, and one button to the
+    alerts;
+  - else "Nothing to report.", whether the open alerts are all taken, and the last alert resolved.
 
-  It refreshes itself with the live indicator.
+  No figures: they stay on the alerts, rules and channels screens. A failing channel is a warning of the health
+  page. It refreshes itself with the live indicator.
 
 ### Changed
 - From the UI audit:

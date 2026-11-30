@@ -412,39 +412,17 @@ email:
   open: Ouvrir l'alerte
 
 home:
-  title: Flagman
-  sub:
-    open: '{0} aucune alerte ouverte|{1} 1 alerte ouverte|]1,Inf[ %count% alertes ouvertes'
-    rules: '{0} aucune règle|{1} 1 règle|]1,Inf[ %count% règles'
-    silences: '{0} aucun silence actif|{1} 1 silence actif|]1,Inf[ %count% silences actifs'
-    channels: '{1} 1 canal|]1,Inf[ %count% canaux'
-  handle: À traiter
-  all_alerts: toutes les alertes
-  taken_by: 'prise en charge par %by%'
-  nobody: personne dessus
-  since: depuis
-  nothing: Rien à traiter. Toutes les alertes sont résolues.
-  figure:
-    raised: Déclenchées · 24 h
-    resolved: Résolues · 24 h
-    sent: Notifications envoyées · 24 h
-    failing: Envois en échec · 24 h
-  per_day: Alertes par jour
-  seven_days: 7 derniers jours
-  noisiest: Règles les plus bruyantes
-  all_rules: toutes les règles
-  raised: '{1} 1 déclenchement|]1,Inf[ %count% déclenchements'
-  quiet: Aucune règle n''a rien déclenché en 7 jours.
-  channels: Canaux
-  all_channels: tous les canaux
-  sent: '{0} rien envoyé · 24 h|{1} 1 envoyé · 24 h|]1,Inf[ %count% envoyés · 24 h'
-  silences: Silences actifs
-  all_silences: tous les silences
-  day:
-    1: lun
-    2: mar
-    3: mer
-    4: jeu
-    5: ven
-    6: sam
-    7: dim
+  failing:
+    title: '{1}Une alerte.|{2}Deux alertes.|{3}Trois alertes.|{4}Quatre alertes.|{5}Cinq alertes.|]5,Inf[%count% alertes.'
+    since: Depuis %time%, sans personne dessus.
+    see: Voir les alertes
+  calm:
+    title: Rien à signaler.
+    text: Aucune alerte ouverte.
+    handled: Les alertes ouvertes sont prises en charge ou en silence.
+    last: 'Dernière alerte :'
+    resolved: résolue à %time%.
+    never: Aucune alerte levée pour l'instant.
+  empty:
+    title: Rien sous surveillance.
+    text: Aucune règle d'alerte pour l'instant.
