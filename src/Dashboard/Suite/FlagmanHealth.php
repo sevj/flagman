@@ -31,8 +31,13 @@ final readonly class FlagmanHealth implements HealthCheckProviderInterface
 
     public function checks(): iterable
     {
-        $url = $this->urls->generate('flagman_health');
+        // A check about channels or silences leads to their screen; the others have none.
         foreach ($this->checks->all() as $check) {
+            $url = match ($check->id) {
+                'channels' => $this->urls->generate('flagman_channels'),
+                'silences' => $this->urls->generate('flagman_silences'),
+                default => null,
+            };
             yield new HealthCheck(
                 $check->id,
                 $this->translator->trans('health.'.$check->id.'.label', [], 'flagman'),

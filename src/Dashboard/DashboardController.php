@@ -10,7 +10,6 @@ use Flagman\Alert\SilenceScope;
 use Flagman\Alert\SilenceStoreInterface;
 use Flagman\Dashboard\Home\HomeStatus;
 use Flagman\Evaluation\Evaluator;
-use Flagman\Health\HealthChecks;
 use Flagman\Notification\AcknowledgeLinks;
 use Flagman\Notification\Channels;
 use Flagman\Notification\Person;
@@ -50,7 +49,6 @@ final readonly class DashboardController
         private UserDirectoryInterface $users,
         private Channels $channels,
         private TestMessage $test,
-        private HealthChecks $health,
         private AcknowledgeLinks $links,
         private TranslatorInterface $translator,
         private HomeStatus $home,
@@ -290,12 +288,13 @@ final readonly class DashboardController
         return new RedirectResponse($this->urls->generate('flagman_channels', ['tested' => $name] + (null === $error ? [] : ['error' => mb_substr($error, 0, 300)])));
     }
 
+    /**
+     * The health page moved to Flagman's block of the suite's general page.
+     */
     #[Route('/health', name: 'flagman_health', methods: ['GET'])]
-    public function health(): Response
+    public function health(): RedirectResponse
     {
-        $this->access->require(Access::VIEW);
-
-        return $this->render('health.html.twig', ['checks' => $this->health->all()]);
+        return new RedirectResponse(SuiteHealth::url($this->urls), 301);
     }
 
     #[Route('/acknowledge/{id}', name: AcknowledgeLinks::ROUTE, requirements: ['id' => '\d+'], methods: ['GET'])]

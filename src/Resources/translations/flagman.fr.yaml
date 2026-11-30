@@ -62,7 +62,6 @@ nav:
   rules: Règles
   silences: Silences
   channels: Canaux
-  health: Santé
 
 alert_type:
   health_check: Un contrôle de santé de la suite n'est pas bon
@@ -305,9 +304,12 @@ channels:
   foot: utilisateurs et adresses se choisissent dans chaque règle ; seuls les canaux de chat et webhooks se déclarent ici
 
 health:
-  title: Santé
-  crumb: santé
-  sub: '%count% contrôles · %problems% à regarder'
+  headline:
+    open: '{0}aucune alerte ouverte|{1}1 alerte ouverte|]1,Inf[%count% alertes ouvertes'
+    evaluated: 'évaluée il y a %seconds% s'
+    never: jamais évaluée
+  fact:
+    watcher: qui surveille le veilleur
   watcher: 'Si l''évaluation s''arrête 5 minutes, son contrôle passe en critique et Flagman ne peut plus prévenir personne. Faites interroger /switchyard/health.json par une surveillance externe (HTTP 503 en cas de critique).'
   tick:
     label: évaluation

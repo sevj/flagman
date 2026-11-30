@@ -62,7 +62,6 @@ nav:
   rules: Rules
   silences: Silences
   channels: Channels
-  health: Health
 
 alert_type:
   health_check: A health check of the suite is not ok
@@ -305,9 +304,12 @@ channels:
   foot: users and free addresses are chosen in each rule; only chat and webhook targets are declared here
 
 health:
-  title: Health
-  crumb: health
-  sub: '%count% checks · %problems% to look at'
+  headline:
+    open: '{0}no open alert|{1}1 open alert|]1,Inf[%count% open alerts'
+    evaluated: 'evaluated %seconds% s ago'
+    never: never evaluated
+  fact:
+    watcher: who watches the watcher
   watcher: If the evaluation stops for 5 minutes, its check turns critical and Flagman can no longer tell anyone. Have an external monitor poll /switchyard/health.json (HTTP 503 when critical).
   tick:
     label: evaluation

@@ -8,6 +8,9 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ## [Unreleased]
 
 ### Added
+- The suite's links (switchyard-contracts' experimental `Link`, drawn by switchyard-kit's yard plan): each enabled
+  rule declares that it watches the signals of its alert type's product, or of one object when its filter names
+  exactly one (a Tollbooth source, a Fluxx workflow, a Headway job). `flagman:rule:<id>` resolves to the rule.
 - `AlertRuleLinkInterface` (switchyard-contracts 1.4): products ask Flagman for the address of a new rule on one of
   their objects, and show "Create an alert" only when Flagman answers (switchyard-kit's `sy_alert_rule_url()`).
   The rule editor takes `filters[<attribute>]=<value>` in its address: the object becomes the filter and is added
@@ -23,6 +26,11 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   page. It refreshes itself with the live indicator.
 
 ### Changed
+- The Health page is gone, and so is its menu item: Flagman's health is its block of the Switchyard suite's
+  general page (`/switchyard#flagman`, switchyard-kit's `ProductHealthDetailsProviderInterface`), where
+  `/health` leads with a 301. The block shows the open alerts and the age of the last evaluation in its head,
+  the checks (channels and silences lead to their screens), and who watches the watcher as a fact. The home
+  page's critical checks lead to the block.
 - From the UI audit:
   - a filter with many choices (the suite's health checks) is folded per product, without the product repeated;
   - times out of today carry their day: notifications, timeline, acknowledged, last alert of a rule;

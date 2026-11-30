@@ -5,7 +5,10 @@ declare(strict_types=1);
 namespace Flagman\Tests\Functional;
 
 use Flagman\Alert\AlertStoreInterface;
+use Flagman\Dashboard\Suite\FlagmanHealth;
+use Flagman\Dashboard\Suite\FlagmanHealthDetails;
 use Flagman\Evaluation\Evaluator;
+use Flagman\Evaluation\TickLogInterface;
 use Flagman\Notification\AcknowledgeLinks;
 use Flagman\Rule\Recipients;
 use Flagman\Rule\Rule;
@@ -17,7 +20,9 @@ use Switchyard\Contracts\Signal\Severity;
 use Switchyard\Contracts\Signal\SignalEvent;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
+use Symfony\Component\Clock\MockClock;
 use Symfony\Component\DomCrawler\Field\ChoiceFormField;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 final class DashboardTest extends WebTestCase
 {
@@ -85,9 +90,26 @@ final class DashboardTest extends WebTestCase
         self::assertStringContainsString('name="threshold"', $this->page('/switchyard/flagman/rules/new?type=fake.endpoint.error_rate'));
         self::assertStringContainsString('New silence', $this->page('/switchyard/flagman/silences?alert='.$alert->id));
         self::assertStringContainsString('ops_teams', $this->page('/switchyard/flagman/channels'));
-        $health = $this->page('/switchyard/flagman/health');
-        self::assertStringContainsString('evaluation', $health);
-        self::assertStringContainsString('Notifications link to https://ops.example.test.', $health, 'framework.router.default_uri is what links are built on');
+        $this->browser->request('GET', '/switchyard/flagman/health');
+        self::assertResponseRedirects('/switchyard#flagman', 301, 'the health page moved to the suite\'s general page');
+        self::assertDoesNotMatchRegularExpression('#class="sy-nav[^"]*" href="/switchyard/flagman/health"#', $home, 'no Health item in the menu');
+
+        $health = self::getContainer()->get(FlagmanHealth::class);
+        \assert($health instanceof FlagmanHealth);
+        $checks = [];
+        foreach ($health->checks() as $check) {
+            $checks[$check->id] = $check;
+        }
+        self::assertSame('evaluation', $checks['tick']->label);
+        self::assertSame('Notifications link to https://ops.example.test.', $checks['links']->detail, 'framework.router.default_uri is what links are built on');
+        self::assertSame('/switchyard/flagman/channels', $checks['channels']->url, 'a check about channels leads to them');
+
+        $ticks = self::getContainer()->get(TickLogInterface::class);
+        $translator = self::getContainer()->get('translator');
+        \assert($ticks instanceof TickLogInterface && $translator instanceof TranslatorInterface);
+        $details = new FlagmanHealthDetails($this->alerts(), $ticks, new MockClock(), $translator);
+        self::assertSame(['1 open alert', 'never evaluated'], $details->headline());
+        self::assertSame(['evaluation', 'who watches the watcher'], array_map(static fn ($fact): string => $fact->label, $details->facts()));
     }
 
     public function testTheCalmHomePageNamesTheLastAlertResolved(): void
