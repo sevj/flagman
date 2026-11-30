@@ -303,7 +303,6 @@ channels:
   never: jamais utilisé
   test: Envoyer un test
   foot: utilisateurs et adresses se choisissent dans chaque règle ; seuls les canaux de chat et webhooks se déclarent ici
-  adding: Ajouter un canal
 
 health:
   title: Santé

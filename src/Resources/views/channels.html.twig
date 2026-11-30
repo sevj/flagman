@@ -20,7 +20,7 @@
 {% endfor %}
 
 <section class="sy-panel">
-<div class="sy-table-wrap"><div class="sy-table" role="table" style="--cols: minmax(170px, 1fr) 160px 100px minmax(240px, 1.6fr) 150px; --min: 900px">
+<div class="sy-table-wrap"><div class="sy-table" role="table" style="--cols: minmax(170px, 1fr) 140px 90px minmax(200px, 1.6fr) auto; --min: 0">
 <div class="sy-tr head" role="row"><span role="columnheader">{{ 'channels.col.channel'|trans }}</span><span role="columnheader">{{ 'channels.col.transport'|trans }}</span><span role="columnheader">{{ 'channels.col.rules'|trans }}</span><span role="columnheader">{{ 'channels.col.last'|trans }}</span><span role="columnheader"></span></div>
 {% for row in rows %}
 {% set last = row.last|first %}
@@ -37,12 +37,4 @@
 </section>
 </div>
 
-<section class="sy-panel">
-<div class="sy-ph"><h2>{{ 'channels.adding'|trans }} <small>config/packages/flagman.yaml</small></h2></div>
-<pre class="sy-code sy-pad" style="margin: 0">flagman:
-    channels:
-        ops_teams: '%env(FLAGMAN_TEAMS_OPS_DSN)%'      # microsoftteams://…
-        dev_slack: '%env(FLAGMAN_SLACK_DEV_DSN)%'      # slack://TOKEN@default?channel=dev-alerts
-        pager: '%env(FLAGMAN_PAGER_WEBHOOK_URL)%'      # https://… (JSON POST)</pre>
-</section>
 {% endblock %}

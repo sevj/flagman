@@ -303,7 +303,6 @@ channels:
   never: never used
   test: Send a test
   foot: users and free addresses are chosen in each rule; only chat and webhook targets are declared here
-  adding: Adding a channel
 
 health:
   title: Health
