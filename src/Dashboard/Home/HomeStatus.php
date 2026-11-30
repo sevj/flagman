@@ -7,6 +7,7 @@ namespace Flagman\Dashboard\Home;
 use Flagman\Alert\AlertFilter;
 use Flagman\Alert\AlertState;
 use Flagman\Dashboard\Board;
+use Flagman\Dashboard\SuiteHealth;
 use Flagman\Health\HealthCheck;
 use Flagman\Health\HealthChecks;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
@@ -63,8 +64,8 @@ final readonly class HomeStatus
                 ucfirst($this->translator->trans('health.'.$check->id.'.label', [], 'flagman')),
                 mb_strimwidth($this->translator->trans($check->detail, $check->parameters, 'flagman'), 0, self::DETAIL_WIDTH, '…'),
                 $now,
-                $this->urls->generate('flagman_health'),
-                $this->urls->generate('flagman_health'),
+                SuiteHealth::url($this->urls),
+                SuiteHealth::url($this->urls),
             );
         }
 

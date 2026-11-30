@@ -21,6 +21,7 @@ use Flagman\Dashboard\Home\HomeStatus;
 use Flagman\Dashboard\Suite\FlagmanAccountSection;
 use Flagman\Dashboard\Suite\FlagmanAttention;
 use Flagman\Dashboard\Suite\FlagmanHealth;
+use Flagman\Dashboard\Suite\FlagmanHealthDetails;
 use Flagman\Dashboard\Suite\FlagmanLinks;
 use Flagman\Dashboard\Suite\FlagmanNavigation;
 use Flagman\Dashboard\Suite\FlagmanProduct;
@@ -62,6 +63,7 @@ use Switchyard\Contracts\Signal\SignalStateProviderInterface;
 use Switchyard\Kit\Account\AccountSectionProviderInterface;
 use Switchyard\Kit\Attention\AttentionProviderInterface;
 use Switchyard\Kit\Health\HealthCheckProviderInterface;
+use Switchyard\Kit\Health\ProductHealthDetailsProviderInterface;
 use Switchyard\Kit\Product\ProductInterface;
 use Switchyard\Ui\Form\FormGuard;
 use Symfony\Component\Config\Definition\Configurator\DefinitionConfigurator;
@@ -296,7 +298,6 @@ final class FlagmanBundle extends AbstractBundle
                 service(UserDirectoryInterface::class),
                 service(Channels::class),
                 service(TestMessage::class),
-                service(HealthChecks::class),
                 service(AcknowledgeLinks::class),
                 service('translator'),
                 service(HomeStatus::class),
@@ -317,8 +318,12 @@ final class FlagmanBundle extends AbstractBundle
             ->tag('controller.service_arguments');
 
         $services->set(FlagmanProduct::class)->args([service(AlertStoreInterface::class), service('translator')])->tag('switchyard.product');
-        $services->set(FlagmanNavigation::class)->args([service(AlertStoreInterface::class), service(HealthChecks::class)])->tag('switchyard.navigation');
+        $services->set(FlagmanNavigation::class)->args([service(AlertStoreInterface::class)])->tag('switchyard.navigation');
         $services->set(FlagmanHealth::class)->args([service(HealthChecks::class), service('translator'), service('router')])->tag('switchyard.health');
+        // Flagman's block of the suite's general page, where its health page went.
+        if (interface_exists(ProductHealthDetailsProviderInterface::class)) {
+            $services->set(FlagmanHealthDetails::class)->args([service(AlertStoreInterface::class), service(TickLogInterface::class), service('clock'), service('translator')])->tag('switchyard.health_details');
+        }
         $services->set(FlagmanSummary::class)->args([service(AlertStoreInterface::class), service('translator'), service('router')])->tag('switchyard.summary');
         if (interface_exists(AttentionProviderInterface::class)) {
             $services->set(FlagmanAttention::class)->args([service(AlertStoreInterface::class), service('translator'), service('router')])->tag('switchyard.attention');
