@@ -328,6 +328,7 @@ health:
     label: mailer
     ok: Mailer is configured.
     missing: Mailer is not configured; emails cannot be sent.
+    no_sender: 'No sender: set flagman.sender (or a From header for every email in framework.mailer), or every alert email fails.'
   sources:
     label: sources
     ok: 'Every state source answers (%count% states now).'

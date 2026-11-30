@@ -33,6 +33,7 @@ final class HealthChecks
         private readonly string $baseUri = '',
         private readonly ?MailerInterface $mailer = null,
         private readonly int $tickCritical = 300,
+        private readonly bool $hasSender = true,
     ) {
     }
 
@@ -96,9 +97,11 @@ final class HealthChecks
 
     private function mailer(): HealthCheck
     {
-        return null !== $this->mailer
-            ? new HealthCheck('mailer', HealthCheck::OK, 'health.mailer.ok')
-            : new HealthCheck('mailer', HealthCheck::WARNING, 'health.mailer.missing');
+        return match (true) {
+            null === $this->mailer => new HealthCheck('mailer', HealthCheck::WARNING, 'health.mailer.missing'),
+            !$this->hasSender => new HealthCheck('mailer', HealthCheck::WARNING, 'health.mailer.no_sender'),
+            default => new HealthCheck('mailer', HealthCheck::OK, 'health.mailer.ok'),
+        };
     }
 
     private function sources(): HealthCheck
