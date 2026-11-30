@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Flagman;
 
+use Flagman\Alert\AlertsAboutInterface;
 use Flagman\Alert\AlertStoreInterface;
 use Flagman\Alert\Silences;
 use Flagman\Alert\SilenceStoreInterface;
@@ -20,6 +21,7 @@ use Flagman\Dashboard\DashboardController;
 use Flagman\Dashboard\Home\HomeStatus;
 use Flagman\Dashboard\Suite\FlagmanAccountSection;
 use Flagman\Dashboard\Suite\FlagmanAttention;
+use Flagman\Dashboard\Suite\FlagmanCausedAlerts;
 use Flagman\Dashboard\Suite\FlagmanHealth;
 use Flagman\Dashboard\Suite\FlagmanHealthDetails;
 use Flagman\Dashboard\Suite\FlagmanLinks;
@@ -56,6 +58,7 @@ use Flagman\Signal\StateCollector;
 use Flagman\Signal\SuiteHealthSignals;
 use Flagman\Storage\DbalStorage;
 use Flagman\Storage\FlagmanSchema;
+use Switchyard\Contracts\Correlation\CausedObjectsProviderInterface;
 use Switchyard\Contracts\Link\LinkProviderInterface;
 use Switchyard\Contracts\Signal\AlertRuleLinkInterface;
 use Switchyard\Contracts\Signal\AlertTypeProviderInterface;
@@ -180,8 +183,12 @@ final class FlagmanBundle extends AbstractBundle
             $config['table_prefix'],
         ]);
         $services->set(FlagmanSchema::class)->args([service($connection), $config['table_prefix']])->tag('switchyard.schema');
-        foreach ([RuleStoreInterface::class, AlertStoreInterface::class, SilenceStoreInterface::class, EventLogInterface::class, PendingStateStoreInterface::class, TickLogInterface::class, DeliveryLogInterface::class, PreferenceStoreInterface::class] as $interface) {
+        foreach ([RuleStoreInterface::class, AlertStoreInterface::class, AlertsAboutInterface::class, SilenceStoreInterface::class, EventLogInterface::class, PendingStateStoreInterface::class, TickLogInterface::class, DeliveryLogInterface::class, PreferenceStoreInterface::class] as $interface) {
             $services->alias($interface, DbalStorage::class);
+        }
+        // The alerts another product's object raised, for that object's page.
+        if (interface_exists(CausedObjectsProviderInterface::class)) {
+            $services->set(FlagmanCausedAlerts::class)->args([service(AlertsAboutInterface::class)])->tag('switchyard.caused_objects_provider');
         }
 
         $services->set(AlertTypeCatalog::class)->args([tagged_iterator(self::ALERT_TYPES)])->tag('kernel.reset', ['method' => 'reset']);
@@ -356,7 +363,7 @@ final class FlagmanBundle extends AbstractBundle
         }
         if (interface_exists(LinkProviderInterface::class)) {
             $services->set(FlagmanLinks::class)
-                ->args([service(RuleStoreInterface::class), service('router'), service('logger')->nullOnInvalid()])
+                ->args([service(RuleStoreInterface::class), service('router'), service('logger')->nullOnInvalid(), service(AlertStoreInterface::class)])
                 ->tag('switchyard.link_provider')
                 ->tag('switchyard.reference_resolver');
         }

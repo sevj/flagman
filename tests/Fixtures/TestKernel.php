@@ -17,6 +17,8 @@ use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigura
 use Symfony\Component\HttpKernel\Kernel;
 use Symfony\Component\Routing\Loader\Configurator\RoutingConfigurator;
 
+use function Symfony\Component\DependencyInjection\Loader\Configurator\tagged_iterator;
+
 class TestKernel extends Kernel
 {
     use MicroKernelTrait;
@@ -105,6 +107,7 @@ class TestKernel extends Kernel
             ->public();
         $container->services()->set('logger', NullLogger::class);
         $container->services()->set(FakeProduct::class)->autoconfigure()->public();
+        $container->services()->set(CausedProviders::class)->args([tagged_iterator('switchyard.caused_objects_provider')])->public();
     }
 
     protected function configureRoutes(RoutingConfigurator $routes): void

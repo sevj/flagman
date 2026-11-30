@@ -9,6 +9,7 @@ use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\DBAL\Types\Types;
 use Flagman\Alert\Alert;
 use Flagman\Alert\AlertFilter;
+use Flagman\Alert\AlertsAboutInterface;
 use Flagman\Alert\AlertState;
 use Flagman\Alert\AlertStoreInterface;
 use Flagman\Alert\Entry;
@@ -40,7 +41,7 @@ use Switchyard\Contracts\Signal\SignalKind;
  * Every Flagman table, through DBAL only. Times are written as UTC `Y-m-d H:i:s` into date columns, which
  * PostgreSQL, MySQL and SQLite all read back in the same layout.
  */
-final readonly class DbalStorage implements RuleStoreInterface, AlertStoreInterface, SilenceStoreInterface, EventLogInterface, PendingStateStoreInterface, TickLogInterface, DeliveryLogInterface, PreferenceStoreInterface
+final readonly class DbalStorage implements RuleStoreInterface, AlertStoreInterface, AlertsAboutInterface, SilenceStoreInterface, EventLogInterface, PendingStateStoreInterface, TickLogInterface, DeliveryLogInterface, PreferenceStoreInterface
 {
     private const string TIME = 'Y-m-d H:i:s';
 
@@ -215,6 +216,26 @@ final readonly class DbalStorage implements RuleStoreInterface, AlertStoreInterf
             self::nstr($row['actor']),
             self::nstr($row['subject']),
         ), $rows);
+    }
+
+    public function alertsAbout(string $subject, int $limit): array
+    {
+        // Subjects are written cut to their column's 255 characters: a longer one matches nothing that was written.
+        if ($limit < 1 || mb_strlen($subject) > 255) {
+            return [];
+        }
+
+        $ids = $this->connection->fetchFirstColumn(
+            \sprintf(
+                'SELECT id FROM %1$s WHERE id IN (SELECT id FROM %1$s WHERE subject = ? UNION SELECT alert_id FROM %2$s WHERE subject = ?) ORDER BY opened_at DESC, id DESC LIMIT %3$d',
+                $this->table('alert'),
+                $this->table('entry'),
+                $limit,
+            ),
+            [$subject, $subject],
+        );
+
+        return array_map(self::int(...), $ids);
     }
 
     public function openCounts(): array

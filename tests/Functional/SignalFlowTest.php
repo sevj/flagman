@@ -11,7 +11,9 @@ use Flagman\Rule\Rule;
 use Flagman\Rule\RuleStoreInterface;
 use Flagman\Signal\AlertTypeCatalog;
 use Flagman\Storage\DbalStorage;
+use Flagman\Tests\Fixtures\CausedProviders;
 use Flagman\Tests\Fixtures\TestKernel;
+use Switchyard\Contracts\Correlation\CausedObjectsProviderInterface;
 use Switchyard\Contracts\Reference\ObjectReference;
 use Switchyard\Contracts\Signal\Severity;
 use Switchyard\Contracts\Signal\SignalEvent;
@@ -61,6 +63,30 @@ final class SignalFlowTest extends KernelTestCase
         self::assertCount(1, $open);
         self::assertSame('fake', $open[0]->product);
         self::assertSame('fake:workflow:orders_sync', $open[0]->subject);
+    }
+
+    public function testTheAlertAnObjectRaisedIsListedForItsPage(): void
+    {
+        $container = self::getContainer();
+        $rules = $container->get(RuleStoreInterface::class);
+        \assert($rules instanceof RuleStoreInterface);
+        $rules->saveRule(new Rule(null, 'Workflow failures', 'fake.run.failed', Severity::Critical, new Recipients(channels: ['ops_teams'])));
+        $dispatcher = $container->get(EventDispatcherInterface::class);
+        \assert($dispatcher instanceof EventDispatcherInterface);
+        $step = new ObjectReference('fake', 'step', '42/push_erp');
+        $dispatcher->dispatch(new SignalEvent('fake.run.failed', $step, 'step push_erp failed', ['workflow' => 'orders_sync']));
+
+        $providers = $container->get(CausedProviders::class);
+        \assert($providers instanceof CausedProviders);
+        $caused = [];
+        foreach ($providers->providers as $provider) {
+            self::assertInstanceOf(CausedObjectsProviderInterface::class, $provider);
+            $caused = [...$caused, ...$provider->causedBy($step)];
+        }
+
+        $alerts = $container->get(AlertStoreInterface::class);
+        \assert($alerts instanceof AlertStoreInterface);
+        self::assertSame(['flagman:alert:'.$alerts->openAlerts()[0]->id], array_map('strval', $caused));
     }
 
     public function testTheCatalogListsTheTypesOfTheProducts(): void
