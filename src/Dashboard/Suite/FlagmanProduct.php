@@ -39,7 +39,7 @@ final readonly class FlagmanProduct implements ProductInterface
 
     public function homeRoute(): string
     {
-        return 'flagman_alerts';
+        return 'flagman_home';
     }
 
     public function mark(): string

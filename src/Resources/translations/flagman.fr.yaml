@@ -31,6 +31,8 @@ entry:
 delivery:
   sent: envoyé
   failed: échec
+  retrying: nouvel essai
+  retry_at: 'prochain essai %at%'
   skipped_preferences: ignoré · préférences
   held_by_silence: retenu · silence
   attempts: '%count% essais'
@@ -55,11 +57,11 @@ search:
   placeholder: Filtrer alertes, règles, sujets
 
 nav:
+  home: Accueil
   alerts: Alertes
   rules: Règles
   silences: Silences
   channels: Canaux
-  health: Santé
 
 alert_type:
   health_check: Un contrôle de santé de la suite n'est pas bon
@@ -72,7 +74,7 @@ attribute:
 alerts:
   title: Alertes
   crumb: alertes
-  sub: '%open% ouvertes · %critical% critiques · %acknowledged% prises en charge · les pires d''abord'
+  sub: '%open% ouvertes · %critical% critiques · %acknowledged% prises en charge'
   silence: Mettre en silence…
   figures:
     open: Ouvertes
@@ -151,8 +153,8 @@ alert:
 rules:
   title: Règles
   crumb: règles
-  sub: '{1} 1 règle · %disabled% désactivée(s) · modifiées ici, stockées en base|[0,Inf[ %count% règles · %disabled% désactivée(s) · modifiées ici, stockées en base'
-  new: Nouvelle règle
+  sub: '{1} 1 règle · %disabled% désactivée(s)|[0,Inf[ %count% règles · %disabled% désactivée(s)'
+  new: Nouvelle règle…
   none_title: Aucune règle pour l'instant.
   none: Flagman n'envoie rien tant qu'une règle ne dit pas quoi surveiller. Partez d'une suggestion ci-dessous.
   col:
@@ -174,16 +176,21 @@ rules:
   foot: une règle désactivée n'ouvre rien ; ses alertes ouvertes se résolvent à l'évaluation suivante
   suggestions: Suggestions
   suggestions_hint: ce que les produits installés savent signaler et qu'aucune règle ne surveille encore
-  add: Ajouter…
+  add: Nouvelle règle…
 
 rule_type:
   title: Nouvelle règle
   crumb: nouvelle
-  sub: Choisissez ce que la règle surveille. La liste vient des produits installés.
-  choose: Choisir
+  choose: Nouvelle règle…
   none: Aucun produit installé ne signale quoi que ce soit pour l'instant.
 
 rule:
+  silence: Mettre en silence…
+  tabs_label: 'Règle %rule%'
+  tab:
+    configuration: Configuration
+    alerts: Alertes
+  resolved_30_days: Résolues · 30 derniers jours
   new: Nouvelle règle
   created: 'créée par %by% le %at%'
   updated: 'modifiée le %at%'
@@ -202,6 +209,8 @@ rule:
   other_type: en choisir un autre
   filters: Filtres
   any_value: n'importe quelle valeur ; plusieurs séparées par des virgules
+  picked: '%picked% sur %count% cochés'
+  choices: '{1} 1 choix|]1,Inf[ %count% choix'
   filters_hint: rien de coché = n'importe quelle valeur
   condition: Condition
   at_least: au moins
@@ -230,7 +239,6 @@ rule:
   in_words: En clair
   words: 'Surveiller « %type% » (%condition%), ouvrir une alerte %severity%, %grouping%, et prévenir %recipients%.'
   words_filter: 'Seulement quand %attribute% vaut %values%.'
-  recent: 30 derniers jours
   no_recent: Aucune alerte de cette règle pour l'instant.
   about: À propos
   about_text: Une règle décide de ce qui devient une alerte, de sa gravité et de qui est prévenu.
@@ -248,7 +256,7 @@ rule_form:
 silences:
   title: Silences
   crumb: silences
-  sub: les alertes en silence s'ouvrent et se résolvent quand même ; elles n'envoient simplement rien
+  sub: '%active% actifs · %past% sur 30 jours'
   new: Nouveau silence
   scope: Mettre en silence
   scope_everything: tout
@@ -272,12 +280,14 @@ silences:
   end: Terminer
   past: Passés
   past_hint: 30 jours
+  span: '%from% → %to% (%duration%)'
+  ended_early: arrêté avant la fin
   none_past: Aucun silence ces 30 derniers jours.
 
 channels:
   title: Canaux
   crumb: canaux
-  sub: '%count% canaux · les canaux de chat et webhooks sont déclarés en configuration, leurs secrets restent dans l''environnement'
+  sub: '{1} 1 canal|[0,Inf[ %count% canaux'
   test_sent: 'Test envoyé sur %channel%.'
   test_failed: 'Le test sur %channel% a échoué :'
   failing: '%channel% a échoué à ses %count% derniers envois.'
@@ -292,12 +302,14 @@ channels:
   never: jamais utilisé
   test: Envoyer un test
   foot: utilisateurs et adresses se choisissent dans chaque règle ; seuls les canaux de chat et webhooks se déclarent ici
-  adding: Ajouter un canal
 
 health:
-  title: Santé
-  crumb: santé
-  sub: '%count% contrôles · %problems% à regarder · aussi sur la page santé de la suite'
+  headline:
+    open: '{0}aucune alerte ouverte|{1}1 alerte ouverte|]1,Inf[%count% alertes ouvertes'
+    evaluated: 'évaluée il y a %seconds% s'
+    never: jamais évaluée
+  fact:
+    watcher: qui surveille le veilleur
   watcher: 'Si l''évaluation s''arrête 5 minutes, son contrôle passe en critique et Flagman ne peut plus prévenir personne. Faites interroger /switchyard/health.json par une surveillance externe (HTTP 503 en cas de critique).'
   tick:
     label: évaluation
@@ -341,7 +353,6 @@ account:
   description: Ce que vous recevez quand une règle vous cible
   crumb_account: mon compte
   crumb: notifications
-  sub: s'applique dès qu'une règle vous envoie quelque chose
   saved: Enregistré.
   preferences: Préférences
   minimum: M'envoyer
@@ -400,3 +411,19 @@ notification:
 email:
   acknowledge: Prendre en charge
   open: Ouvrir l'alerte
+
+home:
+  failing:
+    title: '{1}Une alerte.|{2}Deux alertes.|{3}Trois alertes.|{4}Quatre alertes.|{5}Cinq alertes.|]5,Inf[%count% alertes.'
+    since: Depuis %time%, sans personne dessus.
+    see: Voir les alertes
+  calm:
+    title: Rien à signaler.
+    text: Aucune alerte ouverte.
+    handled: Les alertes ouvertes sont prises en charge ou en silence.
+    last: 'Dernière alerte :'
+    resolved: résolue à %time%.
+    never: Aucune alerte levée pour l'instant.
+  empty:
+    title: Rien sous surveillance.
+    text: Aucune règle d'alerte pour l'instant.

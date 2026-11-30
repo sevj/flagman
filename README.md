@@ -29,8 +29,12 @@ flagman:
 ```
 
 ```bash
-bin/console flagman:setup            # create the tables (--dump-sql to put them in a migration)
+bin/console switchyard:setup         # the tables of every Switchyard product installed, Flagman's included
+bin/console flagman:setup            # or Flagman's only (--dump-sql to put them in a migration)
 ```
+
+Both create the tables or bring them to the installed version, converting the existing rows when a version
+changes a column's type.
 
 Then run the evaluation every minute. With [Headway](https://github.com/sevj/headway) installed there is nothing
 to do: it runs `flagman:evaluate` every minute and `flagman:prune` every night. Otherwise, a cron:
@@ -56,6 +60,8 @@ flagman:
 - **Links in notifications** need the router to know the public address: set `framework.router.default_uri`.
 - **Events are evaluated through Messenger** when it is there. Route `Flagman\Evaluation\EvaluateSignal` to an
   async transport so a request or a worker that emits a signal never waits for the rules and the sending.
+- **A failed send is tried again** 1, 5 then 15 minutes later by `flagman:evaluate`, then recorded as failed;
+  the channels page and the suite health show a channel whose last sends failed.
 - **Acknowledge from an email**: the link opens a page with one button, so mail scanners that follow links
   acknowledge nothing. It is signed and valid 7 days, and works without signing in: let it through your firewall
   if your back office needs a sign-in, before the rule that protects `/switchyard`: `{ path: ^/switchyard/flagman/acknowledge/, roles: PUBLIC_ACCESS }`.

@@ -42,5 +42,12 @@ interface AlertStoreInterface
 
     public function lastOfRule(int $ruleId): ?Alert;
 
+    /**
+     * @return list<array{at: \DateTimeImmutable, ruleId: int}> when each alert opened since then, and by which rule
+     */
+    public function openingsSince(\DateTimeImmutable $since): array;
+
+    public function countResolvedSince(\DateTimeImmutable $since): int;
+
     public function pruneAlerts(\DateTimeImmutable $resolvedBefore): int;
 }

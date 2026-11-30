@@ -28,6 +28,9 @@
 {% if seconds < 60 %}{{ seconds }} s{% elseif seconds < 3600 %}{{ seconds // 60 }} min{% elseif seconds < 86400 %}{{ seconds // 3600 }} h {{ '%02d'|format((seconds % 3600) // 60) }}{% else %}{{ seconds // 86400 }} {{ 'duration.days_short'|trans({}, 'flagman') }}{% endif %}
 {% endapply %}{% endmacro %}
 
+{# Plain text, for a translated sentence: the time today, the day and time otherwise. #}
+{% macro at(date) %}{{ date|date(date|date('Y-m-d') == 'now'|date('Y-m-d') ? 'H:i' : 'm-d H:i') }}{% endmacro %}
+
 {% macro when(date) %}{% apply spaceless %}
 <time datetime="{{ date|date('c') }}" title="{{ date|date('Y-m-d H:i:s') }}">{{ date|date('Y-m-d') == 'now'|date('Y-m-d') ? date|date('H:i') : date|date('Y-m-d H:i') }}</time>
 {% endapply %}{% endmacro %}

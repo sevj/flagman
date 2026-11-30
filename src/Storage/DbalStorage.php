@@ -6,7 +6,6 @@ namespace Flagman\Storage;
 
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
-use Doctrine\DBAL\Schema\Schema;
 use Doctrine\DBAL\Types\Types;
 use Flagman\Alert\Alert;
 use Flagman\Alert\AlertFilter;
@@ -38,7 +37,8 @@ use Switchyard\Contracts\Signal\SignalEvent;
 use Switchyard\Contracts\Signal\SignalKind;
 
 /**
- * Every Flagman table, through DBAL only. Times are UTC strings, portable across PostgreSQL, MySQL and SQLite.
+ * Every Flagman table, through DBAL only. Times are written as UTC `Y-m-d H:i:s` into date columns, which
+ * PostgreSQL, MySQL and SQLite all read back in the same layout.
  */
 final readonly class DbalStorage implements RuleStoreInterface, AlertStoreInterface, SilenceStoreInterface, EventLogInterface, PendingStateStoreInterface, TickLogInterface, DeliveryLogInterface, PreferenceStoreInterface
 {
@@ -239,6 +239,18 @@ final readonly class DbalStorage implements RuleStoreInterface, AlertStoreInterf
         return $this->alerts('WHERE rule_id = ? ORDER BY opened_at DESC, id DESC LIMIT 1', [$ruleId])[0] ?? null;
     }
 
+    public function openingsSince(\DateTimeImmutable $since): array
+    {
+        $rows = $this->connection->fetchAllAssociative(\sprintf('SELECT opened_at, rule_id FROM %s WHERE opened_at >= ? ORDER BY opened_at', $this->table('alert')), [$this->time($since)]);
+
+        return array_map(fn (array $row): array => ['at' => $this->date(self::str($row['opened_at'])), 'ruleId' => self::int($row['rule_id'])], $rows);
+    }
+
+    public function countResolvedSince(\DateTimeImmutable $since): int
+    {
+        return self::int($this->connection->fetchOne(\sprintf('SELECT COUNT(*) FROM %s WHERE resolved_at >= ?', $this->table('alert')), [$this->time($since)]));
+    }
+
     public function pruneAlerts(\DateTimeImmutable $before): int
     {
         $old = \sprintf('SELECT id FROM %s WHERE open_key IS NULL AND resolved_at < ?', $this->table('alert'));
@@ -374,16 +386,20 @@ final readonly class DbalStorage implements RuleStoreInterface, AlertStoreInterf
 
     public function lastOnChannel(string $channel, int $limit = 3): array
     {
-        return $this->deliveries(\sprintf('WHERE channel = ? AND status IN (?, ?) ORDER BY at DESC, id DESC LIMIT %d', max(1, $limit)), [$channel, DeliveryStatus::Sent->value, DeliveryStatus::Failed->value]);
+        return $this->deliveries(\sprintf('WHERE channel = ? AND status IN (?, ?, ?) ORDER BY at DESC, id DESC LIMIT %d', max(1, $limit)), [$channel, DeliveryStatus::Sent->value, DeliveryStatus::Failed->value, DeliveryStatus::Retrying->value]);
     }
 
-    public function countDeliveriesSince(\DateTimeImmutable $since, ?DeliveryStatus $status = null): int
+    public function countDeliveriesSince(\DateTimeImmutable $since, ?DeliveryStatus $status = null, ?string $channel = null): int
     {
         $sql = \sprintf('SELECT COUNT(*) FROM %s WHERE at >= ?', $this->table('delivery'));
         $parameters = [$this->time($since)];
+        if (null !== $channel) {
+            $sql .= ' AND channel = ?';
+            $parameters[] = $channel;
+        }
         if (null === $status) {
-            $sql .= ' AND status IN (?, ?)';
-            array_push($parameters, DeliveryStatus::Sent->value, DeliveryStatus::Failed->value);
+            $sql .= ' AND status IN (?, ?, ?)';
+            array_push($parameters, DeliveryStatus::Sent->value, DeliveryStatus::Failed->value, DeliveryStatus::Retrying->value);
         } else {
             $sql .= ' AND status = ?';
             $parameters[] = $status->value;
@@ -424,157 +440,12 @@ final readonly class DbalStorage implements RuleStoreInterface, AlertStoreInterf
 
     // ------------------------------------------------------------------ schema
 
-    public function schema(): Schema
-    {
-        $schema = new Schema();
-        $time = ['length' => 19];
-        $optionalTime = ['length' => 19, 'notnull' => false];
-
-        $rules = $schema->createTable($this->table('rule'));
-        $rules->addColumn('id', Types::INTEGER, ['autoincrement' => true]);
-        $rules->addColumn('name', Types::STRING, ['length' => 190]);
-        $rules->addColumn('alert_type', Types::STRING, ['length' => 190]);
-        $rules->addColumn('severity', Types::STRING, ['length' => 10]);
-        $rules->addColumn('recipients', Types::TEXT);
-        $rules->addColumn('filters', Types::TEXT);
-        $rules->addColumn('event_count', Types::INTEGER, ['default' => 1]);
-        $rules->addColumn('window_seconds', Types::INTEGER, ['default' => 3600]);
-        $rules->addColumn('duration_seconds', Types::INTEGER, ['default' => 0]);
-        $rules->addColumn('threshold', Types::FLOAT, ['notnull' => false]);
-        $rules->addColumn('grouping', Types::STRING, ['length' => 10]);
-        $rules->addColumn('notify_resolved', Types::BOOLEAN, ['default' => true]);
-        $rules->addColumn('enabled', Types::BOOLEAN, ['default' => true]);
-        $rules->addColumn('created_by', Types::STRING, ['length' => 190, 'notnull' => false]);
-        $rules->addColumn('created_at', Types::STRING, $time);
-        $rules->addColumn('updated_at', Types::STRING, $time);
-        $rules->setPrimaryKey(['id']);
-        $rules->addIndex(['alert_type'], $this->table('rule').'_by_type');
-
-        $alerts = $schema->createTable($this->table('alert'));
-        $alerts->addColumn('id', Types::INTEGER, ['autoincrement' => true]);
-        $alerts->addColumn('rule_id', Types::INTEGER);
-        $alerts->addColumn('alert_key', Types::STRING, ['length' => 300]);
-        $alerts->addColumn('open_key', Types::STRING, ['length' => 300, 'notnull' => false]);
-        $alerts->addColumn('alert_type', Types::STRING, ['length' => 190]);
-        $alerts->addColumn('kind', Types::STRING, ['length' => 10]);
-        $alerts->addColumn('product', Types::STRING, ['length' => 64]);
-        $alerts->addColumn('subject', Types::STRING, ['length' => 255]);
-        $alerts->addColumn('severity', Types::STRING, ['length' => 10]);
-        $alerts->addColumn('state', Types::STRING, ['length' => 16]);
-        $alerts->addColumn('occurrences', Types::INTEGER, ['default' => 1]);
-        $alerts->addColumn('last_message', Types::TEXT);
-        $alerts->addColumn('attributes', Types::TEXT);
-        $alerts->addColumn('value', Types::FLOAT, ['notnull' => false]);
-        $alerts->addColumn('first_seen_at', Types::STRING, $time);
-        $alerts->addColumn('last_seen_at', Types::STRING, $time);
-        $alerts->addColumn('opened_at', Types::STRING, $time);
-        $alerts->addColumn('acknowledged_at', Types::STRING, $optionalTime);
-        $alerts->addColumn('acknowledged_by', Types::STRING, ['length' => 190, 'notnull' => false]);
-        $alerts->addColumn('acknowledge_note', Types::STRING, ['length' => 500, 'notnull' => false]);
-        $alerts->addColumn('resolved_at', Types::STRING, $optionalTime);
-        $alerts->addColumn('resolved_by', Types::STRING, ['length' => 190, 'notnull' => false]);
-        $alerts->setPrimaryKey(['id']);
-        $alerts->addUniqueIndex(['open_key'], $this->table('alert').'_open_key');
-        $alerts->addIndex(['rule_id', 'opened_at'], $this->table('alert').'_by_rule');
-        $alerts->addIndex(['resolved_at'], $this->table('alert').'_by_resolution');
-
-        $entries = $schema->createTable($this->table('entry'));
-        $entries->addColumn('id', Types::INTEGER, ['autoincrement' => true]);
-        $entries->addColumn('alert_id', Types::INTEGER);
-        $entries->addColumn('kind', Types::STRING, ['length' => 16]);
-        $entries->addColumn('at', Types::STRING, $time);
-        $entries->addColumn('message', Types::TEXT);
-        $entries->addColumn('actor', Types::STRING, ['length' => 190, 'notnull' => false]);
-        $entries->addColumn('subject', Types::STRING, ['length' => 255, 'notnull' => false]);
-        $entries->setPrimaryKey(['id']);
-        $entries->addIndex(['alert_id', 'at'], $this->table('entry').'_by_alert');
-
-        $events = $schema->createTable($this->table('event'));
-        $events->addColumn('id', Types::INTEGER, ['autoincrement' => true]);
-        $events->addColumn('type', Types::STRING, ['length' => 190]);
-        $events->addColumn('subject', Types::STRING, ['length' => 255]);
-        $events->addColumn('message', Types::TEXT);
-        $events->addColumn('attributes', Types::TEXT);
-        $events->addColumn('occurred_at', Types::STRING, $time);
-        $events->setPrimaryKey(['id']);
-        $events->addIndex(['type', 'occurred_at'], $this->table('event').'_by_type');
-
-        $pending = $schema->createTable($this->table('pending'));
-        $pending->addColumn('alert_key', Types::STRING, ['length' => 300]);
-        $pending->addColumn('rule_id', Types::INTEGER);
-        $pending->addColumn('since', Types::STRING, $time);
-        $pending->addColumn('last_seen_at', Types::STRING, $time);
-        $pending->setPrimaryKey(['alert_key']);
-        $pending->addIndex(['rule_id'], $this->table('pending').'_by_rule');
-
-        $silences = $schema->createTable($this->table('silence'));
-        $silences->addColumn('id', Types::INTEGER, ['autoincrement' => true]);
-        $silences->addColumn('scope', Types::STRING, ['length' => 10]);
-        $silences->addColumn('target', Types::STRING, ['length' => 300, 'notnull' => false]);
-        $silences->addColumn('starts_at', Types::STRING, $time);
-        $silences->addColumn('ends_at', Types::STRING, $time);
-        $silences->addColumn('reason', Types::STRING, ['length' => 500]);
-        $silences->addColumn('created_by', Types::STRING, ['length' => 190]);
-        $silences->addColumn('ended_at', Types::STRING, $optionalTime);
-        $silences->setPrimaryKey(['id']);
-        $silences->addIndex(['ends_at'], $this->table('silence').'_by_end');
-
-        $deliveries = $schema->createTable($this->table('delivery'));
-        $deliveries->addColumn('id', Types::INTEGER, ['autoincrement' => true]);
-        $deliveries->addColumn('alert_id', Types::INTEGER, ['notnull' => false]);
-        $deliveries->addColumn('at', Types::STRING, $time);
-        $deliveries->addColumn('reason', Types::STRING, ['length' => 10]);
-        $deliveries->addColumn('channel', Types::STRING, ['length' => 64]);
-        $deliveries->addColumn('recipient', Types::STRING, ['length' => 190]);
-        $deliveries->addColumn('status', Types::STRING, ['length' => 20]);
-        $deliveries->addColumn('attempts', Types::INTEGER, ['default' => 0]);
-        $deliveries->addColumn('error', Types::STRING, ['length' => 500, 'notnull' => false]);
-        $deliveries->setPrimaryKey(['id']);
-        $deliveries->addIndex(['alert_id'], $this->table('delivery').'_by_alert');
-        $deliveries->addIndex(['channel', 'at'], $this->table('delivery').'_by_channel');
-        $deliveries->addIndex(['at'], $this->table('delivery').'_by_time');
-
-        $preferences = $schema->createTable($this->table('preference'));
-        $preferences->addColumn('email', Types::STRING, ['length' => 190]);
-        $preferences->addColumn('minimum', Types::STRING, ['length' => 10]);
-        $preferences->addColumn('muted_products', Types::STRING, ['length' => 500]);
-        $preferences->setPrimaryKey(['email']);
-
-        $meta = $schema->createTable($this->table('meta'));
-        $meta->addColumn('name', Types::STRING, ['length' => 64]);
-        $meta->addColumn('value', Types::STRING, ['length' => 255]);
-        $meta->setPrimaryKey(['name']);
-
-        return $schema;
-    }
-
-    public function exists(): bool
-    {
-        return $this->connection->createSchemaManager()->tablesExist([$this->table('alert')]);
-    }
-
     /**
      * @return list<string>
      */
     public function setupSql(): array
     {
-        $manager = $this->connection->createSchemaManager();
-        $platform = $this->connection->getDatabasePlatform();
-        $comparator = $manager->createComparator();
-        $sql = [];
-        foreach ($this->schema()->getTables() as $table) {
-            if (!$manager->tablesExist([$table->getName()])) {
-                $sql = [...$sql, ...$platform->getCreateTableSQL($table)];
-                continue;
-            }
-
-            $diff = $comparator->compareTables($manager->introspectTable($table->getName()), $table);
-            if (!$diff->isEmpty()) {
-                $sql = [...$sql, ...$platform->getAlterTableSQL($diff)];
-            }
-        }
-
-        return $sql;
+        return $this->schema()->pendingSql();
     }
 
     /**
@@ -582,15 +453,15 @@ final readonly class DbalStorage implements RuleStoreInterface, AlertStoreInterf
      */
     public function setup(): array
     {
-        $sql = $this->setupSql();
-        foreach ($sql as $statement) {
-            $this->connection->executeStatement($statement);
-        }
-
-        return $sql;
+        return $this->schema()->apply();
     }
 
     // ------------------------------------------------------------------ helpers
+
+    private function schema(): FlagmanSchema
+    {
+        return new FlagmanSchema($this->connection, $this->prefix);
+    }
 
     /**
      * @param list<mixed>  $parameters
@@ -718,7 +589,27 @@ final readonly class DbalStorage implements RuleStoreInterface, AlertStoreInterf
             'status' => $delivery->status->value,
             'attempts' => $delivery->attempts,
             'error' => $delivery->error,
+            'retry_at' => null === $delivery->retryAt ? null : $this->time($delivery->retryAt),
         ]);
+    }
+
+    public function updateDelivery(Delivery $delivery): void
+    {
+        if (null === $delivery->id) {
+            throw new \LogicException('Only a recorded delivery can be updated.');
+        }
+
+        $this->connection->update($this->table('delivery'), [
+            'status' => $delivery->status->value,
+            'attempts' => $delivery->attempts,
+            'error' => null === $delivery->error ? null : mb_substr($delivery->error, 0, 500),
+            'retry_at' => null === $delivery->retryAt ? null : $this->time($delivery->retryAt),
+        ], ['id' => $delivery->id]);
+    }
+
+    public function dueRetries(\DateTimeImmutable $now, int $limit = 50): array
+    {
+        return $this->deliveries(\sprintf('WHERE status = ? AND retry_at <= ? ORDER BY retry_at, id LIMIT %d', max(1, $limit)), [DeliveryStatus::Retrying->value, $this->time($now)]);
     }
 
     /**
@@ -739,6 +630,8 @@ final readonly class DbalStorage implements RuleStoreInterface, AlertStoreInterf
             DeliveryStatus::from(self::str($row['status'])),
             self::int($row['attempts']),
             self::nstr($row['error']),
+            $this->ndate($row['retry_at']),
+            self::int($row['id']),
         ), $rows);
     }
 

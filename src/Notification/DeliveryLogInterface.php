@@ -9,6 +9,16 @@ interface DeliveryLogInterface
     public function recordDelivery(Delivery $delivery): void;
 
     /**
+     * Saves another try of a recorded delivery (one with an id).
+     */
+    public function updateDelivery(Delivery $delivery): void;
+
+    /**
+     * @return list<Delivery> the deliveries waiting for another try that is due, oldest first
+     */
+    public function dueRetries(\DateTimeImmutable $now, int $limit = 50): array;
+
+    /**
      * @return list<Delivery> newest first
      */
     public function deliveriesForAlert(int $alertId): array;
@@ -18,7 +28,10 @@ interface DeliveryLogInterface
      */
     public function lastOnChannel(string $channel, int $limit = 3): array;
 
-    public function countDeliveriesSince(\DateTimeImmutable $since, ?DeliveryStatus $status = null): int;
+    /**
+     * @param DeliveryStatus|null $status null for every attempted send (sent, failed or retrying)
+     */
+    public function countDeliveriesSince(\DateTimeImmutable $since, ?DeliveryStatus $status = null, ?string $channel = null): int;
 
     public function pruneDeliveries(\DateTimeImmutable $before): int;
 }

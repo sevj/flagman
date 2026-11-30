@@ -1,0 +1,38 @@
+{% extends '@Flagman/layout.html.twig' %}
+{% trans_default_domain 'flagman' %}
+
+{# Flagman's entry point: one sentence on how Flagman is doing. It only links: every action is on the page of
+   the item. #}
+{% block title %}{{ 'nav.home'|trans }}{% endblock %}
+{% block crumbs %}<span class="here">flagman</span>{% endblock %}
+
+{% macro time(at) %}{{ at|date(at|date('Y-m-d') == 'now'|date('Y-m-d') ? 'H:i' : 'Y-m-d H:i') }}{% endmacro %}
+
+{% block body %}
+{% import _self as home %}
+<div class="fm-hello-live">{{ sy_live() }}</div>
+
+<div data-refresh-region="home" class="fm-hello {{ status.state }}">
+{{ sy_mark('flagman', 56) }}
+
+{% if status.state == 'failing' %}
+<h1>{{ 'home.failing.title'|trans({'%count%': status.problems|length}) }}</h1>
+<p class="fm-hello-text">{{ 'home.failing.since'|trans({'%time%': home.time(status.failingSince)}) }}</p>
+<ul class="fm-hello-list">
+{% for problem in status.problems %}
+<li><a href="{{ problem.url }}"><strong>{{ problem.label }}</strong>{% if problem.detail %}<span class="what">{{ problem.detail }}</span>{% endif %}<span class="at">{{ home.time(problem.at) }}</span></a></li>
+{% endfor %}
+</ul>
+<p><a class="sy-btn pri" href="{{ status.screen }}">{{ 'home.failing.see'|trans }} →</a></p>
+
+{% elseif status.state == 'empty' %}
+<h1>{{ 'home.empty.title'|trans }}</h1>
+<p class="fm-hello-text">{{ 'home.empty.text'|trans }}</p>
+
+{% else %}
+{% set last = status.lastResolved %}
+<h1>{{ 'home.calm.title'|trans }}</h1>
+<p class="fm-hello-text">{% if status.handled %}<a href="{{ path('flagman_alerts') }}">{{ 'home.calm.handled'|trans }}</a>{% else %}{{ 'home.calm.text'|trans }}{% endif %} {% if last %}{{ 'home.calm.last'|trans }} <a href="{{ path('flagman_alert', {id: last.id}) }}">{{ status.lastLabel }}</a>, {{ 'home.calm.resolved'|trans({'%time%': home.time(last.resolvedAt ?? last.lastSeenAt)}) }}{% else %}{{ 'home.calm.never'|trans }}{% endif %}</p>
+{% endif %}
+</div>
+{% endblock %}

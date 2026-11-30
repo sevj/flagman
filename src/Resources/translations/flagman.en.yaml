@@ -31,6 +31,8 @@ entry:
 delivery:
   sent: sent
   failed: failed
+  retrying: retrying
+  retry_at: 'next try %at%'
   skipped_preferences: skipped · preferences
   held_by_silence: held · silence
   attempts: '%count% tries'
@@ -55,11 +57,11 @@ search:
   placeholder: Filter alerts, rules, subjects
 
 nav:
+  home: Home
   alerts: Alerts
   rules: Rules
   silences: Silences
   channels: Channels
-  health: Health
 
 alert_type:
   health_check: A health check of the suite is not ok
@@ -72,7 +74,7 @@ attribute:
 alerts:
   title: Alerts
   crumb: alerts
-  sub: '%open% open · %critical% critical · %acknowledged% acknowledged · worst first'
+  sub: '%open% open · %critical% critical · %acknowledged% acknowledged'
   silence: Silence…
   figures:
     open: Open
@@ -151,8 +153,8 @@ alert:
 rules:
   title: Rules
   crumb: rules
-  sub: '{1} 1 rule · %disabled% disabled · edited here, stored in the database|[0,Inf[ %count% rules · %disabled% disabled · edited here, stored in the database'
-  new: New rule
+  sub: '{1} 1 rule · %disabled% disabled|[0,Inf[ %count% rules · %disabled% disabled'
+  new: New rule…
   none_title: No rule yet.
   none: Flagman sends nothing until a rule says what to watch. Start from a suggestion below.
   col:
@@ -174,16 +176,21 @@ rules:
   foot: a disabled rule opens nothing; its open alerts resolve at the next evaluation
   suggestions: Suggestions
   suggestions_hint: what the installed products can report and no rule watches yet
-  add: Add…
+  add: New rule…
 
 rule_type:
   title: New rule
   crumb: new
-  sub: Choose what the rule watches. The list comes from the installed products.
-  choose: Choose
+  choose: New rule…
   none: No installed product reports anything yet.
 
 rule:
+  silence: Silence…
+  tabs_label: 'Rule %rule%'
+  tab:
+    configuration: Configuration
+    alerts: Alerts
+  resolved_30_days: Resolved · last 30 days
   new: New rule
   created: 'created by %by% on %at%'
   updated: 'last changed %at%'
@@ -202,6 +209,8 @@ rule:
   other_type: choose another
   filters: Filters
   any_value: any value; several separated by commas
+  picked: '%picked% of %count% checked'
+  choices: '{1} 1 choice|]1,Inf[ %count% choices'
   filters_hint: nothing checked means any value
   condition: Condition
   at_least: at least
@@ -230,7 +239,6 @@ rule:
   in_words: In words
   words: 'Watch “%type%” (%condition%), open a %severity% alert, %grouping%, and notify %recipients%.'
   words_filter: 'Only when %attribute% is %values%.'
-  recent: Last 30 days
   no_recent: No alert from this rule yet.
   about: About
   about_text: A rule decides what becomes an alert, how serious it is and who is told.
@@ -248,7 +256,7 @@ rule_form:
 silences:
   title: Silences
   crumb: silences
-  sub: silenced alerts still open and resolve; they only send nothing
+  sub: '%active% active · %past% in 30 days'
   new: New silence
   scope: Silence
   scope_everything: everything
@@ -272,12 +280,14 @@ silences:
   end: End now
   past: Past
   past_hint: 30 days
+  span: '%from% → %to% (%duration%)'
+  ended_early: ended early
   none_past: No silence in the last 30 days.
 
 channels:
   title: Channels
   crumb: channels
-  sub: '%count% channels · chat and webhook channels are declared in configuration, their secrets stay in the environment'
+  sub: '{1} 1 channel|[0,Inf[ %count% channels'
   test_sent: 'Test sent on %channel%.'
   test_failed: 'The test on %channel% failed:'
   failing: '%channel% failed its last %count% sends.'
@@ -292,12 +302,14 @@ channels:
   never: never used
   test: Send a test
   foot: users and free addresses are chosen in each rule; only chat and webhook targets are declared here
-  adding: Adding a channel
 
 health:
-  title: Health
-  crumb: health
-  sub: '%count% checks · %problems% to look at · also on the suite health page'
+  headline:
+    open: '{0}no open alert|{1}1 open alert|]1,Inf[%count% open alerts'
+    evaluated: 'evaluated %seconds% s ago'
+    never: never evaluated
+  fact:
+    watcher: who watches the watcher
   watcher: If the evaluation stops for 5 minutes, its check turns critical and Flagman can no longer tell anyone. Have an external monitor poll /switchyard/health.json (HTTP 503 when critical).
   tick:
     label: evaluation
@@ -341,7 +353,6 @@ account:
   description: What you receive when a rule sends to you
   crumb_account: my account
   crumb: notifications
-  sub: applies whenever a rule sends to you
   saved: Saved.
   preferences: Preferences
   minimum: Send me
@@ -400,3 +411,19 @@ notification:
 email:
   acknowledge: Acknowledge
   open: Open the alert
+
+home:
+  failing:
+    title: '{1}One alert.|{2}Two alerts.|{3}Three alerts.|{4}Four alerts.|{5}Five alerts.|]5,Inf[%count% alerts.'
+    since: Since %time%, with nobody on them.
+    see: See the alerts
+  calm:
+    title: Nothing to report.
+    text: No open alert.
+    handled: The open alerts are taken by someone or silenced.
+    last: 'Last alert:'
+    resolved: resolved at %time%.
+    never: No alert raised yet.
+  empty:
+    title: Nothing watched.
+    text: No alert rule yet.

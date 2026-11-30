@@ -15,8 +15,8 @@ final readonly class FlagmanTasks implements RecurringTaskProviderInterface
     public function recurringTasks(): array
     {
         return [
-            new RecurringTask('flagman.evaluate', 'Flagman · evaluate alerts', 'flagman:evaluate', '* * * * *', true, 'States, windows and automatic resolution of alerts'),
-            new RecurringTask('flagman.prune', 'Flagman · prune resolved alerts', 'flagman:prune', '30 3 * * *', true, 'Deletes the alerts resolved long ago'),
+            new RecurringTask('flagman.evaluate', 'Evaluate the alerts', 'flagman:evaluate', '* * * * *', true, 'States, windows and automatic resolution of alerts'),
+            new RecurringTask('flagman.prune', 'Prune resolved alerts', 'flagman:prune', '30 3 * * *', true, 'Deletes the alerts resolved long ago'),
         ];
     }
 }

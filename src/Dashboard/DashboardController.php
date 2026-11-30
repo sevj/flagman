@@ -8,8 +8,8 @@ use Flagman\Alert\AlertFilter;
 use Flagman\Alert\Silence;
 use Flagman\Alert\SilenceScope;
 use Flagman\Alert\SilenceStoreInterface;
+use Flagman\Dashboard\Home\HomeStatus;
 use Flagman\Evaluation\Evaluator;
-use Flagman\Health\HealthChecks;
 use Flagman\Notification\AcknowledgeLinks;
 use Flagman\Notification\Channels;
 use Flagman\Notification\Person;
@@ -49,16 +49,18 @@ final readonly class DashboardController
         private UserDirectoryInterface $users,
         private Channels $channels,
         private TestMessage $test,
-        private HealthChecks $health,
         private AcknowledgeLinks $links,
         private TranslatorInterface $translator,
+        private HomeStatus $home,
     ) {
     }
 
     #[Route('', name: 'flagman_home', methods: ['GET'])]
-    public function home(): RedirectResponse
+    public function home(): Response
     {
-        return new RedirectResponse($this->urls->generate('flagman_alerts'));
+        $this->access->require(Access::VIEW);
+
+        return $this->render('home.html.twig', ['status' => $this->home->current()]);
     }
 
     #[Route('/alerts', name: 'flagman_alerts', methods: ['GET'])]
@@ -125,7 +127,12 @@ final readonly class DashboardController
             return $this->render('rule_type.html.twig', ['types' => $this->catalog->byProduct()]);
         }
 
-        $draft = RuleForm::suggest($type, $this->translator->trans($type->label, [], $type->translationDomain), $this->access->operator());
+        $filters = RuleForm::requestedFilters($request->query->all()['filters'] ?? null, $type);
+        $name = $this->translator->trans($type->label, [], $type->translationDomain);
+        if ([] !== $filters) {
+            $name .= ' · '.implode(', ', array_merge(...array_values($filters)));
+        }
+        $draft = RuleForm::suggest($type, $name, $this->access->operator(), $filters);
 
         return $this->editor($type->id, null, RuleForm::values($draft));
     }
@@ -146,6 +153,21 @@ final readonly class DashboardController
         $rule = $this->rules->rule($id) ?? throw new NotFoundHttpException(\sprintf('No rule %d.', $id));
 
         return $this->editor($rule->alertType, $rule, RuleForm::values($rule));
+    }
+
+    #[Route('/rules/{id}/alerts', name: 'flagman_rule_alerts', requirements: ['id' => '\d+'], methods: ['GET'])]
+    public function ruleAlerts(int $id): Response
+    {
+        $this->access->require(Access::VIEW);
+        $rule = $this->rules->rule($id) ?? throw new NotFoundHttpException(\sprintf('No rule %d.', $id));
+
+        return $this->render('rule_alerts.html.twig', [
+            'rule' => $rule,
+            'rows' => $this->board->alerts(new AlertFilter(true, $this->board->now()->modify('-30 days'), ruleId: $id)),
+            'open_count' => $this->openCount($id),
+            'can_operate' => $this->access->can(Access::OPERATE),
+            'can_admin' => $this->access->can(Access::ADMIN),
+        ]);
     }
 
     #[Route('/rules/{id}', name: 'flagman_rule_update', requirements: ['id' => '\d+'], methods: ['POST'])]
@@ -266,12 +288,13 @@ final readonly class DashboardController
         return new RedirectResponse($this->urls->generate('flagman_channels', ['tested' => $name] + (null === $error ? [] : ['error' => mb_substr($error, 0, 300)])));
     }
 
+    /**
+     * The health page moved to Flagman's block of the suite's general page.
+     */
     #[Route('/health', name: 'flagman_health', methods: ['GET'])]
-    public function health(): Response
+    public function health(): RedirectResponse
     {
-        $this->access->require(Access::VIEW);
-
-        return $this->render('health.html.twig', ['checks' => $this->health->all()]);
+        return new RedirectResponse(SuiteHealth::url($this->urls), 301);
     }
 
     #[Route('/acknowledge/{id}', name: AcknowledgeLinks::ROUTE, requirements: ['id' => '\d+'], methods: ['GET'])]
@@ -319,9 +342,15 @@ final readonly class DashboardController
             'users' => $this->users->all(),
             'roles' => $this->roles(),
             'channels' => $this->channels->names(),
-            'recent' => null === $rule?->id ? [] : $this->board->alerts(new AlertFilter(true, $this->board->now()->modify('-30 days'), ruleId: $rule->id, limit: 10)),
+            'open_count' => null === $rule?->id ? 0 : $this->openCount($rule->id),
+            'can_operate' => $this->access->can(Access::OPERATE),
             'can_admin' => $this->access->can(Access::ADMIN),
         ], null === $error ? 200 : 422);
+    }
+
+    private function openCount(int $ruleId): int
+    {
+        return \count($this->board->alerts(new AlertFilter(true, null, ruleId: $ruleId)));
     }
 
     private function saveRule(Request $request, ?Rule $existing): Response

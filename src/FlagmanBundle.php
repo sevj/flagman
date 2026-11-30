@@ -17,11 +17,15 @@ use Flagman\Dashboard\AccessVoter;
 use Flagman\Dashboard\AccountController;
 use Flagman\Dashboard\Board;
 use Flagman\Dashboard\DashboardController;
+use Flagman\Dashboard\Home\HomeStatus;
 use Flagman\Dashboard\Suite\FlagmanAccountSection;
 use Flagman\Dashboard\Suite\FlagmanAttention;
 use Flagman\Dashboard\Suite\FlagmanHealth;
+use Flagman\Dashboard\Suite\FlagmanHealthDetails;
+use Flagman\Dashboard\Suite\FlagmanLinks;
 use Flagman\Dashboard\Suite\FlagmanNavigation;
 use Flagman\Dashboard\Suite\FlagmanProduct;
+use Flagman\Dashboard\Suite\FlagmanRuleLinks;
 use Flagman\Dashboard\Suite\FlagmanSummary;
 use Flagman\Evaluation\EvaluateSignal;
 use Flagman\Evaluation\EvaluateSignalHandler;
@@ -42,6 +46,7 @@ use Flagman\Notification\Notifications;
 use Flagman\Notification\NoUsers;
 use Flagman\Notification\PreferenceStoreInterface;
 use Flagman\Notification\RecipientResolver;
+use Flagman\Notification\Retries;
 use Flagman\Notification\TestMessage;
 use Flagman\Notification\UserDirectoryInterface;
 use Flagman\Rule\RuleStoreInterface;
@@ -50,12 +55,16 @@ use Flagman\Signal\EventLogInterface;
 use Flagman\Signal\StateCollector;
 use Flagman\Signal\SuiteHealthSignals;
 use Flagman\Storage\DbalStorage;
+use Flagman\Storage\FlagmanSchema;
+use Switchyard\Contracts\Link\LinkProviderInterface;
+use Switchyard\Contracts\Signal\AlertRuleLinkInterface;
 use Switchyard\Contracts\Signal\AlertTypeProviderInterface;
 use Switchyard\Contracts\Signal\SignalEvent;
 use Switchyard\Contracts\Signal\SignalStateProviderInterface;
 use Switchyard\Kit\Account\AccountSectionProviderInterface;
 use Switchyard\Kit\Attention\AttentionProviderInterface;
 use Switchyard\Kit\Health\HealthCheckProviderInterface;
+use Switchyard\Kit\Health\ProductHealthDetailsProviderInterface;
 use Switchyard\Kit\Product\ProductInterface;
 use Switchyard\Ui\Form\FormGuard;
 use Symfony\Component\Config\Definition\Configurator\DefinitionConfigurator;
@@ -164,11 +173,13 @@ final class FlagmanBundle extends AbstractBundle
         $services = $container->services();
         $connection = $config['connection'];
 
+        $connection = str_contains($connection, '.') ? $connection : 'doctrine.dbal.'.$connection.'_connection';
         $services->set(DbalStorage::class)->args([
-            service(str_contains($connection, '.') ? $connection : 'doctrine.dbal.'.$connection.'_connection'),
+            service($connection),
             service('clock'),
             $config['table_prefix'],
         ]);
+        $services->set(FlagmanSchema::class)->args([service($connection), $config['table_prefix']])->tag('switchyard.schema');
         foreach ([RuleStoreInterface::class, AlertStoreInterface::class, SilenceStoreInterface::class, EventLogInterface::class, PendingStateStoreInterface::class, TickLogInterface::class, DeliveryLogInterface::class, PreferenceStoreInterface::class] as $interface) {
             $services->alias($interface, DbalStorage::class);
         }
@@ -206,6 +217,14 @@ final class FlagmanBundle extends AbstractBundle
             service(DeliveryLogInterface::class),
             service(Channels::class),
             service('logger'),
+        ]);
+        $services->set(Retries::class)->args([
+            service(DeliveryLogInterface::class),
+            service(AlertStoreInterface::class),
+            service(RuleStoreInterface::class),
+            service(UserDirectoryInterface::class),
+            service(Notifications::class),
+            service('clock'),
         ]);
         $services->set(TestMessage::class)->args([service(Notifications::class), service('translator'), service('clock'), param('kernel.default_locale')]);
 
@@ -246,7 +265,7 @@ final class FlagmanBundle extends AbstractBundle
         }
 
         $services->set(SetupCommand::class)->args([service(DbalStorage::class)])->tag('console.command');
-        $services->set(EvaluateCommand::class)->args([service(Evaluator::class)])->tag('console.command');
+        $services->set(EvaluateCommand::class)->args([service(Evaluator::class), service(Retries::class)])->tag('console.command');
         $services->set(PruneCommand::class)->args([service(DbalStorage::class), service('clock'), $config['retention']])->tag('console.command');
         $services->set(CreateRuleCommand::class)->args([service(RuleStoreInterface::class), service(AlertTypeCatalog::class)])->tag('console.command');
         $services->set(TestChannelCommand::class)->args([service(TestMessage::class), service(Channels::class)])->tag('console.command');
@@ -266,6 +285,7 @@ final class FlagmanBundle extends AbstractBundle
             service(Channels::class),
             service('clock'),
         ]);
+        $services->set(HomeStatus::class)->args([service(Board::class), service(HealthChecks::class), service('translator'), service('router')]);
         $services->set(DashboardController::class)
             ->public()
             ->args([
@@ -281,9 +301,9 @@ final class FlagmanBundle extends AbstractBundle
                 service(UserDirectoryInterface::class),
                 service(Channels::class),
                 service(TestMessage::class),
-                service(HealthChecks::class),
                 service(AcknowledgeLinks::class),
                 service('translator'),
+                service(HomeStatus::class),
             ])
             ->tag('controller.service_arguments');
         $services->set(AccountController::class)
@@ -301,14 +321,28 @@ final class FlagmanBundle extends AbstractBundle
             ->tag('controller.service_arguments');
 
         $services->set(FlagmanProduct::class)->args([service(AlertStoreInterface::class), service('translator')])->tag('switchyard.product');
-        $services->set(FlagmanNavigation::class)->args([service(AlertStoreInterface::class), service(HealthChecks::class)])->tag('switchyard.navigation');
+        $services->set(FlagmanNavigation::class)->args([service(AlertStoreInterface::class)])->tag('switchyard.navigation');
         $services->set(FlagmanHealth::class)->args([service(HealthChecks::class), service('translator'), service('router')])->tag('switchyard.health');
+        // Flagman's block of the suite's general page, where its health page went.
+        if (interface_exists(ProductHealthDetailsProviderInterface::class)) {
+            $services->set(FlagmanHealthDetails::class)->args([service(AlertStoreInterface::class), service(TickLogInterface::class), service('clock'), service('translator')])->tag('switchyard.health_details');
+        }
         $services->set(FlagmanSummary::class)->args([service(AlertStoreInterface::class), service('translator'), service('router')])->tag('switchyard.summary');
         if (interface_exists(AttentionProviderInterface::class)) {
             $services->set(FlagmanAttention::class)->args([service(AlertStoreInterface::class), service('translator'), service('router')])->tag('switchyard.attention');
         }
         if (interface_exists(AccountSectionProviderInterface::class)) {
             $services->set(FlagmanAccountSection::class)->args([service('translator'), service('router')])->tag('switchyard.account_section');
+        }
+        if (interface_exists(LinkProviderInterface::class)) {
+            $services->set(FlagmanLinks::class)
+                ->args([service(RuleStoreInterface::class), service('router'), service('logger')->nullOnInvalid()])
+                ->tag('switchyard.link_provider')
+                ->tag('switchyard.reference_resolver');
+        }
+        if (interface_exists(AlertRuleLinkInterface::class)) {
+            $services->set(FlagmanRuleLinks::class)->args([service(AlertTypeCatalog::class), service(Access::class), service('router')]);
+            $services->alias(AlertRuleLinkInterface::class, FlagmanRuleLinks::class)->public();
         }
 
         if (true === $builder->getParameter(self::SECURITY)) {

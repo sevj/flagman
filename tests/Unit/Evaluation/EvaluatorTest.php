@@ -18,6 +18,7 @@ use Flagman\Notification\Notifications;
 use Flagman\Notification\NoUsers;
 use Flagman\Notification\Preference;
 use Flagman\Notification\RecipientResolver;
+use Flagman\Notification\Retries;
 use Flagman\Rule\Grouping;
 use Flagman\Rule\Recipients;
 use Flagman\Rule\Rule;
@@ -43,6 +44,7 @@ final class EvaluatorTest extends TestCase
     private FakeCourier $courier;
     private FakeProduct $product;
     private Evaluator $evaluator;
+    private Retries $retries;
 
     protected function setUp(): void
     {
@@ -73,6 +75,7 @@ final class EvaluatorTest extends TestCase
             $this->storage,
             $this->clock,
         );
+        $this->retries = new Retries($this->storage, $this->storage, $this->storage, new NoUsers(), $notifications, $this->clock);
     }
 
     public function testEventsOpenOneAlertOnceTheCountIsReachedWithinTheWindow(): void
@@ -224,7 +227,7 @@ final class EvaluatorTest extends TestCase
         self::assertSame([DeliveryStatus::HeldBySilence, DeliveryStatus::HeldBySilence], array_map(static fn ($delivery) => $delivery->status, $this->storage->deliveriesForAlert($alert->id)));
     }
 
-    public function testAFailingChannelIsRetriedThenRecorded(): void
+    public function testAFailingChannelIsTriedAgainLaterThenFailedForGood(): void
     {
         $this->rule(recipients: new Recipients(channels: ['slack_dev', 'nowhere']));
         $this->courier->broken = ['slack_dev'];
@@ -234,10 +237,42 @@ final class EvaluatorTest extends TestCase
         $alert = $this->storage->openAlerts()[0];
         self::assertNotNull($alert->id);
         $deliveries = $this->storage->deliveriesForAlert($alert->id);
-        self::assertSame([DeliveryStatus::Failed, DeliveryStatus::Failed], array_map(static fn ($delivery) => $delivery->status, $deliveries));
+        self::assertSame([DeliveryStatus::Failed, DeliveryStatus::Retrying], array_map(static fn ($delivery) => $delivery->status, $deliveries), 'an undeclared channel is not tried again');
         self::assertSame(['nowhere', 'slack_dev'], array_map(static fn ($delivery) => $delivery->channel, $deliveries));
-        self::assertSame(3, $deliveries[1]->attempts);
+        self::assertSame(1, $deliveries[1]->attempts);
         self::assertSame('channel_not_found', $deliveries[1]->error);
+        self::assertEquals(new \DateTimeImmutable('2026-11-28 13:01:00', new \DateTimeZone('UTC')), $deliveries[1]->retryAt);
+
+        self::assertSame(0, $this->retries->run(), 'nothing is due before the delay');
+        foreach ([60, 300, 900] as $delay) {
+            $this->clock->sleep($delay);
+            self::assertSame(1, $this->retries->run());
+        }
+
+        $slack = $this->storage->deliveriesForAlert($alert->id)[1];
+        self::assertSame(DeliveryStatus::Failed, $slack->status);
+        self::assertSame(4, $slack->attempts);
+        self::assertNull($slack->retryAt);
+        $this->clock->sleep(3600);
+        self::assertSame(0, $this->retries->run());
+    }
+
+    public function testASendTriedAgainGoesThroughOnceTheChannelIsBack(): void
+    {
+        $this->rule(recipients: new Recipients(channels: ['slack_dev']));
+        $this->courier->broken = ['slack_dev'];
+        $this->failRun('orders_sync');
+
+        $this->courier->broken = [];
+        $this->clock->sleep(60);
+        self::assertSame(1, $this->retries->run());
+
+        $alert = $this->storage->openAlerts()[0];
+        self::assertNotNull($alert->id);
+        $slack = $this->storage->deliveriesForAlert($alert->id)[0];
+        self::assertSame(DeliveryStatus::Sent, $slack->status);
+        self::assertSame(2, $slack->attempts);
+        self::assertSame(['#slack_dev'], $this->courier->recipients());
     }
 
     public function testAcknowledgingKeepsTheAlertOpenAndResolvingByHandNotifies(): void

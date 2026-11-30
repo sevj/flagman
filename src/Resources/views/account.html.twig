@@ -6,42 +6,42 @@
 {% block crumbs %}<a href="{{ path('switchyard_account') }}">{{ 'account.crumb_account'|trans }}</a> <span class="slash">/</span> <span class="here">{{ 'account.crumb'|trans }}</span>{% endblock %}
 
 {% block body %}
-<div class="sy-head"><div><h1>{{ 'account.title'|trans }}</h1><div class="sub">{{ email }} · {{ 'account.sub'|trans }}</div></div></div>
+<div class="sy-head"><div><h1>{{ 'account.title'|trans }}</h1><div class="sub">{{ email }}</div></div></div>
 {% if saved %}<div class="sy-notice"><span class="sy-dot ok"></span><div>{{ 'account.saved'|trans }}</div></div>{% endif %}
 
-<div class="fm-cols">
-<section class="sy-panel">
+<div class="sy-split">
+<div><section class="sy-panel">
 <div class="sy-ph"><h2>{{ 'account.preferences'|trans }}</h2></div>
 <form class="sy-form" method="post" action="{{ path('flagman_account_notifications_save') }}">
 <input type="hidden" name="_token" value="{{ sy_token('flagman_account_notifications_save') }}">
-<div class="sy-field"><label>{{ 'account.minimum'|trans }}</label><div class="fm-picks">
-{% for option in ['info', 'warning', 'critical'] %}<label class="sy-check"><input type="radio" name="minimum" value="{{ option }}"{% if preference.minimum.value == option %} checked{% endif %}>{{ ('account.minimum_' ~ option)|trans }}</label>{% endfor %}
+<div class="sy-field"><label>{{ 'account.minimum'|trans }}</label><div class="sy-choices">
+{% for option in ['info', 'warning', 'critical'] %}<label><input type="radio" name="minimum" value="{{ option }}"{% if preference.minimum.value == option %} checked{% endif %}>{{ ('account.minimum_' ~ option)|trans }}</label>{% endfor %}
 </div><small>{{ 'account.minimum_hint'|trans }}</small></div>
 {% if products is not empty %}
 <div class="sy-field"><label>{{ 'account.muted'|trans }}</label><div class="fm-picks">
 {% for product in products %}<label class="sy-check"><input type="checkbox" name="muted[]" value="{{ product }}"{% if product in preference.mutedProducts %} checked{% endif %}>{{ fm.product(product) }}</label>{% endfor %}
 </div><small>{{ 'account.muted_hint'|trans }}</small></div>
 {% endif %}
-<div class="sy-field"><label>{{ 'account.delivery'|trans }}</label>
-<label class="sy-check"><input type="radio" checked disabled>{{ 'account.delivery_email'|trans({'%email%': email}) }}</label>
-<label class="sy-check sy-mu"><input type="radio" disabled>{{ 'account.delivery_chat'|trans }} <span class="sy-tag">{{ 'account.later'|trans }}</span></label></div>
+<div class="sy-field"><label>{{ 'account.delivery'|trans }}</label><div class="sy-choices">
+<label><input type="radio" checked disabled>{{ 'account.delivery_email'|trans({'%email%': email}) }}</label>
+<label class="sy-mu"><input type="radio" disabled>{{ 'account.delivery_chat'|trans }} <span class="sy-tag">{{ 'account.later'|trans }}</span></label></div></div>
 <div class="sy-form-actions"><button class="sy-btn pri" type="submit">{{ 'account.save'|trans }}</button></div>
 </form>
-</section>
+</section></div>
 
-<section class="sy-panel">
+<div><section class="sy-panel">
 <div class="sy-ph"><h2>{{ 'account.rules'|trans }} <small>{{ rules|length }}</small></h2></div>
 <div class="sy-feed">
 {% set tones = {critical: 'bad', warning: 'warning', info: 'info'} %}
 {% for row in rules %}
 {% set product = row.rule.alertType|split('.')|first %}
 {% set allowed = row.rule.severity.value == 'critical' or (product not in preference.mutedProducts and (row.rule.severity.value == 'warning' ? preference.minimum.value != 'critical' : preference.minimum.value == 'info')) %}
-<div class="sy-feed-row" style="grid-template-columns: 10px minmax(0, 1fr) auto"><span class="sy-dot {{ tones[row.rule.severity.value] }}"></span><span>{{ row.rule.name }} · <span class="sy-mu">{{ row.as == 'user' ? 'account.as_user'|trans : fm.role(row.as) }}</span></span><span class="sy-mu">{{ (allowed ? 'account.sent' : 'account.held')|trans }}</span></div>
+<div class="sy-feed-row fm-row-dot"><span class="sy-dot {{ tones[row.rule.severity.value] }}"></span><span>{{ row.rule.name }} · <span class="sy-mu">{{ row.as == 'user' ? 'account.as_user'|trans : fm.role(row.as) }}</span></span><span class="sy-mu">{{ (allowed ? 'account.sent' : 'account.held')|trans }}</span></div>
 {% else %}
 <div class="sy-empty">{{ 'account.no_rules'|trans }}</div>
 {% endfor %}
 </div>
 <div class="sy-foot"><span>{{ 'account.rules_hint'|trans }}</span></div>
-</section>
+</section></div>
 </div>
 {% endblock %}

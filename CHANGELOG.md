@@ -7,6 +7,62 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-11-30
+
+### Added
+- The suite's links (switchyard-contracts' experimental `Link`, drawn by switchyard-kit's yard plan): each enabled
+  rule declares that it watches the signals of its alert type's product, or of one object when its filter names
+  exactly one (a Tollbooth source, a Fluxx workflow, a Headway job). `flagman:rule:<id>` resolves to the rule.
+- `AlertRuleLinkInterface` (switchyard-contracts 1.4): products ask Flagman for the address of a new rule on one of
+  their objects, and show "Create an alert" only when Flagman answers (switchyard-kit's `sy_alert_rule_url()`).
+  The rule editor takes `filters[<attribute>]=<value>` in its address: the object becomes the filter and is added
+  to the name; an attribute or value the type does not declare is ignored. Nothing for a user who may not edit rules.
+- A home page, the entry of Flagman (`/switchyard/flagman/`, first item of the menu and the product's home route).
+  It says in one large sentence how Flagman is doing, and holds links only, no actions:
+  - when something needs someone: the open alerts nobody has taken (neither acknowledged nor silenced) and the
+    critical checks, such as an evaluation that stopped, each with its message and time, and one button to the
+    alerts;
+  - else "Nothing to report.", whether the open alerts are all taken, and the last alert resolved.
+
+  No figures: they stay on the alerts, rules and channels screens. A failing channel is a warning of the health
+  page. It refreshes itself with the live indicator.
+
+### Changed
+- **Typed columns (breaking for anything that reads the tables directly).** Times are date columns
+  (`utc_datetime_immutable` from switchyard-kit: `timestamp` on PostgreSQL, `datetime` on MySQL), always UTC,
+  instead of `Y-m-d H:i:s` strings; the rules' recipients and filters and the alerts' and signals' attributes
+  are `json` columns. Foreign keys tie entries and deliveries to their alert and pending states to their rule
+  (`ON DELETE CASCADE`). An alert keeps its rule id after the rule is deleted, so that column has none.
+- The tables are declared to switchyard-kit (`Storage\FlagmanSchema`, tag `switchyard.schema`):
+  `bin/console switchyard:setup` creates and updates them with every other product's, and `flagman:setup` still
+  does Flagman's only. On an existing install, the upgrade step `0.3-typed-columns` runs once: it deletes the
+  entries, deliveries and pending states whose alert or rule is gone (they would block the foreign keys),
+  empties blank dates and JSON, then converts the columns, keeping every row. Requires switchyard-kit with
+  `switchyard:setup` (branch `feature/storage`).
+- The Health page is gone, and so is its menu item: Flagman's health is its block of the Switchyard suite's
+  general page (`/switchyard#flagman`, switchyard-kit's `ProductHealthDetailsProviderInterface`), where
+  `/health` leads with a 301. The block shows the open alerts and the age of the last evaluation in its head,
+  the checks (channels and silences lead to their screens), and who watches the watcher as a fact. The home
+  page's critical checks lead to the block.
+- From the UI audit:
+  - a filter with many choices (the suite's health checks) is folded per product, without the product repeated;
+  - times out of today carry their day: notifications, timeline, acknowledged, last alert of a rule;
+  - the past silences say from, to, how long, whether ended early, then the reason and who;
+  - the suggestions line up with the rules table;
+  - every way to a new rule reads "New rule…".
+- No descriptive line under the page titles: the line under a title only holds identifiers and figures.
+- An open rule has a header and tabs: **Configuration** (the editor and the rule in words) and **Alerts** (what it
+  opened in the last 30 days, the open count on the tab). The header silences the rule or deletes it.
+- The alerts list, an alert, the channels and the health page refresh themselves with switchyard-ui's live
+  indicator (`sy_live()`).
+- A send that fails is tried again later instead of three times in a row: 1, 5 then 15 minutes after, by
+  `flagman:evaluate`, then failed for good. Meanwhile it shows as **retrying** with the time of the next try,
+  on the alert and the channels. A silence that starts in between holds it back; a test still answers at once.
+
+### Upgrade
+- Run `bin/console flagman:setup` again (or `--dump-sql` for a migration): the delivery table gets a `retry_at`
+  column and an index.
+
 ## [0.2.2] - 2026-11-28
 
 ### Changed

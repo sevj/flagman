@@ -1,0 +1,10 @@
+{% extends '@Flagman/layout.html.twig' %}
+{% trans_default_domain 'flagman' %}
+
+{% block title %}{{ rule.name }} · {{ 'rule.tab.alerts'|trans }}{% endblock %}
+{% block crumbs %}<a href="{{ path('flagman_alerts') }}">flagman</a> <span class="slash">/</span> <a href="{{ path('flagman_rules') }}">{{ 'rules.crumb'|trans }}</a> <span class="slash">/</span> <a href="{{ path('flagman_rule', {id: rule.id}) }}">{{ rule.name }}</a> <span class="slash">/</span> <span class="here">{{ 'rule.tab.alerts'|trans|lower }}</span>{% endblock %}
+
+{% block body %}
+{{ include('@Flagman/_rule_head.html.twig', {active_tab: 'alerts', live: true}) }}
+{{ include('@Flagman/_alert_table.html.twig', {state: 'all', empty: 'rule.no_recent'|trans, resolved_label: 'rule.resolved_30_days'}) }}
+{% endblock %}

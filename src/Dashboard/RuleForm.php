@@ -20,9 +20,11 @@ final class RuleForm
 {
     /**
      * A rule ready to save from a suggestion: the alert type with the severity and threshold the product
-     * suggests, for the suite admins.
+     * suggests, for the suite admins, narrowed by the filters a product's link asks for.
+     *
+     * @param array<string, list<string>> $filters
      */
-    public static function suggest(AlertType $type, string $name, ?string $by): Rule
+    public static function suggest(AlertType $type, string $name, ?string $by, array $filters = []): Rule
     {
         return new Rule(
             null,
@@ -30,10 +32,34 @@ final class RuleForm
             $type->id,
             $type->suggestedSeverity,
             new Recipients(roles: [Recipients::SUITE_ADMIN]),
+            $filters,
             duration: SignalKind::State === $type->kind ? 300 : 0,
             threshold: $type->measure?->defaultThreshold,
             createdBy: $by,
         );
+    }
+
+    /**
+     * The filters a link asks for (`filters[workflow]=orders_sync`), kept to the type's attributes and, where the
+     * type lists its values, to those values.
+     *
+     * @return array<string, list<string>>
+     */
+    public static function requestedFilters(mixed $raw, AlertType $type): array
+    {
+        $filters = [];
+        foreach ($type->attributes as $attribute) {
+            $value = \is_array($raw) ? ($raw[$attribute->name] ?? null) : null;
+            $values = array_values(array_filter(array_map(static fn (mixed $one): string => \is_scalar($one) ? trim((string) $one) : '', \is_array($value) ? $value : [$value]), static fn (string $one): bool => '' !== $one));
+            if ([] !== $attribute->choices) {
+                $values = array_values(array_intersect($values, $attribute->choices));
+            }
+            if ([] !== $values) {
+                $filters[$attribute->name] = array_values(array_unique($values));
+            }
+        }
+
+        return $filters;
     }
 
     /**

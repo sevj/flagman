@@ -9,17 +9,18 @@
 {% block crumbs %}<a href="{{ path('flagman_alerts') }}">flagman</a> <span class="slash">/</span> <a href="{{ path('flagman_rules') }}">{{ 'rules.crumb'|trans }}</a> <span class="slash">/</span> <span class="here">{{ editing ? rule.name : 'rule.new'|trans }}</span>{% endblock %}
 
 {% block body %}
-<div class="sy-head">
-<div><h1>{{ editing ? rule.name : 'rule.new'|trans }}</h1><div class="sub">{% if editing %}{{ 'rule.created'|trans({'%by%': rule.createdBy ?? '—', '%at%': rule.createdAt ? rule.createdAt|date('Y-m-d') : '—'}) }} · {{ 'rule.updated'|trans({'%at%': rule.updatedAt ? rule.updatedAt|date('Y-m-d H:i') : '—'}) }}{% else %}{{ fm.type_label(type, type_id) }} · {{ type_id }}{% endif %}</div></div>
-{% if editing and can_admin %}<div class="sy-actions">{{ fm.post('flagman_rule_delete', rule.id, 'rule.delete'|trans, null, 'sy-btn dng', {title: 'rule.delete_confirm'|trans, text: 'rule.delete_confirm_text'|trans, what: rule.name ~ ' · ' ~ rule.alertType, action: 'rule.delete_action'|trans}) }}</div>{% endif %}
-</div>
+{% if editing %}
+{{ include('@Flagman/_rule_head.html.twig', {active_tab: 'configuration'}) }}
+{% else %}
+<div class="sy-head"><div><h1>{{ 'rule.new'|trans }}</h1><div class="sub">{{ fm.type_label(type, type_id) }} · {{ type_id }}</div></div></div>
+{% endif %}
 
 {% if app.request.query.get('saved') %}<div class="sy-notice"><span class="sy-dot ok"></span><div>{{ 'rule.saved'|trans }}</div></div>{% endif %}
 {% if error %}<div class="sy-notice bad" role="alert"><span class="sy-dot bad"></span><div>{{ error|trans }}</div></div>{% endif %}
 {% if type is null %}<div class="sy-notice warning"><span class="sy-dot warning"></span><div>{{ 'rule.unknown_type'|trans({'%type%': type_id}) }}</div></div>{% endif %}
 
-<div class="fm-cols">
-<section class="sy-panel">
+<div class="sy-split">
+<div><section class="sy-panel">
 <div class="sy-ph"><h2>{{ 'rule.panel'|trans }}</h2></div>
 {% if type %}
 <form class="sy-form" method="post" action="{{ editing ? path(action, {id: rule.id}) : path(action) }}">
@@ -35,7 +36,20 @@
 {% for attribute in type.attributes %}
 {% set chosen = (values.filters ?? {})[attribute.name] ?? [] %}
 <dt>{{ attribute.label|trans({}, type.translationDomain) }}</dt>
-<dd>{% if attribute.choices is not empty %}<span class="fm-picks">{% for choice in attribute.choices %}<label class="sy-check"><input type="checkbox" name="filters[{{ attribute.name }}][]" value="{{ choice }}"{% if choice in chosen %} checked{% endif %}>{{ choice }}</label>{% endfor %}</span>{% else %}<input name="filters[{{ attribute.name }}]" value="{{ chosen is iterable ? chosen|join(', ') : chosen }}" placeholder="{{ 'rule.any_value'|trans }}" style="width: 100%">{% endif %}</dd>
+<dd>{% set sep = attribute.choices|filter(c => ':' in c)|length == attribute.choices|length ? ':' : (attribute.choices|filter(c => '.' in c)|length == attribute.choices|length ? '.' : null) %}
+{% if attribute.choices|length > 8 and sep %}
+{# Many choices ("fluxx.workers", "headway.headway.failed", "command:app:import"…): grouped by their first part, without it repeated. #}
+{% set groups = {} %}
+{% for choice in attribute.choices %}{% set group = choice|split(sep)|first %}{% set groups = groups|merge({(group): (groups[group] ?? [])|merge([choice])}) %}{% endfor %}
+<div class="fm-groups">
+{% for group, list in groups %}
+{% set picked = list|filter(choice => choice in chosen)|length %}
+<details class="fm-group"{% if picked > 0 %} open{% endif %}><summary>{% if sep == '.' %}{{ fm.product(group) }}{% else %}<b>{{ group }}</b>{% endif %} <small>{{ picked > 0 ? 'rule.picked'|trans({'%picked%': picked, '%count%': list|length}) : 'rule.choices'|trans({'%count%': list|length}) }}</small></summary>
+<span class="fm-picks">{% for choice in list %}{% set short = sep in choice ? choice|slice(group|length + 1) : choice %}{% if short starts with group ~ sep %}{% set short = short|slice(group|length + 1) %}{% endif %}<label class="sy-check" title="{{ choice }}"><input type="checkbox" name="filters[{{ attribute.name }}][]" value="{{ choice }}"{% if choice in chosen %} checked{% endif %}>{{ short }}</label>{% endfor %}</span>
+</details>
+{% endfor %}
+</div>
+{% elseif attribute.choices is not empty %}<span class="fm-picks">{% for choice in attribute.choices %}<label class="sy-check"><input type="checkbox" name="filters[{{ attribute.name }}][]" value="{{ choice }}"{% if choice in chosen %} checked{% endif %}>{{ choice }}</label>{% endfor %}</span>{% else %}<input name="filters[{{ attribute.name }}]" value="{{ chosen is iterable ? chosen|join(', ') : chosen }}" placeholder="{{ 'rule.any_value'|trans }}" style="width: 100%">{% endif %}</dd>
 {% endfor %}
 </dl>
 <small>{{ 'rule.filters_hint'|trans }}</small></div>
@@ -52,8 +66,8 @@
 {% endif %}
 </div>
 
-<div class="sy-field"><label>{{ 'rule.severity'|trans }}</label><div class="fm-picks">{% for option in ['info', 'warning', 'critical'] %}<label class="sy-check"><input type="radio" name="severity" value="{{ option }}"{% if (values.severity ?? 'warning') == option %} checked{% endif %}>{{ ('severity.' ~ option)|trans }}</label>{% endfor %}</div></div>
-<div class="sy-field"><label>{{ 'rule.grouping'|trans }}</label><div class="fm-picks">{% for option in ['subject', 'rule'] %}<label class="sy-check"><input type="radio" name="grouping" value="{{ option }}"{% if (values.grouping ?? 'subject') == option %} checked{% endif %}>{{ ('rule.grouping_' ~ option)|trans }}</label>{% endfor %}</div></div>
+<div class="sy-field"><label>{{ 'rule.severity'|trans }}</label><div class="sy-choices">{% for option in ['info', 'warning', 'critical'] %}<label><input type="radio" name="severity" value="{{ option }}"{% if (values.severity ?? 'warning') == option %} checked{% endif %}>{{ ('severity.' ~ option)|trans }}</label>{% endfor %}</div></div>
+<div class="sy-field"><label>{{ 'rule.grouping'|trans }}</label><div class="sy-choices">{% for option in ['subject', 'rule'] %}<label><input type="radio" name="grouping" value="{{ option }}"{% if (values.grouping ?? 'subject') == option %} checked{% endif %}>{{ ('rule.grouping_' ~ option)|trans }}</label>{% endfor %}</div></div>
 
 <div class="sy-field"><label>{{ 'rule.recipients'|trans }}</label>
 <dl class="sy-kv" style="grid-template-columns: 110px minmax(0, 1fr); margin: 0; align-items: start">
@@ -69,7 +83,7 @@
 {% if can_admin %}<div class="sy-form-actions"><button class="sy-btn pri" type="submit">{{ 'rule.save'|trans }}</button><a class="sy-btn ghost" href="{{ path('flagman_rules') }}">{{ 'rule.cancel'|trans }}</a></div>{% endif %}
 </form>
 {% endif %}
-</section>
+</section></div>
 
 <div>
 {% if editing and type %}
@@ -77,16 +91,7 @@
 <div class="sy-ph"><h2>{{ 'rule.in_words'|trans }}</h2></div>
 <div class="fm-words">{{ ('rule.words'|trans|e)|replace({'%type%': '<b>' ~ (type.label|trans({}, type.translationDomain)|e) ~ '</b>', '%condition%': fm.condition(rule, type), '%severity%': '<b>' ~ (('severity.' ~ rule.severity.value)|trans|e) ~ '</b>', '%grouping%': ('rule.grouping_' ~ rule.grouping.value)|trans|e, '%recipients%': '<b>' ~ fm.recipients(rule.recipients) ~ '</b>'})|raw }}{% for attribute, values_of in rule.filters %} {{ 'rule.words_filter'|trans({'%attribute%': attribute, '%values%': values_of|join(', ')}) }}{% endfor %}</div>
 </section>
-<section class="sy-panel">
-<div class="sy-ph"><h2>{{ 'rule.recent'|trans }}</h2></div>
-<div class="sy-feed">
-{% for row in recent %}
-<div class="sy-feed-row"><time>{{ row.alert.openedAt|date('m-d') }}</time><span class="sy-dot {{ row.alert.state.isOpen ? 'bad' : 'ok' }}"></span><span><a href="{{ path('flagman_alert', {id: row.alert.id}) }}">{{ fm.subject(row.alert.subject) }}</a> · {{ row.alert.state.isOpen ? 'rules.open_since'|trans({'%at%': row.alert.openedAt|date('H:i')}) : fm.duration(row.alert.openFor(row.alert.resolvedAt)) }}</span></div>
-{% else %}
-<div class="sy-empty">{{ 'rule.no_recent'|trans }}</div>
-{% endfor %}
-</div>
-</section>
+{{ sy_links('flagman:rule:' ~ rule.id) }}
 {% else %}
 <section class="sy-panel"><div class="sy-ph"><h2>{{ 'rule.about'|trans }}</h2></div><div class="fm-words">{{ type and type.description ? type.description : 'rule.about_text'|trans }}</div></section>
 {% endif %}

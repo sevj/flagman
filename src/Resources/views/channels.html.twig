@@ -6,20 +6,21 @@
 {% block crumbs %}<a href="{{ path('flagman_alerts') }}">flagman</a> <span class="slash">/</span> <span class="here">{{ 'channels.crumb'|trans }}</span>{% endblock %}
 
 {% block body %}
-<div class="sy-head"><div><h1>{{ 'channels.title'|trans }}</h1><div class="sub">{{ 'channels.sub'|trans({'%count%': rows|length}) }}</div></div></div>
+<div class="sy-head"><div><h1>{{ 'channels.title'|trans }}</h1><div class="sub">{{ 'channels.sub'|trans({'%count%': rows|length}) }}</div></div><div class="sy-actions">{{ sy_live() }}</div></div>
 
 {% if tested %}
 {% if error %}<div class="sy-notice bad" role="alert"><span class="sy-dot bad"></span><div><b>{{ 'channels.test_failed'|trans({'%channel%': tested}) }}</b> {{ error }}</div></div>
 {% else %}<div class="sy-notice"><span class="sy-dot ok"></span><div>{{ 'channels.test_sent'|trans({'%channel%': tested}) }}</div></div>{% endif %}
 {% endif %}
 
+<div data-refresh-region="channels">
 {% set failing = rows|filter(row => row.last is not empty and row.last|filter(d => d.status.value == 'sent') is empty) %}
 {% for row in failing %}
 <div class="sy-notice bad"><span class="sy-dot bad"></span><div><b>{{ 'channels.failing'|trans({'%channel%': row.name, '%count%': row.last|length}) }}</b> {{ row.last|first.error }}</div></div>
 {% endfor %}
 
 <section class="sy-panel">
-<div class="sy-table-wrap"><div class="sy-table" role="table" style="--cols: minmax(170px, 1fr) 160px 100px minmax(240px, 1.6fr) 150px; --min: 900px">
+<div class="sy-table-wrap"><div class="sy-table" role="table" style="--cols: minmax(170px, 1fr) 140px 90px minmax(200px, 1.6fr) auto; --min: 0">
 <div class="sy-tr head" role="row"><span role="columnheader">{{ 'channels.col.channel'|trans }}</span><span role="columnheader">{{ 'channels.col.transport'|trans }}</span><span role="columnheader">{{ 'channels.col.rules'|trans }}</span><span role="columnheader">{{ 'channels.col.last'|trans }}</span><span role="columnheader"></span></div>
 {% for row in rows %}
 {% set last = row.last|first %}
@@ -27,20 +28,13 @@
 <span role="cell" class="cell-stack"><span class="sy-cell-label">{{ 'channels.col.channel'|trans }}</span><span class="strong">{{ row.name }}</span><small>{{ row.name == 'email' ? 'channels.email_hint'|trans : 'channels.config_hint'|trans }}</small></span>
 <span role="cell"><span class="sy-cell-label">{{ 'channels.col.transport'|trans }}</span>{{ row.transport }}</span>
 <span role="cell"><span class="sy-cell-label">{{ 'channels.col.rules'|trans }}</span>{{ 'channels.rules'|trans({'%count%': row.rules}) }}</span>
-<span role="cell"><span class="sy-cell-label">{{ 'channels.col.last'|trans }}</span>{% if last %}<span class="sy-dot {{ last.status.value == 'sent' ? 'ok' : 'bad' }}"></span>&nbsp;<span style="white-space: normal">{{ fm.when(last.at) }} · {{ ('delivery.' ~ last.status.value)|trans }}{% if last.error %}: {{ last.error|sy_truncate(80) }}{% endif %}</span>{% else %}<span class="sy-mu">{{ 'channels.never'|trans }}</span>{% endif %}</span>
+<span role="cell"><span class="sy-cell-label">{{ 'channels.col.last'|trans }}</span>{% if last %}<span class="sy-dot {{ last.status.value == 'sent' ? 'ok' : (last.status.value == 'retrying' ? 'warning' : 'bad') }}"></span>&nbsp;<span style="white-space: normal">{{ fm.when(last.at) }} · {{ ('delivery.' ~ last.status.value)|trans }}{% if last.error %}: {{ last.error|sy_truncate(80) }}{% endif %}</span>{% else %}<span class="sy-mu">{{ 'channels.never'|trans }}</span>{% endif %}</span>
 <span role="cell">{% if can_operate %}<form method="post" action="{{ path('flagman_channel_test', {name: row.name}) }}"><input type="hidden" name="_token" value="{{ sy_token('flagman_channel_test', row.name) }}"><button class="sy-btn sm" type="submit" style="white-space: nowrap">{{ 'channels.test'|trans }}</button></form>{% endif %}</span>
 </div>
 {% endfor %}
 </div></div>
 <div class="sy-foot"><span>{{ 'channels.foot'|trans }}</span></div>
 </section>
+</div>
 
-<section class="sy-panel">
-<div class="sy-ph"><h2>{{ 'channels.adding'|trans }} <small>config/packages/flagman.yaml</small></h2></div>
-<pre class="sy-code" style="margin: 0; padding: 16px 20px">flagman:
-    channels:
-        ops_teams: '%env(FLAGMAN_TEAMS_OPS_DSN)%'      # microsoftteams://…
-        dev_slack: '%env(FLAGMAN_SLACK_DEV_DSN)%'      # slack://TOKEN@default?channel=dev-alerts
-        pager: '%env(FLAGMAN_PAGER_WEBHOOK_URL)%'      # https://… (JSON POST)</pre>
-</section>
 {% endblock %}

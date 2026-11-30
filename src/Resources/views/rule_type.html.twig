@@ -6,13 +6,13 @@
 {% block crumbs %}<a href="{{ path('flagman_alerts') }}">flagman</a> <span class="slash">/</span> <a href="{{ path('flagman_rules') }}">{{ 'rules.crumb'|trans }}</a> <span class="slash">/</span> <span class="here">{{ 'rule_type.crumb'|trans }}</span>{% endblock %}
 
 {% block body %}
-<div class="sy-head"><div><h1>{{ 'rule_type.title'|trans }}</h1><div class="sub">{{ 'rule_type.sub'|trans }}</div></div></div>
+<div class="sy-head"><div><h1>{{ 'rule_type.title'|trans }}</h1></div></div>
 {% for product, product_types in types %}
 <section class="sy-panel">
 <div class="sy-ph"><h2>{{ fm.product(product) }}</h2></div>
 <div class="sy-feed">
 {% for type in product_types %}
-<div class="sy-feed-row" style="grid-template-columns: minmax(0, 1fr) auto auto; align-items: center"><span><b>{{ type.label|trans({}, type.translationDomain) }}</b> <span class="sy-mu">· {{ type.id }} · {{ ('kind.' ~ type.kind.value)|trans }}</span>{% if type.description %}<br><span class="sy-mu">{{ type.description }}</span>{% endif %}</span>{{ fm.severity(type.suggestedSeverity) }}<a class="sy-btn sm" href="{{ path('flagman_rule_new', {type: type.id}) }}">{{ 'rule_type.choose'|trans }}</a></div>
+<div class="sy-feed-row fm-row-pick"><span><b>{{ type.label|trans({}, type.translationDomain) }}</b> <span class="sy-mu">· {{ type.id }} · {{ ('kind.' ~ type.kind.value)|trans }}</span>{% if type.description %}<br><span class="sy-mu">{{ type.description }}</span>{% endif %}</span>{{ fm.severity(type.suggestedSeverity) }}<a class="sy-btn sm" href="{{ path('flagman_rule_new', {type: type.id}) }}">{{ 'rule_type.choose'|trans }}</a></div>
 {% endfor %}
 </div>
 </section>
