@@ -47,7 +47,8 @@ bin/console flagman:rule:create headway.job.missed "Missed jobs" --role headway:
 
 - **Recipients**: roles (`suite_admin`, `<product>:viewer`, `<product>:operator`: the users who have that access), free addresses (`--email`), configured channels (`--channel`). Combine them.
 - **Severity**: `info`, `warning`, `critical`; the type suggests one. A user's preferences (on `/switchyard/me/notifications`: minimum severity, muted products) never hold back a critical alert.
-- **Grouping**: one alert per subject (per run, per endpoint) by default; `--grouped` makes one alert for the whole rule, for noisy types.
+- **Grouping**: one alert per subject by default, the subject being what the type reports on (for `fluxx.run.failed`, the workflow; for `tollbooth.api.errors`, the endpoint). Further occurrences join the open alert (its `occurrences` count) without sending again: people get one notification per episode, not per failure. `--grouped` makes one alert for the whole rule.
+- **Resolution**: an event alert resolves itself after `--window` minutes without a new event (60 by default), a state alert as soon as the state is gone; `notify_resolved` on the rule tells the recipients. A short `--window` makes a new alert, and a new notification, for each failure after a quiet spell.
 - `--if-missing` makes the command safe to run at every deploy.
 
 Choose thresholds that mean someone must act: an alert people learn to ignore is worse than none. Prefer a `--duration` on states (a 10-minute error rate, not one bad minute) and `--count` on events that happen in bursts.
@@ -115,6 +116,8 @@ Route `Flagman\Evaluation\EvaluateSignal` to an async Messenger transport when e
 1. The rule exists: `/switchyard/flagman/rules`.
 2. The channel works: `flagman:channel:test`.
 3. Trigger the condition for real (fail a run, stop a worker), then `bin/console flagman:evaluate` and look at `/switchyard/flagman/alerts`: the alert, its timeline, its deliveries.
+
+For a Fluxx workflow scheduled by Headway, alert on `fluxx.run.failed` (it names the workflow and the run's error) rather than `headway.job.failed`: the Headway execution of a workflow target fails along with the run but carries no error of its own, and both rules would open two alerts for one problem.
 
 When an expected alert did not come: no rule, or its filter does not match the signal's attributes; a silence covers it; the recipient's preferences hold back a non-critical alert; the channel's sends fail (channels page); for a state, `flagman:evaluate` does not run (no Headway, no cron), or the `--duration` has not elapsed yet.
 
