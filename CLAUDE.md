@@ -42,7 +42,7 @@ To see a page, drive headless Edge over CDP as `../tollbooth/scripts/browse.ts` 
   | `Notification` | Who gets what (recipients, user preferences), sending through Mailer and Notifier, the delivery log |
   | `Dashboard` | Screens, suite providers, access |
   | `Health`, `Command` | Health checks, console commands |
-- Times are stored as UTC strings (`Y-m-d H:i:s`), portable across PostgreSQL, MySQL and SQLite. Storage with DBAL only.
+- Times are date columns (`utc_datetime_immutable` from switchyard-kit), written as UTC `Y-m-d H:i:s`. JSON in `json` columns. Storage with DBAL only; the tables are declared in `StorageFlagmanSchema` for `switchyard:setup`, and a change of a column's type comes with an upgrade step.
 - Listeners and handlers stay thin. Logic lives in small services named after their intent. Constructor injection, `final` classes, `readonly` wherever possible.
 
 ## Suite conventions

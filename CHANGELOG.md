@@ -26,6 +26,17 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   page. It refreshes itself with the live indicator.
 
 ### Changed
+- **Typed columns (breaking for anything that reads the tables directly).** Times are date columns
+  (`utc_datetime_immutable` from switchyard-kit: `timestamp` on PostgreSQL, `datetime` on MySQL), always UTC,
+  instead of `Y-m-d H:i:s` strings; the rules' recipients and filters and the alerts' and signals' attributes
+  are `json` columns. Foreign keys tie entries and deliveries to their alert and pending states to their rule
+  (`ON DELETE CASCADE`). An alert keeps its rule id after the rule is deleted, so that column has none.
+- The tables are declared to switchyard-kit (`Storage\FlagmanSchema`, tag `switchyard.schema`):
+  `bin/console switchyard:setup` creates and updates them with every other product's, and `flagman:setup` still
+  does Flagman's only. On an existing install, the upgrade step `0.3-typed-columns` runs once: it deletes the
+  entries, deliveries and pending states whose alert or rule is gone (they would block the foreign keys),
+  empties blank dates and JSON, then converts the columns, keeping every row. Requires switchyard-kit with
+  `switchyard:setup` (branch `feature/storage`).
 - The Health page is gone, and so is its menu item: Flagman's health is its block of the Switchyard suite's
   general page (`/switchyard#flagman`, switchyard-kit's `ProductHealthDetailsProviderInterface`), where
   `/health` leads with a 301. The block shows the open alerts and the age of the last evaluation in its head,

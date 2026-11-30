@@ -55,6 +55,7 @@ use Flagman\Signal\EventLogInterface;
 use Flagman\Signal\StateCollector;
 use Flagman\Signal\SuiteHealthSignals;
 use Flagman\Storage\DbalStorage;
+use Flagman\Storage\FlagmanSchema;
 use Switchyard\Contracts\Link\LinkProviderInterface;
 use Switchyard\Contracts\Signal\AlertRuleLinkInterface;
 use Switchyard\Contracts\Signal\AlertTypeProviderInterface;
@@ -172,11 +173,13 @@ final class FlagmanBundle extends AbstractBundle
         $services = $container->services();
         $connection = $config['connection'];
 
+        $connection = str_contains($connection, '.') ? $connection : 'doctrine.dbal.'.$connection.'_connection';
         $services->set(DbalStorage::class)->args([
-            service(str_contains($connection, '.') ? $connection : 'doctrine.dbal.'.$connection.'_connection'),
+            service($connection),
             service('clock'),
             $config['table_prefix'],
         ]);
+        $services->set(FlagmanSchema::class)->args([service($connection), $config['table_prefix']])->tag('switchyard.schema');
         foreach ([RuleStoreInterface::class, AlertStoreInterface::class, SilenceStoreInterface::class, EventLogInterface::class, PendingStateStoreInterface::class, TickLogInterface::class, DeliveryLogInterface::class, PreferenceStoreInterface::class] as $interface) {
             $services->alias($interface, DbalStorage::class);
         }
