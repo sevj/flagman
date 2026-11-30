@@ -21,6 +21,7 @@ use Flagman\Dashboard\Home\HomeStatus;
 use Flagman\Dashboard\Suite\FlagmanAccountSection;
 use Flagman\Dashboard\Suite\FlagmanAttention;
 use Flagman\Dashboard\Suite\FlagmanHealth;
+use Flagman\Dashboard\Suite\FlagmanLinks;
 use Flagman\Dashboard\Suite\FlagmanNavigation;
 use Flagman\Dashboard\Suite\FlagmanProduct;
 use Flagman\Dashboard\Suite\FlagmanRuleLinks;
@@ -53,6 +54,7 @@ use Flagman\Signal\EventLogInterface;
 use Flagman\Signal\StateCollector;
 use Flagman\Signal\SuiteHealthSignals;
 use Flagman\Storage\DbalStorage;
+use Switchyard\Contracts\Link\LinkProviderInterface;
 use Switchyard\Contracts\Signal\AlertRuleLinkInterface;
 use Switchyard\Contracts\Signal\AlertTypeProviderInterface;
 use Switchyard\Contracts\Signal\SignalEvent;
@@ -323,6 +325,12 @@ final class FlagmanBundle extends AbstractBundle
         }
         if (interface_exists(AccountSectionProviderInterface::class)) {
             $services->set(FlagmanAccountSection::class)->args([service('translator'), service('router')])->tag('switchyard.account_section');
+        }
+        if (interface_exists(LinkProviderInterface::class)) {
+            $services->set(FlagmanLinks::class)
+                ->args([service(RuleStoreInterface::class), service('router'), service('logger')->nullOnInvalid()])
+                ->tag('switchyard.link_provider')
+                ->tag('switchyard.reference_resolver');
         }
         if (interface_exists(AlertRuleLinkInterface::class)) {
             $services->set(FlagmanRuleLinks::class)->args([service(AlertTypeCatalog::class), service(Access::class), service('router')]);
