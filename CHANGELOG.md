@@ -7,6 +7,8 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-01
+
 ### Added
 - An alert can be linked from another product: `flagman:alert:<id>` resolves to the alert's page, named after
   its rule (or its alert type once the rule is deleted), through the resolver Flagman already registers for its
