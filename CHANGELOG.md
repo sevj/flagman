@@ -7,6 +7,21 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+- An alert can be linked from another product: `flagman:alert:<id>` resolves to the alert's page, named after
+  its rule (or its alert type once the rule is deleted), through the resolver Flagman already registers for its
+  rules (`switchyard.reference_resolver`).
+- The alerts another product's object raised are listed for that object's page: Flagman registers
+  `Flagman\Dashboard\Suite\FlagmanCausedAlerts`, tagged `switchyard.caused_objects_provider`
+  (switchyard-contracts' `CausedObjectsProviderInterface`). Asked for a Fluxx step, a Headway execution or a
+  Tollbooth call, it returns the alerts, open or resolved, whose subject is exactly that object, and the
+  grouped alerts that received a signal about it, the latest opened first, as `flagman:alert:<id>` references.
+
+### Upgrade notes
+- Two indexes make that lookup fast: `flagman_alert_by_subject` (subject, opened_at) on the alerts and
+  `flagman_entry_by_subject` (subject) on their timeline. Run `bin/console switchyard:setup` (or
+  `flagman:setup`) to add them; no row is converted, and Flagman works without them in the meantime.
+
 ## [1.1.0] - 2026-11-30
 
 ### Added

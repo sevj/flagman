@@ -101,6 +101,7 @@ final class FlagmanSchema extends DbalSchemaProvider
         $alerts->addUniqueIndex(['open_key'], $this->table('alert').'_open_key');
         $alerts->addIndex(['rule_id', 'opened_at'], $this->table('alert').'_by_rule');
         $alerts->addIndex(['resolved_at'], $this->table('alert').'_by_resolution');
+        $alerts->addIndex(['subject', 'opened_at'], $this->table('alert').'_by_subject');
 
         $entries = $schema->createTable($this->table('entry'));
         $entries->addColumn('id', Types::INTEGER, ['autoincrement' => true]);
@@ -112,6 +113,7 @@ final class FlagmanSchema extends DbalSchemaProvider
         $entries->addColumn('subject', Types::STRING, ['length' => 255, 'notnull' => false]);
         $entries->setPrimaryKey(['id']);
         $entries->addIndex(['alert_id', 'at'], $this->table('entry').'_by_alert');
+        $entries->addIndex(['subject'], $this->table('entry').'_by_subject');
         $entries->addForeignKeyConstraint($this->table('alert'), ['alert_id'], ['id'], ['onDelete' => 'CASCADE'], $this->table('entry').'_alert');
 
         $events = $schema->createTable($this->table('event'));

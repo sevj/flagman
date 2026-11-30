@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Flagman\Dashboard\Suite;
 
+use Flagman\Alert\AlertStoreInterface;
 use Flagman\Rule\RuleStoreInterface;
 use Psr\Log\LoggerInterface;
 use Switchyard\Contracts\Link\Link;
@@ -17,8 +18,8 @@ use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 
 /**
  * Flagman's links (links.md, section 3): each enabled rule watches the signals of a product, or of one object
- * when its filter names exactly one (a source, a workflow, a job). "flagman:rule:<id>" resolves to the rule,
- * without asking who is looking: the page checks access.
+ * when its filter names exactly one (a source, a workflow, a job). "flagman:rule:<id>" resolves to the rule and
+ * "flagman:alert:<id>" to the alert, without asking who is looking: the page checks access.
  *
  * @internal
  */
@@ -37,6 +38,7 @@ final readonly class FlagmanLinks implements LinkProviderInterface, ObjectRefere
         private RuleStoreInterface $rules,
         private UrlGeneratorInterface $urls,
         private ?LoggerInterface $logger = null,
+        private ?AlertStoreInterface $alerts = null,
     ) {
     }
 
@@ -61,7 +63,20 @@ final readonly class FlagmanLinks implements LinkProviderInterface, ObjectRefere
 
     public function resolve(ObjectReference $reference): ?ResolvedReference
     {
-        if (self::PRODUCT !== $reference->product || 'rule' !== $reference->type || 1 !== preg_match('/^\d+$/', $reference->id)) {
+        if (self::PRODUCT !== $reference->product || 1 !== preg_match('/^\d+$/', $reference->id)) {
+            return null;
+        }
+        if ('alert' === $reference->type) {
+            $alert = $this->alerts?->alert((int) $reference->id);
+            if (null === $alert) {
+                return null;
+            }
+            // Named as its page is: after its rule, or its alert type once the rule is gone.
+            $name = $this->rules->rule($alert->ruleId)->name ?? $alert->alertType;
+
+            return new ResolvedReference($reference, $this->urls->generate('flagman_alert', ['id' => $alert->id]), 'Flagman · '.$name);
+        }
+        if ('rule' !== $reference->type) {
             return null;
         }
         $rule = $this->rules->rule((int) $reference->id);
