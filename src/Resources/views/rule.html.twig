@@ -91,6 +91,7 @@
 <div class="sy-ph"><h2>{{ 'rule.in_words'|trans }}</h2></div>
 <div class="fm-words">{{ ('rule.words'|trans|e)|replace({'%type%': '<b>' ~ (type.label|trans({}, type.translationDomain)|e) ~ '</b>', '%condition%': fm.condition(rule, type), '%severity%': '<b>' ~ (('severity.' ~ rule.severity.value)|trans|e) ~ '</b>', '%grouping%': ('rule.grouping_' ~ rule.grouping.value)|trans|e, '%recipients%': '<b>' ~ fm.recipients(rule.recipients) ~ '</b>'})|raw }}{% for attribute, values_of in rule.filters %} {{ 'rule.words_filter'|trans({'%attribute%': attribute, '%values%': values_of|join(', ')}) }}{% endfor %}</div>
 </section>
+{{ sy_links('flagman:rule:' ~ rule.id) }}
 {% else %}
 <section class="sy-panel"><div class="sy-ph"><h2>{{ 'rule.about'|trans }}</h2></div><div class="fm-words">{{ type and type.description ? type.description : 'rule.about_text'|trans }}</div></section>
 {% endif %}
