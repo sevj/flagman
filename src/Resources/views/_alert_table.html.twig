@@ -10,7 +10,7 @@
 {% if not alert.state.isOpen and not resolved_header and state != 'resolved' %}{% set resolved_header = true %}<div class="sy-group" role="row">{{ (resolved_label ?? 'alerts.resolved')|trans }}<span class="n"></span></div>{% endif %}
 <a class="sy-tr{{ alert.state.isOpen and not row.silenced and alert.state.value == 'open' ? (alert.severity.value == 'critical' ? ' bad' : (alert.severity.value == 'warning' ? ' warn' : '')) : '' }}" role="row" href="{{ path('flagman_alert', {id: alert.id}) }}" data-search-text="{{ alert.subject }} {{ alert.lastMessage }} {{ row.rule ? row.rule.name : '' }}">
 <span role="cell"><span class="sy-cell-label">{{ 'alerts.col.severity'|trans }}</span>{{ fm.severity(alert.severity) }}</span>
-<span role="cell" class="cell-stack"><span class="sy-cell-label">{{ 'alerts.col.alert'|trans }}</span><span class="strong{{ alert.state.isOpen and not row.silenced ? '' : ' sy-mu' }}">{{ row.rule ? row.rule.name : alert.alertType }}</span><small>{{ alert.lastMessage|sy_truncate(110) }}</small></span>
+<span role="cell" class="cell-stack"><span class="sy-cell-label">{{ 'alerts.col.alert'|trans }}</span><span class="strong{{ alert.state.isOpen and not row.silenced ? '' : ' sy-mu' }}">{{ row.rule ? row.rule.name : alert.alertType }}</span><small>{{ alert.lastMessage|sy_truncate(110)|sy_products }}</small></span>
 <span role="cell"><span class="sy-cell-label">{{ 'alerts.col.product'|trans }}</span>{{ fm.product(alert.product) }}</span>
 <span role="cell"><span class="sy-cell-label">{{ 'alerts.col.state'|trans }}</span>{{ fm.state(alert, row.silenced) }}</span>
 <span role="cell" class="cell-stack"><span class="sy-cell-label">{{ 'alerts.col.condition'|trans }}</span><span>{{ alert.kind.value == 'event' ? 'alerts.occurrences'|trans({'%count%': alert.count}) : (alert.value is not null ? alert.value : 'alerts.ongoing'|trans) }}</span><small>{{ ('kind.' ~ alert.kind.value)|trans }}</small></span>
@@ -18,7 +18,7 @@
 <span role="cell"><span class="sy-cell-label">{{ 'alerts.col.notified'|trans }}</span><span style="white-space: normal">{{ row.rule ? fm.recipients(row.rule.recipients) : '—' }}</span></span>
 </a>
 {% else %}
-<div class="sy-empty">{{ empty ?? (state == 'open' ? 'alerts.empty_open' : 'alerts.empty')|trans }}</div>
+<div class="sy-empty">{{ (empty ?? (state == 'open' ? 'alerts.empty_open' : 'alerts.empty')|trans)|sy_products }}</div>
 {% endfor %}
 </div>
 </div>

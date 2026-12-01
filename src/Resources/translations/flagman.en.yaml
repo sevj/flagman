@@ -339,6 +339,9 @@ health:
     active: '{1} 1 active silence.|]1,Inf[ %count% active silences.'
 
 suite:
+  activity:
+    fired: '%product%: %message%'
+    resolved: 'Resolved · %product%: %message%'
   summary:
     none: no open alert
     open: '%count% open · %critical% critical'

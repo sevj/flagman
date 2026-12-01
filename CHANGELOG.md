@@ -7,6 +7,20 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-01
+
+### Added
+- Flagman's part of the suite's activity page (switchyard-kit 1.6): the alerts that fired over the last week and
+  those resolved since, each as the subject of its line, for a user who may view Flagman. An alert stays on its own
+  line: it is folded into a run only once signals name their object.
+
+### Changed
+- An alert's message, the empty alert lists and the rules' notice show the mark of each product they name ("No
+  Fluxx worker reads the queue").
+
+### Upgrade notes
+- Requires switchyard-kit 1.6, switchyard-ui 1.7 and switchyard-contracts 1.6.
+
 ## [1.2.0] - 2026-12-01
 
 ### Added
