@@ -20,6 +20,7 @@ use Flagman\Dashboard\Board;
 use Flagman\Dashboard\DashboardController;
 use Flagman\Dashboard\Home\HomeStatus;
 use Flagman\Dashboard\Suite\FlagmanAccountSection;
+use Flagman\Dashboard\Suite\FlagmanActivity;
 use Flagman\Dashboard\Suite\FlagmanAttention;
 use Flagman\Dashboard\Suite\FlagmanCausedAlerts;
 use Flagman\Dashboard\Suite\FlagmanHealth;
@@ -355,6 +356,7 @@ final class FlagmanBundle extends AbstractBundle
             $services->set(FlagmanHealthDetails::class)->args([service(AlertStoreInterface::class), service(TickLogInterface::class), service('clock'), service('translator')])->tag('switchyard.health_details');
         }
         $services->set(FlagmanSummary::class)->args([service(AlertStoreInterface::class), service('translator'), service('router')])->tag('switchyard.summary');
+        $services->set(FlagmanActivity::class)->args([service(AlertStoreInterface::class), service(Access::class), service('translator'), service('router')])->tag('switchyard.activity');
         if (interface_exists(AttentionProviderInterface::class)) {
             $services->set(FlagmanAttention::class)->args([service(AlertStoreInterface::class), service('translator'), service('router')])->tag('switchyard.attention');
         }

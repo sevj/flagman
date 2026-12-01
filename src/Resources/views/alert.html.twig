@@ -40,7 +40,7 @@
 <div class="sy-ph"><h2>{{ 'alert.subject_panel'|trans }}</h2></div>
 <dl class="sy-kv sy-pad" style="margin: 0">
 <dt>{{ 'alert.kv.subject'|trans }}</dt><dd>{{ fm.subject(alert.subject) }}</dd>
-<dt>{{ 'alert.kv.last_message'|trans }}</dt><dd>{{ alert.lastMessage }}</dd>
+<dt>{{ 'alert.kv.last_message'|trans }}</dt><dd>{{ alert.lastMessage|sy_products }}</dd>
 <dt>{{ 'alert.kv.occurrences'|trans }}</dt><dd>{{ alert.count }} · {{ 'alert.kv.first'|trans }} {{ fm.when(alert.firstSeenAt) }} · {{ 'alert.kv.last'|trans }} {{ fm.when(alert.lastSeenAt) }}</dd>
 <dt>{{ 'alert.kv.opened'|trans }}</dt><dd>{{ fm.when(alert.openedAt) }}{% if rule %} · {{ fm.condition(rule, type) }}{% endif %}</dd>
 {% if alert.value is not null %}<dt>{{ 'alert.kv.value'|trans }}</dt><dd>{{ alert.value }}{% if type and type.measure %} {{ type.measure.unit }}{% endif %}</dd>{% endif %}
