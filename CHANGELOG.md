@@ -7,6 +7,8 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-01
+
 ### Added
 - Flagman's part of the suite's activity page (switchyard-kit 1.6): the alerts that fired over the last week and
   those resolved since, each as the subject of its line, for a user who may view Flagman. An alert stays on its own
