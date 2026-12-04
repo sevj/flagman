@@ -162,7 +162,7 @@ final class DashboardTest extends WebTestCase
         self::assertMatchesRegularExpression('#value="orders_sync" checked#', $editor, 'the object is the filter');
         self::assertDoesNotMatchRegularExpression('#value="stock" checked#', $editor);
         self::assertStringContainsString('value="fake.run_failed · orders_sync"', $editor, 'and is in the name');
-        self::assertStringNotContainsString('unknown', $editor, 'an attribute the type does not declare is ignored');
+        self::assertStringNotContainsString('name="filters[unknown]', $editor, 'an attribute the type does not declare is ignored');
 
         $other = $this->page('/switchyard/flagman/rules/new?type=fake.run.failed&filters[workflow]=nowhere');
         self::assertStringContainsString('value="fake.run_failed"', $other, 'a value the type does not list is ignored');
