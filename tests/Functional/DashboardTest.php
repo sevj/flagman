@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Flagman\Tests\Functional;
 
 use Flagman\Alert\AlertStoreInterface;
+use Flagman\Alert\OpenCounts;
 use Flagman\Dashboard\Suite\FlagmanHealth;
 use Flagman\Dashboard\Suite\FlagmanHealthDetails;
 use Flagman\Evaluation\Evaluator;
@@ -107,7 +108,7 @@ final class DashboardTest extends WebTestCase
         $ticks = self::getContainer()->get(TickLogInterface::class);
         $translator = self::getContainer()->get('translator');
         \assert($ticks instanceof TickLogInterface && $translator instanceof TranslatorInterface);
-        $details = new FlagmanHealthDetails($this->alerts(), $ticks, new MockClock(), $translator);
+        $details = new FlagmanHealthDetails(new OpenCounts($this->alerts()), $ticks, new MockClock(), $translator);
         self::assertSame(['1 open alert', 'never evaluated'], $details->headline());
         self::assertSame(['evaluation', 'who watches the watcher'], array_map(static fn ($fact): string => $fact->label, $details->facts()));
     }

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Flagman\Dashboard\Suite;
 
-use Flagman\Alert\AlertStoreInterface;
+use Flagman\Alert\OpenCounts;
 use Switchyard\Kit\Navigation\NavigationProviderInterface;
 use Switchyard\Kit\Navigation\NavItem;
 use Switchyard\Kit\Navigation\NavSection;
@@ -16,7 +16,7 @@ use Switchyard\Kit\Navigation\Tone;
 final readonly class FlagmanNavigation implements NavigationProviderInterface
 {
     public function __construct(
-        private AlertStoreInterface $alerts,
+        private OpenCounts $open,
     ) {
     }
 
@@ -27,7 +27,7 @@ final readonly class FlagmanNavigation implements NavigationProviderInterface
 
     public function sections(): array
     {
-        $counts = $this->alerts->openCounts();
+        $counts = $this->open->all();
         $open = $counts['critical'] + $counts['warning'] + $counts['info'];
 
         return [

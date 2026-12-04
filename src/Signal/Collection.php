@@ -26,6 +26,14 @@ final readonly class Collection
         return array_values(array_filter($this->states, static fn (SignalState $state): bool => $state->type === $type));
     }
 
+    /**
+     * @return list<string> the providers that threw, by short class name
+     */
+    public function failedNames(): array
+    {
+        return array_map(static fn (string $class): string => substr((string) strrchr('\\'.$class, '\\'), 1), $this->failedProviders);
+    }
+
     public function complete(): bool
     {
         return [] === $this->failedProviders;

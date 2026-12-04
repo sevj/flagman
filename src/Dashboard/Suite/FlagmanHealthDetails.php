@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Flagman\Dashboard\Suite;
 
-use Flagman\Alert\AlertStoreInterface;
+use Flagman\Alert\OpenCounts;
 use Flagman\Evaluation\TickLogInterface;
 use Psr\Clock\ClockInterface;
 use Switchyard\Kit\Health\HealthFact;
@@ -21,7 +21,7 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 final readonly class FlagmanHealthDetails implements ProductHealthDetailsProviderInterface
 {
     public function __construct(
-        private AlertStoreInterface $alerts,
+        private OpenCounts $open,
         private TickLogInterface $ticks,
         private ClockInterface $clock,
         private TranslatorInterface $translator,
@@ -35,7 +35,7 @@ final readonly class FlagmanHealthDetails implements ProductHealthDetailsProvide
 
     public function headline(): array
     {
-        $counts = $this->alerts->openCounts();
+        $counts = $this->open->all();
 
         return [
             $this->trans('health.headline.open', ['%count%' => $counts['critical'] + $counts['warning'] + $counts['info']]),

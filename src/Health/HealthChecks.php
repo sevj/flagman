@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Flagman\Health;
 
 use Flagman\Alert\SilenceStoreInterface;
+use Flagman\Evaluation\SourcesLogInterface;
 use Flagman\Evaluation\TickLogInterface;
 use Flagman\Notification\Channels;
 use Flagman\Notification\DeliveryLogInterface;
@@ -104,14 +105,21 @@ final class HealthChecks
         };
     }
 
+    /**
+     * As the last evaluation found them; read here only before the first one. When evaluations stop, the tick's own
+     * check says so.
+     */
     private function sources(): HealthCheck
     {
-        $collection = $this->states->collect();
-        if (!$collection->complete()) {
-            return new HealthCheck('sources', HealthCheck::WARNING, 'health.sources.failing', ['%sources%' => implode(', ', array_map(static fn (string $class): string => substr((string) strrchr('\\'.$class, '\\'), 1), $collection->failedProviders))]);
+        $sources = $this->ticks instanceof SourcesLogInterface ? $this->ticks->lastSources() : null;
+        if (null === $sources) {
+            $collection = $this->states->collect();
+            $sources = ['states' => \count($collection->states), 'failed' => $collection->failedNames()];
         }
 
-        return new HealthCheck('sources', HealthCheck::OK, 'health.sources.ok', ['%count%' => \count($collection->states)]);
+        return [] !== $sources['failed']
+            ? new HealthCheck('sources', HealthCheck::WARNING, 'health.sources.failing', ['%sources%' => implode(', ', $sources['failed'])])
+            : new HealthCheck('sources', HealthCheck::OK, 'health.sources.ok', ['%count%' => $sources['states']]);
     }
 
     private function silences(): HealthCheck

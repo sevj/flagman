@@ -144,6 +144,9 @@ final readonly class Evaluator
         }
 
         $this->events->pruneEvents($now->modify(\sprintf('-%d seconds', $longestWindow + 3600)));
+        if ($this->ticks instanceof SourcesLogInterface) {
+            $this->ticks->recordSources(\count($collection->states), $collection->failedNames());
+        }
         $this->ticks->beat($now);
     }
 
