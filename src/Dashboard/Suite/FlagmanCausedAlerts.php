@@ -7,6 +7,7 @@ namespace Flagman\Dashboard\Suite;
 use Flagman\Alert\AlertsAboutInterface;
 use Switchyard\Contracts\Correlation\CausedObjectsProviderInterface;
 use Switchyard\Contracts\Reference\ObjectReference;
+use Switchyard\Kit\Correlation\CausedObjectsBatchInterface;
 
 /**
  * The alerts another product's object raised (a Fluxx step, a Headway execution, a Tollbooth call), for that
@@ -15,7 +16,7 @@ use Switchyard\Contracts\Reference\ObjectReference;
  *
  * @internal
  */
-final readonly class FlagmanCausedAlerts implements CausedObjectsProviderInterface
+final readonly class FlagmanCausedAlerts implements CausedObjectsProviderInterface, CausedObjectsBatchInterface
 {
     public function __construct(private AlertsAboutInterface $alerts)
     {
@@ -23,9 +24,14 @@ final readonly class FlagmanCausedAlerts implements CausedObjectsProviderInterfa
 
     public function causedBy(ObjectReference $cause, int $limit = 20): array
     {
+        return $this->causedByEach([$cause], $limit)[(string) $cause] ?? [];
+    }
+
+    public function causedByEach(array $causes, int $limit = 20): array
+    {
         return array_map(
-            static fn (int $id): ObjectReference => new ObjectReference(FlagmanLinks::PRODUCT, 'alert', (string) $id),
-            $this->alerts->alertsAbout((string) $cause, $limit),
+            static fn (array $ids): array => array_map(static fn (int $id): ObjectReference => new ObjectReference(FlagmanLinks::PRODUCT, 'alert', (string) $id), $ids),
+            $this->alerts->alertsAboutEach(array_map(strval(...), $causes), $limit),
         );
     }
 }

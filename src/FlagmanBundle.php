@@ -367,7 +367,8 @@ final class FlagmanBundle extends AbstractBundle
             $services->set(FlagmanLinks::class)
                 ->args([service(RuleStoreInterface::class), service('router'), service('logger')->nullOnInvalid(), service(AlertStoreInterface::class)])
                 ->tag('switchyard.link_provider')
-                ->tag('switchyard.reference_resolver');
+                ->tag('switchyard.reference_resolver')
+                ->tag('kernel.reset', ['method' => 'reset']);
         }
         if (interface_exists(AlertRuleLinkInterface::class)) {
             $services->set(FlagmanRuleLinks::class)->args([service(AlertTypeCatalog::class), service(Access::class), service('router')]);

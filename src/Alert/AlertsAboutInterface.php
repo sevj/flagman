@@ -19,4 +19,13 @@ interface AlertsAboutInterface
      *                   about it, the latest opened first
      */
     public function alertsAbout(string $subject, int $limit): array;
+
+    /**
+     * The same for several objects at once.
+     *
+     * @param list<string> $subjects
+     *
+     * @return array<string, list<int>> by subject, those without alert left out
+     */
+    public function alertsAboutEach(array $subjects, int $limit): array;
 }

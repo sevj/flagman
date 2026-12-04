@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Flagman\Dashboard;
 
 use Flagman\Alert\Alert;
+use Flagman\Alert\AlertBatchInterface;
 use Flagman\Alert\AlertFilter;
 use Flagman\Alert\AlertStoreInterface;
 use Flagman\Alert\Silence;
@@ -49,14 +50,15 @@ final readonly class Board
      */
     public function alerts(AlertFilter $filter): array
     {
-        $now = $this->now();
         $rules = $this->rulesById();
+        $alerts = $this->alerts->searchAlerts($filter);
+        $silenced = $this->silences->coveringEach(array_filter($alerts, static fn (Alert $alert): bool => $alert->state->isOpen()), $this->now());
 
-        return array_map(fn (Alert $alert): array => [
+        return array_map(static fn (int $i, Alert $alert): array => [
             'alert' => $alert,
             'rule' => $rules[$alert->ruleId] ?? null,
-            'silenced' => $alert->state->isOpen() && null !== $this->silences->covering($alert, $now),
-        ], $this->alerts->searchAlerts($filter));
+            'silenced' => isset($silenced[$i]),
+        ], array_keys($alerts), $alerts);
     }
 
     /**
@@ -105,11 +107,19 @@ final readonly class Board
      */
     public function rules(): array
     {
+        $rules = $this->rules->allRules();
+        $batch = $this->alerts instanceof AlertBatchInterface ? $this->alerts : null;
+        $last = $batch?->lastOfRules(array_values(array_filter(array_map(static fn (Rule $rule): ?int => $rule->id, $rules), is_int(...)))) ?? [];
+
         return array_map(fn (Rule $rule): array => [
             'rule' => $rule,
             'type' => $this->catalog->get($rule->alertType),
-            'last' => null === $rule->id ? null : $this->alerts->lastOfRule($rule->id),
-        ], $this->rules->allRules());
+            'last' => match (true) {
+                null === $rule->id => null,
+                null === $batch => $this->alerts->lastOfRule($rule->id),
+                default => $last[$rule->id] ?? null,
+            },
+        ], $rules);
     }
 
     /**

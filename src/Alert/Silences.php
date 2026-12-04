@@ -12,12 +12,29 @@ final readonly class Silences
 
     public function covering(Alert $alert, \DateTimeImmutable $at): ?Silence
     {
-        foreach ($this->store->activeSilences($at) as $silence) {
-            if ($silence->covers($alert, $at)) {
-                return $silence;
+        return $this->coveringEach([$alert], $at)[0] ?? null;
+    }
+
+    /**
+     * @param array<int, Alert> $alerts
+     *
+     * @return array<int, Silence> under the key of the alert, the silences read once for all of them
+     */
+    public function coveringEach(array $alerts, \DateTimeImmutable $at): array
+    {
+        if ([] === $alerts) {
+            return [];
+        }
+
+        $silences = $this->store->activeSilences($at);
+        $covering = [];
+        foreach ($alerts as $i => $alert) {
+            $silence = array_find($silences, static fn (Silence $silence): bool => $silence->covers($alert, $at));
+            if (null !== $silence) {
+                $covering[$i] = $silence;
             }
         }
 
-        return null;
+        return $covering;
     }
 }
