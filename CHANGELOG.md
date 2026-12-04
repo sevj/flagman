@@ -7,6 +7,8 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.3.1] - 2026-12-04
+
 ### Fixed
 - The "Create an alert" link other products show on their pages no longer runs every health check of the suite to
   know whether its alert type exists: on a page of an API in Tollbooth, that was some fifty queries. The checks run
