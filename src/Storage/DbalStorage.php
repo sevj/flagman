@@ -21,6 +21,7 @@ use Flagman\Alert\SilenceScope;
 use Flagman\Alert\SilenceStoreInterface;
 use Flagman\Evaluation\PendingState;
 use Flagman\Evaluation\PendingStateStoreInterface;
+use Flagman\Evaluation\SourcesLogInterface;
 use Flagman\Evaluation\TickLogInterface;
 use Flagman\Notification\Delivery;
 use Flagman\Notification\DeliveryLogInterface;
@@ -43,7 +44,7 @@ use Switchyard\Contracts\Signal\SignalKind;
  * Every Flagman table, through DBAL only. Times are written as UTC `Y-m-d H:i:s` into date columns, which
  * PostgreSQL, MySQL and SQLite all read back in the same layout.
  */
-final readonly class DbalStorage implements RuleStoreInterface, AlertStoreInterface, AlertBatchInterface, AlertsAboutInterface, SilenceStoreInterface, EventLogInterface, PendingStateStoreInterface, TickLogInterface, DeliveryLogInterface, PreferenceStoreInterface
+final readonly class DbalStorage implements RuleStoreInterface, AlertStoreInterface, AlertBatchInterface, AlertsAboutInterface, SilenceStoreInterface, EventLogInterface, PendingStateStoreInterface, TickLogInterface, SourcesLogInterface, DeliveryLogInterface, PreferenceStoreInterface
 {
     private const string TIME = 'Y-m-d H:i:s';
 
@@ -443,6 +444,33 @@ final readonly class DbalStorage implements RuleStoreInterface, AlertStoreInterf
         $value = $this->connection->fetchOne(\sprintf('SELECT value FROM %s WHERE name = ?', $this->table('meta')), ['tick']);
 
         return \is_string($value) ? $this->date($value) : null;
+    }
+
+    public function recordSources(int $states, array $failed): void
+    {
+        // The column holds 255 characters: the last names give way, never the count.
+        while (mb_strlen($value = (string) json_encode(['states' => $states, 'failed' => $failed], \JSON_INVALID_UTF8_SUBSTITUTE)) > 255) {
+            array_pop($failed);
+        }
+        if (0 !== $this->connection->update($this->table('meta'), ['value' => $value], ['name' => 'sources'])) {
+            return;
+        }
+        try {
+            $this->connection->insert($this->table('meta'), ['name' => 'sources', 'value' => $value]);
+        } catch (UniqueConstraintViolationException) {
+            // MySQL counts no updated row when the value is the same as before.
+        }
+    }
+
+    public function lastSources(): ?array
+    {
+        $value = $this->connection->fetchOne(\sprintf('SELECT value FROM %s WHERE name = ?', $this->table('meta')), ['sources']);
+        $sources = \is_string($value) ? json_decode($value, true) : null;
+        if (!\is_array($sources) || !\is_int($sources['states'] ?? null) || !\is_array($sources['failed'] ?? null)) {
+            return null;
+        }
+
+        return ['states' => $sources['states'], 'failed' => array_values(array_filter($sources['failed'], is_string(...)))];
     }
 
     // ------------------------------------------------------------------ deliveries

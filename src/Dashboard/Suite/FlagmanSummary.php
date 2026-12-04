@@ -6,6 +6,7 @@ namespace Flagman\Dashboard\Suite;
 
 use Flagman\Alert\AlertFilter;
 use Flagman\Alert\AlertStoreInterface;
+use Flagman\Alert\OpenCounts;
 use Switchyard\Kit\Navigation\Tone;
 use Switchyard\Kit\Summary\ProductSummary;
 use Switchyard\Kit\Summary\ProductSummaryProviderInterface;
@@ -21,6 +22,7 @@ final readonly class FlagmanSummary implements ProductSummaryProviderInterface
 {
     public function __construct(
         private AlertStoreInterface $alerts,
+        private OpenCounts $open,
         private TranslatorInterface $translator,
         private UrlGeneratorInterface $urls,
     ) {
@@ -33,7 +35,7 @@ final readonly class FlagmanSummary implements ProductSummaryProviderInterface
 
     public function summary(): ProductSummary
     {
-        $counts = $this->alerts->openCounts();
+        $counts = $this->open->all();
         $t = fn (string $key): string => $this->translator->trans($key, [], 'flagman');
         $url = $this->urls->generate('flagman_alerts');
 

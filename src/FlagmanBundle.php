@@ -6,6 +6,7 @@ namespace Flagman;
 
 use Flagman\Alert\AlertsAboutInterface;
 use Flagman\Alert\AlertStoreInterface;
+use Flagman\Alert\OpenCounts;
 use Flagman\Alert\Silences;
 use Flagman\Alert\SilenceStoreInterface;
 use Flagman\Command\CreateRuleCommand;
@@ -348,14 +349,15 @@ final class FlagmanBundle extends AbstractBundle
             ])
             ->tag('controller.service_arguments');
 
-        $services->set(FlagmanProduct::class)->args([service(AlertStoreInterface::class), service('translator')])->tag('switchyard.product');
-        $services->set(FlagmanNavigation::class)->args([service(AlertStoreInterface::class)])->tag('switchyard.navigation');
+        $services->set(OpenCounts::class)->args([service(AlertStoreInterface::class)])->tag('kernel.reset', ['method' => 'reset']);
+        $services->set(FlagmanProduct::class)->args([service(OpenCounts::class), service('translator')])->tag('switchyard.product');
+        $services->set(FlagmanNavigation::class)->args([service(OpenCounts::class)])->tag('switchyard.navigation');
         $services->set(FlagmanHealth::class)->args([service(HealthChecks::class), service('translator'), service('router')])->tag('switchyard.health');
         // Flagman's block of the suite's general page, where its health page went.
         if (interface_exists(ProductHealthDetailsProviderInterface::class)) {
-            $services->set(FlagmanHealthDetails::class)->args([service(AlertStoreInterface::class), service(TickLogInterface::class), service('clock'), service('translator')])->tag('switchyard.health_details');
+            $services->set(FlagmanHealthDetails::class)->args([service(OpenCounts::class), service(TickLogInterface::class), service('clock'), service('translator')])->tag('switchyard.health_details');
         }
-        $services->set(FlagmanSummary::class)->args([service(AlertStoreInterface::class), service('translator'), service('router')])->tag('switchyard.summary');
+        $services->set(FlagmanSummary::class)->args([service(AlertStoreInterface::class), service(OpenCounts::class), service('translator'), service('router')])->tag('switchyard.summary');
         $services->set(FlagmanActivity::class)->args([service(AlertStoreInterface::class), service(Access::class), service('translator'), service('router')])->tag('switchyard.activity');
         if (interface_exists(AttentionProviderInterface::class)) {
             $services->set(FlagmanAttention::class)->args([service(AlertStoreInterface::class), service('translator'), service('router')])->tag('switchyard.attention');

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Flagman\Dashboard\Suite;
 
 use Composer\InstalledVersions;
-use Flagman\Alert\AlertStoreInterface;
+use Flagman\Alert\OpenCounts;
 use Switchyard\Kit\Product\ProductInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
@@ -17,7 +17,7 @@ final readonly class FlagmanProduct implements ProductInterface
     public const string MARK = '<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="2" width="2.5" height="20" style="fill: var(--sy-text)"></rect><path d="M6.5 3h14l-3.5 5 3.5 5h-14z" style="fill: var(--sy-accent)"></path></svg>';
 
     public function __construct(
-        private AlertStoreInterface $alerts,
+        private OpenCounts $open,
         private TranslatorInterface $translator,
     ) {
     }
@@ -50,7 +50,7 @@ final readonly class FlagmanProduct implements ProductInterface
     public function tagline(): ?string
     {
         try {
-            $counts = $this->alerts->openCounts();
+            $counts = $this->open->all();
         } catch (\Throwable) {
             return null;
         }

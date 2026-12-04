@@ -7,6 +7,13 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.3.3] - 2026-12-04
+
+### Changed
+- Far fewer queries on Flagman's home and on the suite's general page. The "Signal sources" check says what the last
+  evaluation found, instead of reading every product's signals again each time a page shows it; until the first
+  evaluation, it still reads them. The open alerts are counted once per page.
+
 ## [1.3.2] - 2026-12-04
 
 ### Changed
