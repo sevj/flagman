@@ -58,6 +58,39 @@ final class FlagmanCausedAlertsTest extends TestCase
         self::assertSame([], $this->caused(self::STEP, 0));
     }
 
+    public function testSeveralObjectsAndRulesAreReadTogether(): void
+    {
+        $first = $this->alert('1', self::STEP, '-3 hours');
+        $second = $this->alert('2', self::STEP, '-2 hours');
+        $run = $this->alert('3', 'fluxx:run:42', '-1 hour');
+        $this->storage->addEntry(new Entry((int) $run->id, EntryKind::Signal, $this->clock->now(), 'notify failed', null, self::STEP));
+
+        $caused = new FlagmanCausedAlerts($this->storage)->causedByEach(array_map(ObjectReference::fromString(...), [self::STEP, 'fluxx:run:42', 'fluxx:run:43']), 2);
+
+        self::assertSame(['flagman:alert:'.$run->id, 'flagman:alert:'.$second->id], array_map('strval', $caused[self::STEP]));
+        self::assertSame(['flagman:alert:'.$run->id], array_map('strval', $caused['fluxx:run:42']));
+        self::assertArrayNotHasKey('fluxx:run:43', $caused);
+
+        self::assertEquals([$this->rule => $this->storage->lastOfRule($this->rule)], $this->storage->lastOfRules([$this->rule, 99]));
+        self::assertEquals([$first->id => $this->storage->alert((int) $first->id)], $this->storage->alertsById([(int) $first->id, 99]));
+    }
+
+    public function testTheAlertsOfAListResolveAsTheyDoOneByOne(): void
+    {
+        $alert = $this->alert('1', self::STEP, '-1 minute');
+        $urls = $this->createStub(UrlGeneratorInterface::class);
+        $urls->method('generate')->willReturn('/alert');
+        $links = new FlagmanLinks($this->storage, $urls, null, $this->storage);
+        $references = array_map(ObjectReference::fromString(...), ['flagman:alert:'.$alert->id, 'flagman:rule:'.$this->rule, 'flagman:alert:99', 'fluxx:run:42']);
+        $labels = static fn (): array => array_map(static fn (ObjectReference $reference): ?string => $links->resolve($reference)?->label, $references);
+        $oneByOne = $labels();
+
+        $links->preload($references);
+
+        self::assertSame(['Flagman · Workflow failures', 'Flagman · Workflow failures', null, null], $oneByOne);
+        self::assertSame($oneByOne, $labels());
+    }
+
     public function testAnAlertResolvesToItsPageAfterItsRule(): void
     {
         $alert = $this->alert('1', self::STEP, '-1 minute');

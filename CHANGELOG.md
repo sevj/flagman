@@ -7,6 +7,12 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Changed
+- Fewer queries: the alerts' screens and the home page read the active silences once instead of once per open alert,
+  the rules' screen reads the last alert of every rule together, and the suite's pages that show several alerts, or the
+  alerts about several objects (the steps of a run), read them in one query each (switchyard-kit 1.8).
+- Requires switchyard-kit 1.8.
+
 ## [1.3.1] - 2026-12-04
 
 ### Fixed

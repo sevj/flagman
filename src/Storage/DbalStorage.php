@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace Flagman\Storage;
 
+use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\DBAL\Types\Types;
 use Flagman\Alert\Alert;
+use Flagman\Alert\AlertBatchInterface;
 use Flagman\Alert\AlertFilter;
 use Flagman\Alert\AlertsAboutInterface;
 use Flagman\Alert\AlertState;
@@ -41,7 +43,7 @@ use Switchyard\Contracts\Signal\SignalKind;
  * Every Flagman table, through DBAL only. Times are written as UTC `Y-m-d H:i:s` into date columns, which
  * PostgreSQL, MySQL and SQLite all read back in the same layout.
  */
-final readonly class DbalStorage implements RuleStoreInterface, AlertStoreInterface, AlertsAboutInterface, SilenceStoreInterface, EventLogInterface, PendingStateStoreInterface, TickLogInterface, DeliveryLogInterface, PreferenceStoreInterface
+final readonly class DbalStorage implements RuleStoreInterface, AlertStoreInterface, AlertBatchInterface, AlertsAboutInterface, SilenceStoreInterface, EventLogInterface, PendingStateStoreInterface, TickLogInterface, DeliveryLogInterface, PreferenceStoreInterface
 {
     private const string TIME = 'Y-m-d H:i:s';
 
@@ -220,22 +222,38 @@ final readonly class DbalStorage implements RuleStoreInterface, AlertStoreInterf
 
     public function alertsAbout(string $subject, int $limit): array
     {
+        return $this->alertsAboutEach([$subject], $limit)[$subject] ?? [];
+    }
+
+    public function alertsAboutEach(array $subjects, int $limit): array
+    {
         // Subjects are written cut to their column's 255 characters: a longer one matches nothing that was written.
-        if ($limit < 1 || mb_strlen($subject) > 255) {
+        $subjects = array_values(array_filter(array_unique($subjects), static fn (string $subject): bool => mb_strlen($subject) <= 255));
+        if ($limit < 1) {
             return [];
         }
 
-        $ids = $this->connection->fetchFirstColumn(
-            \sprintf(
-                'SELECT id FROM %1$s WHERE id IN (SELECT id FROM %1$s WHERE subject = ? UNION SELECT alert_id FROM %2$s WHERE subject = ?) ORDER BY opened_at DESC, id DESC LIMIT %3$d',
-                $this->table('alert'),
-                $this->table('entry'),
-                $limit,
-            ),
-            [$subject, $subject],
-        );
+        $found = [];
+        foreach (array_chunk($subjects, 500) as $chunk) {
+            // UNION keeps an alert once per object, whether it is its subject, received signals about it, or both.
+            $rows = $this->connection->fetchAllAssociative(
+                \sprintf(
+                    'SELECT about.subject, a.id FROM %1$s a JOIN (SELECT id AS alert_id, subject FROM %1$s WHERE subject IN (?) UNION SELECT alert_id, subject FROM %2$s WHERE subject IN (?)) about ON about.alert_id = a.id ORDER BY a.opened_at DESC, a.id DESC',
+                    $this->table('alert'),
+                    $this->table('entry'),
+                ),
+                [$chunk, $chunk],
+                [ArrayParameterType::STRING, ArrayParameterType::STRING],
+            );
+            foreach ($rows as $row) {
+                $subject = self::str($row['subject']);
+                if (\count($found[$subject] ?? []) < $limit) {
+                    $found[$subject][] = self::int($row['id']);
+                }
+            }
+        }
 
-        return array_map(self::int(...), $ids);
+        return $found;
     }
 
     public function openCounts(): array
@@ -258,6 +276,35 @@ final readonly class DbalStorage implements RuleStoreInterface, AlertStoreInterf
     public function lastOfRule(int $ruleId): ?Alert
     {
         return $this->alerts('WHERE rule_id = ? ORDER BY opened_at DESC, id DESC LIMIT 1', [$ruleId])[0] ?? null;
+    }
+
+    public function alertsById(array $ids): array
+    {
+        $alerts = [];
+        foreach (array_chunk($ids, 500) as $chunk) {
+            foreach ($this->alerts(\sprintf('WHERE id IN (%s)', implode(', ', array_map(intval(...), $chunk)))) as $alert) {
+                $alerts[(int) $alert->id] = $alert;
+            }
+        }
+
+        return $alerts;
+    }
+
+    public function lastOfRules(array $ruleIds): array
+    {
+        $last = [];
+        // One limited read per rule in a union: each stops at its first row. SQLite takes 500 selects at most.
+        foreach (array_chunk($ruleIds, 100) as $chunk) {
+            $selects = array_map(
+                fn (int $id): string => \sprintf('SELECT id FROM (SELECT id FROM %s WHERE rule_id = %d ORDER BY opened_at DESC, id DESC LIMIT 1) rule_%d', $this->table('alert'), $id, $id),
+                $chunk,
+            );
+            foreach ($this->alerts(\sprintf('WHERE id IN (%s)', implode(' UNION ALL ', $selects))) as $alert) {
+                $last[$alert->ruleId] = $alert;
+            }
+        }
+
+        return $last;
     }
 
     public function openingsSince(\DateTimeImmutable $since): array
