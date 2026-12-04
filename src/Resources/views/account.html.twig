@@ -3,7 +3,7 @@
 {% import '@Flagman/_macros.html.twig' as fm %}
 
 {% block title %}{{ 'account.title'|trans }}{% endblock %}
-{% block crumbs %}<a href="{{ path('switchyard_account') }}">{{ 'account.crumb_account'|trans }}</a> <span class="slash">/</span> <span class="here">{{ 'account.crumb'|trans }}</span>{% endblock %}
+{% block crumbs %}{% if account_url %}<a href="{{ account_url }}">{{ 'account.crumb_account'|trans }}</a> <span class="slash">/</span> {% endif %}<span class="here">{{ 'account.crumb'|trans }}</span>{% endblock %}
 
 {% block body %}
 <div class="sy-head"><div><h1>{{ 'account.title'|trans }}</h1><div class="sub">{{ email }}</div></div></div>

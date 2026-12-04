@@ -17,6 +17,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Routing\Exception\RouteNotFoundException;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Twig\Environment;
 
@@ -48,6 +49,7 @@ final readonly class AccountController
 
         return new Response($this->twig->render('@Flagman/account.html.twig', [
             'email' => $email,
+            'account_url' => $this->accountUrl(),
             'preference' => $this->preferences->preferenceOf($email),
             'products' => array_values(array_filter(array_keys($this->catalog->byProduct()), static fn (string $product): bool => 'switchyard' !== $product)),
             'rules' => $this->rulesFor($email),
@@ -96,6 +98,18 @@ final readonly class AccountController
         }
 
         return $rules;
+    }
+
+    /**
+     * The suite's account page, which only exists when the suite's users are on: a host with its own users has none.
+     */
+    private function accountUrl(): ?string
+    {
+        try {
+            return $this->urls->generate('switchyard_account');
+        } catch (RouteNotFoundException) {
+            return null;
+        }
     }
 
     private function email(): string

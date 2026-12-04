@@ -13,6 +13,10 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   alerts about several objects (the steps of a run), read them in one query each (switchyard-kit 1.8).
 - Requires switchyard-kit 1.8.
 
+### Fixed
+- "My notifications" was a 500 in a host that signs its own users in instead of turning the suite's users on: the page
+  linked to an account page that does not exist there.
+
 ## [1.3.1] - 2026-12-04
 
 ### Fixed
