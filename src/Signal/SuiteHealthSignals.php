@@ -31,15 +31,25 @@ final readonly class SuiteHealthSignals implements AlertTypeProviderInterface, S
     {
     }
 
+    /**
+     * Without the checks' names: only running every check of the suite tells them, and the catalog is read on
+     * pages that just need to know a type exists.
+     */
     public function alertTypes(): array
     {
-        $products = [];
+        return [$this->type([])];
+    }
+
+    /**
+     * The type with the checks' names a rule may filter on. Runs every check of the suite: for the rule editor only.
+     */
+    public function typeWithChecks(): AlertType
+    {
         $checks = [];
         foreach ($this->providers as $provider) {
             if (self::OWN === $provider->product()) {
                 continue;
             }
-            $products[] = $provider->product();
             try {
                 foreach ($provider->checks() as $check) {
                     $checks[] = $provider->product().'.'.$check->id;
@@ -47,21 +57,36 @@ final readonly class SuiteHealthSignals implements AlertTypeProviderInterface, S
             } catch (\Throwable) {
             }
         }
-        sort($products);
         sort($checks);
 
-        return [new AlertType(
+        return $this->type(array_values(array_unique($checks)));
+    }
+
+    /**
+     * @param list<string> $checks
+     */
+    private function type(array $checks): AlertType
+    {
+        $products = [];
+        foreach ($this->providers as $provider) {
+            if (self::OWN !== $provider->product()) {
+                $products[] = $provider->product();
+            }
+        }
+        sort($products);
+
+        return new AlertType(
             self::TYPE,
             SignalKind::State,
             'alert_type.health_check',
             'flagman',
             [
                 new AlertAttribute('product', 'attribute.product', array_values(array_unique($products))),
-                new AlertAttribute('check', 'attribute.check', array_values(array_unique($checks))),
+                new AlertAttribute('check', 'attribute.check', $checks),
                 new AlertAttribute('status', 'attribute.status', [HealthStatus::Warning->value, HealthStatus::Critical->value]),
             ],
             suggestedSeverity: Severity::Critical,
-        )];
+        );
     }
 
     public function states(): iterable

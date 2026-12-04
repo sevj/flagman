@@ -17,8 +17,10 @@ final class AlertTypeCatalog
     /**
      * @param iterable<AlertTypeProviderInterface> $providers
      */
-    public function __construct(private readonly iterable $providers)
-    {
+    public function __construct(
+        private readonly iterable $providers,
+        private readonly ?SuiteHealthSignals $health = null,
+    ) {
     }
 
     /**
@@ -43,6 +45,15 @@ final class AlertTypeCatalog
     public function get(string $id): ?AlertType
     {
         return $this->all()[$id] ?? null;
+    }
+
+    /**
+     * The type with every choice its attributes offer, for the rule editor: those of the health checks cost
+     * running them.
+     */
+    public function withChoices(string $id): ?AlertType
+    {
+        return SuiteHealthSignals::TYPE === $id && null !== $this->health ? $this->health->typeWithChecks() : $this->get($id);
     }
 
     /**

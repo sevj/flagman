@@ -192,7 +192,7 @@ final class FlagmanBundle extends AbstractBundle
             $services->set(FlagmanCausedAlerts::class)->args([service(AlertsAboutInterface::class)])->tag('switchyard.caused_objects_provider');
         }
 
-        $services->set(AlertTypeCatalog::class)->args([tagged_iterator(self::ALERT_TYPES)])->tag('kernel.reset', ['method' => 'reset']);
+        $services->set(AlertTypeCatalog::class)->args([tagged_iterator(self::ALERT_TYPES), service(SuiteHealthSignals::class)->nullOnInvalid()])->tag('kernel.reset', ['method' => 'reset']);
         $services->set(StateCollector::class)->args([tagged_iterator(self::STATES), service('logger')]);
         if (interface_exists(HealthCheckProviderInterface::class)) {
             $services->set(SuiteHealthSignals::class)
