@@ -27,7 +27,7 @@ final readonly class FlagmanRuleLinks implements AlertRuleLinkInterface
 
     public function newRuleUrl(string $alertType, array $attributes = []): ?string
     {
-        if (null === $this->catalog->get($alertType) || !$this->access->can(Access::ADMIN)) {
+        if (!$this->access->can(Access::ADMIN) || null === $this->catalog->get($alertType)) {
             return null;
         }
 

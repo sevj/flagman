@@ -122,7 +122,7 @@ final readonly class DashboardController
     public function newRule(Request $request): Response
     {
         $this->access->require(Access::ADMIN);
-        $type = $this->catalog->get($request->query->getString('type'));
+        $type = $this->catalog->withChoices($request->query->getString('type'));
         if (null === $type) {
             return $this->render('rule_type.html.twig', ['types' => $this->catalog->byProduct()]);
         }
@@ -331,7 +331,7 @@ final readonly class DashboardController
      */
     private function editor(string $typeId, ?Rule $rule, array $values, ?string $error = null): Response
     {
-        $type = $this->catalog->get($typeId);
+        $type = $this->catalog->withChoices($typeId);
 
         return $this->render('rule.html.twig', [
             'rule' => $rule,
