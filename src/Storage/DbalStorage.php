@@ -142,7 +142,7 @@ final readonly class DbalStorage implements RuleStoreInterface, AlertStoreInterf
 
     public function openAlerts(): array
     {
-        return $this->alerts('WHERE open_key IS NOT NULL ORDER BY id');
+        return $this->readings->get('open', fn (): array => $this->alerts('WHERE open_key IS NOT NULL ORDER BY id'));
     }
 
     public function searchAlerts(AlertFilter $filter): array
@@ -275,6 +275,14 @@ final readonly class DbalStorage implements RuleStoreInterface, AlertStoreInterf
     }
 
     public function openCounts(): array
+    {
+        return $this->readings->get('open_counts', $this->readOpenCounts(...));
+    }
+
+    /**
+     * @return array{critical: int, warning: int, info: int, acknowledged: int}
+     */
+    private function readOpenCounts(): array
     {
         $counts = ['critical' => 0, 'warning' => 0, 'info' => 0, 'acknowledged' => 0];
         $rows = $this->connection->fetchAllAssociative(\sprintf('SELECT severity, state, COUNT(*) AS n FROM %s WHERE open_key IS NOT NULL GROUP BY severity, state', $this->table('alert')));

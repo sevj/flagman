@@ -12,7 +12,7 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   that groups the application's routes, such as Hotbox, files them under Switchyard › Flagman with nothing for the host to declare.
 
 ### Fixed
-- A Flagman page no longer reads the rules, the active silences and the last tick twice, once for itself and once for
+- A Flagman page no longer reads the rules, the active silences, the last tick, the open alerts and their counts twice, once for itself and once for
   the product's health in the suite's shell: the storage keeps what it read for the request (a write, the end of the
   request or five seconds forget it).
 

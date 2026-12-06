@@ -42,8 +42,10 @@ final class StorageReadingsTest extends TestCase
             self::assertSame([], $storage->activeSilences($clock->now()));
             self::assertNull($storage->lastBeat());
             self::assertNull($storage->lastSources());
+            self::assertSame([], $storage->openAlerts());
+            self::assertSame(0, $storage->openCounts()['critical']);
         }
-        self::assertSame(4, $queries->count, 'One query each, whoever asks.');
+        self::assertSame(6, $queries->count, 'One query each, whoever asks.');
 
         $storage->saveRule(new Rule(null, 'Workflow failures', 'fake.run.failed', Severity::Warning, new Recipients(emails: ['ops@ember.test'])));
         self::assertCount(1, $storage->allRules(), 'A write forgets what was read.');
