@@ -420,14 +420,26 @@ home:
   failing:
     title: '{1}One alert.|{2}Two alerts.|{3}Three alerts.|{4}Four alerts.|{5}Five alerts.|]5,Inf[%count% alerts.'
     since: Since %time%, with nobody on them.
-    see: See the alerts
   calm:
     title: Nothing to report.
-    text: No open alert.
-    handled: The open alerts are taken by someone or silenced.
-    last: 'Last alert:'
-    resolved: resolved at %time%.
-    never: No alert raised yet.
+    text: No open alert with nobody on it.
   empty:
     title: Nothing watched.
     text: No alert rule yet.
+  today: '{0}No alert opened today|{1}One alert opened today|]1,Inf[%alerts% alerts opened today'
+  handled: '{0}.|{1}, one taken or silenced.|]1,Inf[, %count% taken or silenced.'
+  day:
+    title: Today
+    sub: alerts opened per hour · critical in red
+    peak: peak %count% at %time%
+    critical: critical
+    label: '{0}No alert opened since midnight.|{1}One alert opened since midnight, %critical% critical.|]1,Inf[%count% alerts opened since midnight, %critical% critical.'
+  todo:
+    title: To handle
+    none: Nothing to handle.
+    handled: '{1}The open alert is taken by someone or silenced.|]1,Inf[The %count% open alerts are taken by someone or silenced.'
+    more: '{1}See the open alert|]1,Inf[See the %count% open alerts'
+  now:
+    title: Right now
+    none: No alert raised yet, nothing silenced.
+    more: All alerts

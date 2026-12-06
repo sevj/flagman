@@ -77,11 +77,15 @@ final class DashboardTest extends WebTestCase
         self::assertStringContainsString('data-refresh', $this->page('/switchyard/flagman/alerts'), 'the alerts list is live');
 
         $home = $this->page('/switchyard/flagman/');
-        self::assertStringContainsString('data-refresh-region="home" class="fm-hello failing"', $home, 'the home page is live');
-        self::assertStringContainsString('<a href="/switchyard/flagman/alerts/'.$alert->id.'"><strong>Workflow failures</strong><span class="what">step push_erp failed: ERP timeout</span>', $home, 'an open alert links to it');
-        self::assertStringContainsString('<strong>Evaluation</strong>', $home, 'an evaluation that never ran is a failure too');
-        self::assertStringContainsString('<h1>Two alerts.</h1>', $home);
-        self::assertStringNotContainsString('sy-stat', $home, 'the figures stay on their screens');
+        self::assertSame(3, substr_count($home, 'data-refresh-region="home-'), 'the home page is live, its live indicator out of what it refreshes');
+        self::assertStringContainsString('<a class="sy-feed-row" href="/switchyard/flagman/alerts/'.$alert->id.'"><span class="sy-dot bad" aria-hidden="true"></span><span><b>Workflow failures</b><span class="what" title="step push_erp failed: ERP timeout">step push_erp failed: ERP timeout</span>', $home, 'an open alert links to it, in the tone of its severity');
+        self::assertStringContainsString('<b>Evaluation</b>', $home, 'an evaluation that never ran is a problem too');
+        self::assertStringContainsString('<h1 class="bad">Two alerts.</h1>', $home);
+        self::assertStringContainsString('One alert opened today.', $home);
+        self::assertStringContainsString('aria-label="One alert opened since midnight, 1 critical."', $home, 'the day hour by hour, the critical ones in red');
+        self::assertStringContainsString('<a class="sy-feed-more" href="/switchyard/flagman/alerts">See the 2 open alerts →</a>', $home);
+        self::assertStringContainsString('<span class="what" title="Alert opened · step push_erp failed: ERP timeout">', $home, 'right now, the latest event of each alert');
+        self::assertStringNotContainsString('sy-kpi', $home, 'no figures grid on the home page');
         self::assertStringNotContainsString('/acknowledge', $home, 'no action from the home page');
         self::assertStringNotContainsString('/resolve', $home);
 
@@ -113,7 +117,7 @@ final class DashboardTest extends WebTestCase
         self::assertSame(['evaluation', 'who watches the watcher'], array_map(static fn ($fact): string => $fact->label, $details->facts()));
     }
 
-    public function testTheCalmHomePageNamesTheLastAlertResolved(): void
+    public function testTheCalmHomePageTellsTheLatestEvents(): void
     {
         $this->evaluating();
         self::assertStringContainsString('<h1>Nothing watched.</h1>', $this->page('/switchyard/flagman/'), 'no rule yet');
@@ -124,13 +128,14 @@ final class DashboardTest extends WebTestCase
 
         $this->evaluator()->acknowledge($alert, 'ops@demo.test', null);
         $home = $this->page('/switchyard/flagman/');
-        self::assertStringContainsString('<h1>Nothing to report.</h1>', $home, 'an alert someone took is not a failure');
-        self::assertStringContainsString('<a href="/switchyard/flagman/alerts">The open alerts are taken by someone or silenced.</a>', $home);
+        self::assertStringContainsString('<h1>Nothing to report.</h1>', $home, 'an alert someone took is not to handle');
+        self::assertStringContainsString('Nothing to handle. The open alert is taken by someone or silenced.', $home);
+        self::assertStringContainsString('<span class="sy-dot waiting" aria-hidden="true"></span><span><b>Workflow failures</b><span class="what" title="Acknowledged · ops@demo.test · step push_erp failed: ERP timeout">', $home);
 
         $this->evaluator()->resolveByHand($this->alerts()->alert((int) $alert->id) ?? self::fail('alert gone'), 'ops@demo.test');
         $home = $this->page('/switchyard/flagman/');
-        self::assertStringContainsString('class="fm-hello calm"', $home);
-        self::assertMatchesRegularExpression('#No open alert\.\s+Last alert: <a href="/switchyard/flagman/alerts/'.$alert->id.'">Workflow failures</a>, resolved at [0-9 -]*\d\d:\d\d\.#', $home);
+        self::assertStringContainsString('No open alert with nobody on it. One alert opened today.', $home);
+        self::assertStringContainsString('<a class="sy-feed-row" href="/switchyard/flagman/alerts/'.$alert->id.'"><span class="sy-dot ok" aria-hidden="true"></span><span><b>Workflow failures</b><span class="what" title="Resolved · ops@demo.test · step push_erp failed: ERP timeout">', $home, 'the alert resolved last');
     }
 
     private function evaluating(): void

@@ -420,14 +420,26 @@ home:
   failing:
     title: '{1}Une alerte.|{2}Deux alertes.|{3}Trois alertes.|{4}Quatre alertes.|{5}Cinq alertes.|]5,Inf[%count% alertes.'
     since: Depuis %time%, sans personne dessus.
-    see: Voir les alertes
   calm:
     title: Rien à signaler.
-    text: Aucune alerte ouverte.
-    handled: Les alertes ouvertes sont prises en charge ou en silence.
-    last: 'Dernière alerte :'
-    resolved: résolue à %time%.
-    never: Aucune alerte levée pour l'instant.
+    text: Aucune alerte ouverte sans personne dessus.
   empty:
     title: Rien sous surveillance.
     text: Aucune règle d'alerte pour l'instant.
+  today: '{0}Aucune alerte ouverte aujourd''hui|{1}Une alerte ouverte aujourd''hui|]1,Inf[%alerts% alertes ouvertes aujourd''hui'
+  handled: '{0}.|{1}, une prise en charge ou en silence.|]1,Inf[, %count% prises en charge ou en silence.'
+  day:
+    title: Aujourd'hui
+    sub: alertes ouvertes par heure · en rouge, les critiques
+    peak: pic de %count% à %time%
+    critical: critiques
+    label: '{0}Aucune alerte ouverte depuis minuit.|{1}Une alerte ouverte depuis minuit, %critical% critique.|]1,Inf[%count% alertes ouvertes depuis minuit, %critical% critiques.'
+  todo:
+    title: À traiter
+    none: Rien à traiter.
+    handled: '{1}L''alerte ouverte est prise en charge ou en silence.|]1,Inf[Les %count% alertes ouvertes sont prises en charge ou en silence.'
+    more: '{1}Voir l''alerte ouverte|]1,Inf[Voir les %count% alertes ouvertes'
+  now:
+    title: En ce moment
+    none: Aucune alerte levée, rien en silence.
+    more: Toutes les alertes

@@ -7,6 +7,9 @@ namespace Flagman\Storage;
 use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
+use Doctrine\DBAL\Platforms\AbstractMySQLPlatform;
+use Doctrine\DBAL\Platforms\PostgreSQLPlatform;
+use Doctrine\DBAL\Platforms\SQLitePlatform;
 use Doctrine\DBAL\Types\Types;
 use Flagman\Alert\Alert;
 use Flagman\Alert\AlertBatchInterface;
@@ -331,6 +334,32 @@ final readonly class DbalStorage implements RuleStoreInterface, AlertStoreInterf
         }
 
         return $last;
+    }
+
+    public function openedByHour(\DateTimeImmutable $from, \DateTimeImmutable $to): array
+    {
+        $platform = $this->connection->getDatabasePlatform();
+        // The hour as the database writes it, so the rows are grouped there: one row per hour, not per alert.
+        $hour = match (true) {
+            $platform instanceof PostgreSQLPlatform => "TO_CHAR(opened_at, 'YYYY-MM-DD HH24')",
+            $platform instanceof AbstractMySQLPlatform => "DATE_FORMAT(opened_at, '%Y-%m-%d %H')",
+            $platform instanceof SQLitePlatform => "strftime('%Y-%m-%d %H', opened_at)",
+            default => 'SUBSTR(CAST(opened_at AS CHAR(19)), 1, 13)',
+        };
+        $byHour = [];
+        foreach ($this->connection->fetchAllAssociative(
+            'SELECT '.$hour.' AS hour_at, COUNT(*) AS n, SUM(CASE WHEN severity = ? THEN 1 ELSE 0 END) AS critical FROM '.$this->table('alert').' WHERE opened_at >= ? AND opened_at < ? GROUP BY '.$hour,
+            [Severity::Critical->value, $this->time($from), $this->time($to)],
+        ) as $row) {
+            $byHour[self::str($row['hour_at'])] = [self::int($row['n']), self::int($row['critical'])];
+        }
+
+        return $byHour;
+    }
+
+    public function lastResolved(int $limit): array
+    {
+        return $this->alerts(\sprintf('WHERE open_key IS NULL AND resolved_at IS NOT NULL ORDER BY resolved_at DESC, id DESC LIMIT %d', max(1, $limit)));
     }
 
     public function openingsSince(\DateTimeImmutable $since): array
