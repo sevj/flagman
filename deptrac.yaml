@@ -42,8 +42,13 @@ deptrac:
       collectors:
         - type: classLike
           value: ^Flagman\\Command\\.*
+    - name: Mcp
+      collectors:
+        - type: classLike
+          value: ^Flagman\\Mcp\\.*
   ruleset:
-    Bundle: [Signal, Rule, Alert, Evaluation, Notification, Storage, Dashboard, Health, Command]
+    Bundle: [Signal, Rule, Alert, Evaluation, Notification, Storage, Dashboard, Health, Command, Mcp]
+    Mcp: [Signal, Rule, Alert]
     Signal: ~
     Rule: [Signal]
     Alert: [Signal, Rule]

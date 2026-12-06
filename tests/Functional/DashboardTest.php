@@ -6,10 +6,17 @@ namespace Flagman\Tests\Functional;
 
 use Flagman\Alert\AlertStoreInterface;
 use Flagman\Alert\OpenCounts;
+use Flagman\Alert\Silence;
+use Flagman\Alert\Silences;
+use Flagman\Alert\SilenceScope;
+use Flagman\Alert\SilenceStoreInterface;
 use Flagman\Dashboard\Suite\FlagmanHealth;
 use Flagman\Dashboard\Suite\FlagmanHealthDetails;
 use Flagman\Evaluation\Evaluator;
 use Flagman\Evaluation\TickLogInterface;
+use Flagman\Mcp\GetAlertTool;
+use Flagman\Mcp\ListAlertsTool;
+use Flagman\Mcp\ListSilencesTool;
 use Flagman\Notification\AcknowledgeLinks;
 use Flagman\Rule\Recipients;
 use Flagman\Rule\Rule;
@@ -19,10 +26,15 @@ use Flagman\Tests\Fixtures\TestKernel;
 use Switchyard\Contracts\Reference\ObjectReference;
 use Switchyard\Contracts\Signal\Severity;
 use Switchyard\Contracts\Signal\SignalEvent;
+use Switchyard\Kit\Mcp\AgentToolArguments;
+use Switchyard\Kit\Mcp\AgentToolContext;
+use Switchyard\Kit\Mcp\AgentToolFailure;
+use Switchyard\Kit\Mcp\AgentToolInterface;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\Clock\MockClock;
 use Symfony\Component\DomCrawler\Field\ChoiceFormField;
+use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 final class DashboardTest extends WebTestCase
@@ -262,6 +274,40 @@ final class DashboardTest extends WebTestCase
         $this->browser->submit($crawler->selectButton('End now')->form());
         $crawler = $this->browser->followRedirect();
         self::assertStringContainsString('Nothing is silenced.', $crawler->html());
+    }
+
+    public function testAnAgentGoesFromTheAlertsToWhatTheyAreAbout(): void
+    {
+        if (!interface_exists(AgentToolInterface::class)) {
+            self::markTestSkipped('The agent tools need switchyard-kit 1.10.');
+        }
+        $rule = $this->rules()->saveRule(new Rule(null, 'Workflow failures', 'fake.run.failed', Severity::Critical, new Recipients(emails: ['ops@demo.test'])));
+        $this->evaluator()->onEvent(new SignalEvent('fake.run.failed', new ObjectReference('fluxx', 'run', '0e2662e5'), 'Mailcrest refused page 3', ['workflow' => 'newsletter_export']));
+        $alert = $this->alerts()->openAlerts()[0] ?? self::fail('no alert opened');
+        $store = self::getContainer()->get(SilenceStoreInterface::class);
+        $router = self::getContainer()->get('router');
+        \assert($store instanceof SilenceStoreInterface && $router instanceof UrlGeneratorInterface);
+        $store->saveSilence(new Silence(null, SilenceScope::Rule, (string) $rule->id, new \DateTimeImmutable('-1 minute'), new \DateTimeImmutable('+1 hour'), 'ERP maintenance', 'admin@demo.test'));
+        $clock = new MockClock();
+        $context = AgentToolContext::for(baseUrl: 'https://app.example.com');
+
+        $list = new ListAlertsTool($this->alerts(), $this->rules(), new Silences($store), $router, $clock);
+        $listed = $list->call(AgentToolArguments::of([], $list->definition()->input), $context);
+        self::assertStringContainsString('1 alerts open.', $listed->text);
+        self::assertStringContainsString('| critical | open, silenced | fake | `fluxx:run:0e2662e5` | Mailcrest refused page 3 |', $listed->text);
+
+        $get = new GetAlertTool($this->alerts(), $this->rules(), new Silences($store), $router, $clock);
+        $read = $get->call(AgentToolArguments::of(['alert' => 'flagman:alert:'.$alert->id], $get->definition()->input), $context);
+        self::assertStringContainsString('To look at what it is about: fluxx_get_run with run "fluxx:run:0e2662e5".', $read->text);
+        self::assertStringContainsString('Raised by the rule "Workflow failures": one fake.run.failed signal within 1 h.', $read->text);
+        self::assertStringContainsString('Silenced until', $read->text);
+        self::assertStringContainsString('https://app.example.com/switchyard/flagman/alerts/'.$alert->id, $read->text);
+
+        $silences = new ListSilencesTool($store, $this->alerts(), $this->rules(), $router, $clock);
+        self::assertStringContainsString('| the rule "Workflow failures" |', $silences->call(AgentToolArguments::of([]), $context)->text);
+
+        $this->expectException(AgentToolFailure::class);
+        $get->call(AgentToolArguments::of(['alert' => '999999'], $get->definition()->input), $context);
     }
 
     private function page(string $url): string
