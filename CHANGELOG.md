@@ -7,6 +7,30 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-06
+
+### Added
+- Every route of Flagman carries the suite's route zone in its defaults, `_zone: Switchyard` and `_subzone: Flagman`, so a tool
+  that groups the application's routes, such as Hotbox, files them under Switchyard › Flagman with nothing for the host to declare.
+
+### Changed
+- Flagman's home page tells the day, in the form every Switchyard product now shares: the verdict (the open alerts
+  nobody has taken and the critical checks, red when one is critical) with the alerts opened today and those taken or
+  silenced; the alerts opened hour by hour since midnight with the critical ones in red (switchyard-ui's
+  `sy_pulse()`); the alerts to handle, the gravest first, then the oldest (five, then a link to all of them); and,
+  under "Right now", the silences going on then the latest event of each alert (opened, acknowledged, resolved). The
+  day is counted by hour in one grouped query, the alerts resolved last in one limited query; the open alerts are
+  those already read.
+
+### Upgrade notes
+- The home page needs switchyard-ui 1.8 (`sy_pulse()`, `Switchyard\Ui\Chart\DayPulse`).
+
+### Fixed
+- The silences screen names a silenced rule from the rules read once for the request, not with one query per silence.
+- A Flagman page no longer reads the rules, the active silences, the last tick, the open alerts and their counts twice, once for itself and once for
+  the product's health in the suite's shell: the storage keeps what it read for the request (a write, the end of the
+  request or five seconds forget it).
+
 ## [1.3.3] - 2026-12-04
 
 ### Changed

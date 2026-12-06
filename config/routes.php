@@ -14,9 +14,10 @@ use Symfony\Component\Routing\Loader\Configurator\RoutingConfigurator;
  *     flagman:
  *         resource: '@FlagmanBundle/config/routes.php'
  */
+// Every route carries the suite's zone and the product's name (switchyard docs/design/suite.md).
 return static function (RoutingConfigurator $routes): void {
-    $routes->import(DashboardController::class, 'attribute')->prefix('/switchyard/flagman');
-    $routes->import(AccountController::class, 'attribute')->prefix('/switchyard/me');
+    $routes->import(DashboardController::class, 'attribute')->prefix('/switchyard/flagman')->defaults(['_zone' => 'Switchyard', '_subzone' => 'Flagman']);
+    $routes->import(AccountController::class, 'attribute')->prefix('/switchyard/me')->defaults(['_zone' => 'Switchyard', '_subzone' => 'Flagman']);
 
-    $routes->import('.', 'switchyard_ui')->prefix('/switchyard/flagman');
+    $routes->import('.', 'switchyard_ui')->prefix('/switchyard/flagman')->defaults(['_zone' => 'Switchyard', '_subzone' => 'Flagman']);
 };
