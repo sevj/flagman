@@ -4,12 +4,11 @@ declare(strict_types=1);
 
 namespace Flagman\Dashboard\Home;
 
-use Flagman\Alert\Alert;
-use Flagman\Rule\Rule;
+use Switchyard\Ui\Chart\DayPulse;
 
 /**
- * What Flagman's home page says, in one sentence: alerts are open with nobody on them, or there is nothing to
- * report. An open alert wins over the calm.
+ * Flagman's day, as its home page tells it: a verdict (alerts are open with nobody on them, there is nothing to
+ * report, or no rule watches anything), the alerts opened today hour by hour, what needs someone and what goes on.
  *
  * @internal
  */
@@ -19,28 +18,35 @@ final readonly class HomeStatusView
     public const string CALM = 'calm';
     public const string EMPTY = 'empty';
 
+    /** The lines a list shows before its link to the full screen. */
+    public const int LINES = 5;
+
+    private const array SEVERITY_ORDER = ['bad' => 0, 'warning' => 1, 'info' => 2];
+
     /**
      * @param list<HomeProblemView> $problems
+     * @param list<HomeRowView>     $rows
      */
     private function __construct(
         private string $state,
         private array $problems,
-        private bool $handled,
-        private ?Alert $lastResolved,
-        private ?Rule $lastRule,
+        private DayPulse $pulse,
+        private int $handled,
+        private array $rows,
     ) {
     }
 
     /**
-     * @param list<HomeProblemView> $problems     in any order: they are sorted here, oldest first
-     * @param bool                  $handled      whether alerts are open that someone took or silenced
-     * @param ?Alert                $lastResolved the alert resolved last, for the calm sentence
-     * @param ?Rule                 $lastRule     its rule, when it still exists
-     * @param bool                  $rules        whether any rule is declared
+     * @param list<HomeProblemView> $problems in any order: sorted here, the gravest first, then the oldest
+     * @param int                   $handled  how many alerts are open that someone took or silenced
+     * @param list<HomeRowView>     $silences the silences going on
+     * @param list<HomeRowView>     $events   the latest event of each alert, in any order
+     * @param bool                  $rules    whether any rule is declared
      */
-    public static function of(array $problems, bool $handled, ?Alert $lastResolved, ?Rule $lastRule, bool $rules): self
+    public static function of(array $problems, DayPulse $pulse, int $handled, array $silences, array $events, bool $rules): self
     {
-        usort($problems, static fn (HomeProblemView $a, HomeProblemView $b): int => $a->at() <=> $b->at());
+        usort($problems, static fn (HomeProblemView $a, HomeProblemView $b): int => [self::SEVERITY_ORDER[$a->tone()] ?? 3, $a->at()] <=> [self::SEVERITY_ORDER[$b->tone()] ?? 3, $b->at()]);
+        usort($events, static fn (HomeRowView $a, HomeRowView $b): int => $b->at() <=> $a->at());
 
         $state = match (true) {
             [] !== $problems => self::FAILING,
@@ -48,7 +54,7 @@ final readonly class HomeStatusView
             default => self::CALM,
         };
 
-        return new self($state, $problems, $handled, $lastResolved, $lastRule);
+        return new self($state, $problems, $pulse, $handled, \array_slice([...$silences, ...$events], 0, self::LINES));
     }
 
     public function state(): string
@@ -64,32 +70,49 @@ final readonly class HomeStatusView
         return $this->problems;
     }
 
-    /** When the first problem began. */
-    public function failingSince(): ?\DateTimeImmutable
+    /**
+     * The problems the page lists: the gravest first, then the oldest.
+     *
+     * @return list<HomeProblemView>
+     */
+    public function shownProblems(): array
     {
-        return ($this->problems[0] ?? null)?->at();
+        return \array_slice($this->problems, 0, self::LINES);
     }
 
-    /** The screen the one button leads to: the one that lists the oldest problem. */
-    public function screen(): ?string
+    /** The verdict's tone: bad when a critical alert or check is open, else warning. */
+    public function tone(): string
     {
-        return ($this->problems[0] ?? null)?->screen();
+        return 'bad' === ($this->problems[0] ?? null)?->tone() ? 'bad' : 'warning';
     }
 
-    /** Whether alerts are still open, all taken by someone or silenced. */
-    public function handled(): bool
+    /** When the oldest problem began. */
+    public function since(): ?\DateTimeImmutable
+    {
+        $since = null;
+        foreach ($this->problems as $problem) {
+            $since = null === $since ? $problem->at() : min($since, $problem->at());
+        }
+
+        return $since;
+    }
+
+    public function pulse(): DayPulse
+    {
+        return $this->pulse;
+    }
+
+    /** How many alerts are open that someone took or silenced. */
+    public function handled(): int
     {
         return $this->handled;
     }
 
-    public function lastResolved(): ?Alert
+    /**
+     * @return list<HomeRowView>
+     */
+    public function rows(): array
     {
-        return $this->lastResolved;
-    }
-
-    /** The name the calm sentence gives the last alert: its rule's, else its type. */
-    public function lastLabel(): ?string
-    {
-        return null === $this->lastResolved ? null : ($this->lastRule->name ?? $this->lastResolved->alertType);
+        return $this->rows;
     }
 }

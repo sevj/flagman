@@ -182,11 +182,61 @@ final readonly class Board
         return $rules;
     }
 
+    /**
+     * The silences going on, with what each silences.
+     *
+     * @return list<array{silence: Silence, label: string}>
+     */
+    public function activeSilences(): array
+    {
+        return array_map(fn (Silence $silence): array => ['silence' => $silence, 'label' => $this->target($silence)], $this->silenceStore->activeSilences($this->now()));
+    }
+
+    /**
+     * The alerts opened from $from to $to, by hour in UTC, with how many are critical. A store that cannot count
+     * them in one query gives the openings without their severity: none is told critical.
+     *
+     * @return array<string, array{0: int, 1: int}> [count, critical] by hour, "Y-m-d H" in UTC
+     */
+    public function openedByHour(\DateTimeImmutable $from, \DateTimeImmutable $to): array
+    {
+        if ($this->alerts instanceof AlertBatchInterface) {
+            return $this->alerts->openedByHour($from, $to);
+        }
+        $byHour = [];
+        foreach ($this->alerts->openingsSince($from) as $opening) {
+            if ($opening['at'] < $to) {
+                $hour = $opening['at']->setTimezone(new \DateTimeZone('UTC'))->format('Y-m-d H');
+                $byHour[$hour] = [($byHour[$hour][0] ?? 0) + 1, 0];
+            }
+        }
+
+        return $byHour;
+    }
+
+    /**
+     * @return list<array{alert: Alert, rule: ?Rule}> the alerts resolved last, the latest first
+     */
+    public function lastResolved(int $limit): array
+    {
+        if ($this->alerts instanceof AlertBatchInterface) {
+            $alerts = $this->alerts->lastResolved($limit);
+        } else {
+            $alerts = $this->alerts->searchAlerts(new AlertFilter(false, new \DateTimeImmutable('@0')));
+            usort($alerts, static fn (Alert $a, Alert $b): int => $b->resolvedAt <=> $a->resolvedAt);
+            $alerts = \array_slice($alerts, 0, $limit);
+        }
+        $rules = $this->rulesById();
+
+        return array_map(static fn (Alert $alert): array => ['alert' => $alert, 'rule' => $rules[$alert->ruleId] ?? null], $alerts);
+    }
+
     private function target(Silence $silence): string
     {
         return match ($silence->scope) {
             SilenceScope::Everything => '',
-            SilenceScope::Rule => $this->rules->rule((int) $silence->target)->name ?? '#'.$silence->target,
+            // From the rules read once for the request, not one read per silenced rule.
+            SilenceScope::Rule => $this->rulesById()[(int) $silence->target]->name ?? '#'.$silence->target,
             SilenceScope::Alert => (string) $silence->target,
         };
     }

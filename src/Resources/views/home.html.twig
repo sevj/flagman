@@ -1,38 +1,66 @@
 {% extends '@Flagman/layout.html.twig' %}
 {% trans_default_domain 'flagman' %}
 
-{# Flagman's entry point: one sentence on how Flagman is doing. It only links: every action is on the page of
-   the item. #}
+{# Flagman's day: the verdict, the alerts opened hour by hour, what needs someone and what goes on. It only links:
+   every action is on the page of the item. #}
 {% block title %}{{ 'nav.home'|trans }}{% endblock %}
 {% block crumbs %}<span class="here">flagman</span>{% endblock %}
 
-{% macro time(at) %}{{ at|date(at|date('Y-m-d') == 'now'|date('Y-m-d') ? 'H:i' : 'Y-m-d H:i') }}{% endmacro %}
+{% macro time(at) %}{{ at|date(at|date('Y-m-d') == 'now'|date('Y-m-d') ? 'H:i' : 'd/m H:i') }}{% endmacro %}
 
 {% block body %}
 {% import _self as home %}
-<div class="fm-hello-live">{{ sy_live() }}</div>
-
-<div data-refresh-region="home" class="fm-hello {{ status.state }}">
-{{ sy_mark('flagman', 56) }}
-
+{% set pulse = status.pulse %}
+<div class="sy-day">
+<header class="sy-verdict">
+<div data-refresh-region="home-verdict">
 {% if status.state == 'failing' %}
-<h1>{{ 'home.failing.title'|trans({'%count%': status.problems|length}) }}</h1>
-<p class="fm-hello-text">{{ 'home.failing.since'|trans({'%time%': home.time(status.failingSince)}) }}</p>
-<ul class="fm-hello-list">
-{% for problem in status.problems %}
-<li><a href="{{ problem.url }}"><strong>{{ problem.label }}</strong>{% if problem.detail %}<span class="what">{{ problem.detail }}</span>{% endif %}<span class="at">{{ home.time(problem.at) }}</span></a></li>
-{% endfor %}
-</ul>
-<p><a class="sy-btn pri" href="{{ status.screen }}">{{ 'home.failing.see'|trans }} →</a></p>
-
+<h1 class="{{ status.tone }}">{{ 'home.failing.title'|trans({'%count%': status.problems|length}) }}</h1>
+<p>{{ 'home.failing.since'|trans({'%time%': home.time(status.since)}) }} {{ 'home.today'|trans({'%count%': pulse.total, '%alerts%': pulse.total|sy_number}) }}{{ 'home.handled'|trans({'%count%': status.handled}) }}</p>
 {% elseif status.state == 'empty' %}
 <h1>{{ 'home.empty.title'|trans }}</h1>
-<p class="fm-hello-text">{{ 'home.empty.text'|trans }}</p>
-
+<p>{{ 'home.empty.text'|trans }}</p>
 {% else %}
-{% set last = status.lastResolved %}
 <h1>{{ 'home.calm.title'|trans }}</h1>
-<p class="fm-hello-text">{% if status.handled %}<a href="{{ path('flagman_alerts') }}">{{ 'home.calm.handled'|trans }}</a>{% else %}{{ 'home.calm.text'|trans }}{% endif %} {% if last %}{{ 'home.calm.last'|trans }} <a href="{{ path('flagman_alert', {id: last.id}) }}">{{ status.lastLabel }}</a>, {{ 'home.calm.resolved'|trans({'%time%': home.time(last.resolvedAt ?? last.lastSeenAt)}) }}{% else %}{{ 'home.calm.never'|trans }}{% endif %}</p>
+<p>{{ 'home.calm.text'|trans }} {{ 'home.today'|trans({'%count%': pulse.total, '%alerts%': pulse.total|sy_number}) }}{{ 'home.handled'|trans({'%count%': status.handled}) }}</p>
 {% endif %}
+</div>
+{{ sy_live('standard', {key: 'flagman-home'}) }}
+</header>
+
+<section class="sy-panel" data-refresh-region="home-day">
+<div class="sy-ph"><h2>{{ 'home.day.title'|trans }} <small>{{ 'home.day.sub'|trans }}</small></h2>{% if pulse.peak %}<span class="sub">{{ 'home.day.peak'|trans({'%count%': pulse.peak.count|sy_number, '%time%': '%02d:00'|format(pulse.peak.hour)}) }}</span>{% endif %}</div>
+{{ sy_pulse(pulse, {label: 'home.day.label'|trans({'%count%': pulse.total, '%critical%': pulse.failures}), text: {failed: 'home.day.critical'|trans}}) }}
+</section>
+
+<div class="sy-split even" data-refresh-region="home-lists">
+<section class="sy-panel">
+<div class="sy-ph"><h2>{{ 'home.todo.title'|trans }}{% if status.problems|length > 0 %} <small>{{ status.problems|length }}</small>{% endif %}</h2></div>
+{% if status.problems is empty %}
+<p class="sy-empty">{{ 'home.todo.none'|trans }}{% if status.handled > 0 %} {{ 'home.todo.handled'|trans({'%count%': status.handled}) }}{% endif %}</p>
+{% else %}
+<div class="sy-feed big">
+{% for problem in status.shownProblems %}
+<a class="sy-feed-row" href="{{ problem.url }}"><span class="sy-dot {{ problem.tone }}" aria-hidden="true"></span><span><b>{{ problem.label }}</b>{% if problem.detail %}<span class="what" title="{{ problem.detail }}">{{ problem.detail }}</span>{% endif %}</span><time datetime="{{ problem.at|date('c') }}">{{ home.time(problem.at) }}</time></a>
+{% endfor %}
+</div>
+<a class="sy-feed-more" href="{{ path('flagman_alerts') }}">{{ 'home.todo.more'|trans({'%count%': status.problems|length}) }} →</a>
+{% endif %}
+</section>
+
+<section class="sy-panel">
+<div class="sy-ph"><h2>{{ 'home.now.title'|trans }}</h2></div>
+{% if status.rows is empty %}
+<p class="sy-empty">{{ 'home.now.none'|trans }}</p>
+{% else %}
+<div class="sy-feed big">
+{% for row in status.rows %}
+<a class="sy-feed-row" href="{{ row.url }}"><span class="sy-dot {{ row.tone }}" aria-hidden="true"></span><span><b>{{ row.name }}</b><span class="what" title="{{ row.what }}">{{ row.what }}</span></span><time datetime="{{ row.at|date('c') }}">{{ home.time(row.at) }}</time></a>
+{% endfor %}
+</div>
+{% endif %}
+<a class="sy-feed-more" href="{{ path('flagman_alerts', {state: 'all'}) }}">{{ 'home.now.more'|trans }} →</a>
+</section>
+</div>
 </div>
 {% endblock %}
