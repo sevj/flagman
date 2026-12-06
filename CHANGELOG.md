@@ -7,6 +7,8 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-06
+
 ### Added
 - Every route of Flagman carries the suite's route zone in its defaults, `_zone: Switchyard` and `_subzone: Flagman`, so a tool
   that groups the application's routes, such as Hotbox, files them under Switchyard › Flagman with nothing for the host to declare.
