@@ -183,7 +183,7 @@ final class FlagmanBundle extends AbstractBundle
             service($connection),
             service('clock'),
             $config['table_prefix'],
-        ]);
+        ])->tag('kernel.reset', ['method' => 'reset']);
         $services->set(FlagmanSchema::class)->args([service($connection), $config['table_prefix']])->tag('switchyard.schema');
         foreach ([RuleStoreInterface::class, AlertStoreInterface::class, AlertsAboutInterface::class, SilenceStoreInterface::class, EventLogInterface::class, PendingStateStoreInterface::class, TickLogInterface::class, DeliveryLogInterface::class, PreferenceStoreInterface::class] as $interface) {
             $services->alias($interface, DbalStorage::class);

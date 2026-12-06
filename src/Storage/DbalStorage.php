@@ -39,12 +39,13 @@ use Switchyard\Contracts\Reference\ObjectReference;
 use Switchyard\Contracts\Signal\Severity;
 use Switchyard\Contracts\Signal\SignalEvent;
 use Switchyard\Contracts\Signal\SignalKind;
+use Symfony\Contracts\Service\ResetInterface;
 
 /**
  * Every Flagman table, through DBAL only. Times are written as UTC `Y-m-d H:i:s` into date columns, which
  * PostgreSQL, MySQL and SQLite all read back in the same layout.
  */
-final readonly class DbalStorage implements RuleStoreInterface, AlertStoreInterface, AlertBatchInterface, AlertsAboutInterface, SilenceStoreInterface, EventLogInterface, PendingStateStoreInterface, TickLogInterface, SourcesLogInterface, DeliveryLogInterface, PreferenceStoreInterface
+final readonly class DbalStorage implements RuleStoreInterface, AlertStoreInterface, AlertBatchInterface, AlertsAboutInterface, SilenceStoreInterface, EventLogInterface, PendingStateStoreInterface, TickLogInterface, SourcesLogInterface, DeliveryLogInterface, PreferenceStoreInterface, ResetInterface
 {
     private const string TIME = 'Y-m-d H:i:s';
 
@@ -52,14 +53,20 @@ final readonly class DbalStorage implements RuleStoreInterface, AlertStoreInterf
         private Connection $connection,
         private ClockInterface $clock,
         private string $prefix = 'flagman_',
+        private Readings $readings = new Readings(),
     ) {
+    }
+
+    public function reset(): void
+    {
+        $this->readings->forget();
     }
 
     // ------------------------------------------------------------------ rules
 
     public function allRules(): array
     {
-        return $this->rules('ORDER BY name');
+        return $this->readings->get('rules', fn (): array => $this->rules('ORDER BY name'));
     }
 
     public function enabledRules(): array
@@ -79,6 +86,8 @@ final readonly class DbalStorage implements RuleStoreInterface, AlertStoreInterf
 
     public function saveRule(Rule $rule): Rule
     {
+        $this->readings->forget();
+
         $now = $this->clock->now();
         $values = [
             'name' => mb_substr($rule->name, 0, 190),
@@ -113,6 +122,8 @@ final readonly class DbalStorage implements RuleStoreInterface, AlertStoreInterf
 
     public function deleteRule(int $id): void
     {
+        $this->readings->forget();
+
         $this->connection->delete($this->table('rule'), ['id' => $id]);
         $this->connection->delete($this->table('pending'), ['rule_id' => $id]);
     }
@@ -174,6 +185,8 @@ final readonly class DbalStorage implements RuleStoreInterface, AlertStoreInterf
 
     public function insertAlert(Alert $alert): ?Alert
     {
+        $this->readings->forget();
+
         try {
             $this->connection->insert($this->table('alert'), $this->alertRow($alert));
         } catch (UniqueConstraintViolationException) {
@@ -185,6 +198,8 @@ final readonly class DbalStorage implements RuleStoreInterface, AlertStoreInterf
 
     public function updateAlert(Alert $alert): void
     {
+        $this->readings->forget();
+
         if (null === $alert->id) {
             throw new \LogicException('Only a stored alert can be updated.');
         }
@@ -194,6 +209,8 @@ final readonly class DbalStorage implements RuleStoreInterface, AlertStoreInterf
 
     public function addEntry(Entry $entry): void
     {
+        $this->readings->forget();
+
         $this->connection->insert($this->table('entry'), [
             'alert_id' => $entry->alertId,
             'kind' => $entry->kind->value,
@@ -322,6 +339,8 @@ final readonly class DbalStorage implements RuleStoreInterface, AlertStoreInterf
 
     public function pruneAlerts(\DateTimeImmutable $before): int
     {
+        $this->readings->forget();
+
         $old = \sprintf('SELECT id FROM %s WHERE open_key IS NULL AND resolved_at < ?', $this->table('alert'));
         $this->connection->executeStatement(\sprintf('DELETE FROM %s WHERE alert_id IN (%s)', $this->table('entry'), $old), [$this->time($before)]);
         $this->connection->executeStatement(\sprintf('DELETE FROM %s WHERE alert_id IN (%s)', $this->table('delivery'), $old), [$this->time($before)]);
@@ -335,7 +354,7 @@ final readonly class DbalStorage implements RuleStoreInterface, AlertStoreInterf
     {
         $time = $this->time($at);
 
-        return $this->silences('WHERE starts_at <= ? AND ends_at > ? AND (ended_at IS NULL OR ended_at > ?) ORDER BY ends_at', [$time, $time, $time]);
+        return $this->readings->get('silences:'.$time, fn (): array => $this->silences('WHERE starts_at <= ? AND ends_at > ? AND (ended_at IS NULL OR ended_at > ?) ORDER BY ends_at', [$time, $time, $time]));
     }
 
     public function pastSilences(\DateTimeImmutable $since, \DateTimeImmutable $now): array
@@ -352,6 +371,8 @@ final readonly class DbalStorage implements RuleStoreInterface, AlertStoreInterf
 
     public function saveSilence(Silence $silence): Silence
     {
+        $this->readings->forget();
+
         $values = [
             'scope' => $silence->scope->value,
             'target' => $silence->target,
@@ -376,6 +397,8 @@ final readonly class DbalStorage implements RuleStoreInterface, AlertStoreInterf
 
     public function recordEvent(SignalEvent $item): void
     {
+        $this->readings->forget();
+
         $this->connection->insert($this->table('event'), [
             'type' => $item->type,
             'subject' => mb_substr((string) $item->subject, 0, 255),
@@ -403,6 +426,8 @@ final readonly class DbalStorage implements RuleStoreInterface, AlertStoreInterf
 
     public function pruneEvents(\DateTimeImmutable $before): int
     {
+        $this->readings->forget();
+
         return (int) $this->connection->executeStatement(\sprintf('DELETE FROM %s WHERE occurred_at < ?', $this->table('event')), [$this->time($before)]);
     }
 
@@ -421,6 +446,8 @@ final readonly class DbalStorage implements RuleStoreInterface, AlertStoreInterf
 
     public function keepPending(PendingState $state): void
     {
+        $this->readings->forget();
+
         $values = ['rule_id' => $state->ruleId, 'since' => $this->time($state->since), 'last_seen_at' => $this->time($state->lastSeenAt)];
         if (0 === $this->connection->update($this->table('pending'), $values, ['alert_key' => $state->key])) {
             $this->connection->insert($this->table('pending'), ['alert_key' => $state->key] + $values);
@@ -429,11 +456,15 @@ final readonly class DbalStorage implements RuleStoreInterface, AlertStoreInterf
 
     public function forgetPending(string $key): void
     {
+        $this->readings->forget();
+
         $this->connection->delete($this->table('pending'), ['alert_key' => $key]);
     }
 
     public function beat(\DateTimeImmutable $at): void
     {
+        $this->readings->forget();
+
         if (0 === $this->connection->update($this->table('meta'), ['value' => $this->time($at)], ['name' => 'tick'])) {
             $this->connection->insert($this->table('meta'), ['name' => 'tick', 'value' => $this->time($at)]);
         }
@@ -441,13 +472,15 @@ final readonly class DbalStorage implements RuleStoreInterface, AlertStoreInterf
 
     public function lastBeat(): ?\DateTimeImmutable
     {
-        $value = $this->connection->fetchOne(\sprintf('SELECT value FROM %s WHERE name = ?', $this->table('meta')), ['tick']);
+        $value = $this->readings->get('tick', fn (): mixed => $this->connection->fetchOne(\sprintf('SELECT value FROM %s WHERE name = ?', $this->table('meta')), ['tick']));
 
         return \is_string($value) ? $this->date($value) : null;
     }
 
     public function recordSources(int $states, array $failed): void
     {
+        $this->readings->forget();
+
         // The column holds 255 characters: the last names give way, never the count.
         while (mb_strlen($value = (string) json_encode(['states' => $states, 'failed' => $failed], \JSON_INVALID_UTF8_SUBSTITUTE)) > 255) {
             array_pop($failed);
@@ -464,7 +497,7 @@ final readonly class DbalStorage implements RuleStoreInterface, AlertStoreInterf
 
     public function lastSources(): ?array
     {
-        $value = $this->connection->fetchOne(\sprintf('SELECT value FROM %s WHERE name = ?', $this->table('meta')), ['sources']);
+        $value = $this->readings->get('sources', fn (): mixed => $this->connection->fetchOne(\sprintf('SELECT value FROM %s WHERE name = ?', $this->table('meta')), ['sources']));
         $sources = \is_string($value) ? json_decode($value, true) : null;
         if (!\is_array($sources) || !\is_int($sources['states'] ?? null) || !\is_array($sources['failed'] ?? null)) {
             return null;
@@ -506,6 +539,8 @@ final readonly class DbalStorage implements RuleStoreInterface, AlertStoreInterf
 
     public function pruneDeliveries(\DateTimeImmutable $before): int
     {
+        $this->readings->forget();
+
         return (int) $this->connection->executeStatement(\sprintf('DELETE FROM %s WHERE alert_id IS NULL AND at < ?', $this->table('delivery')), [$this->time($before)]);
     }
 
@@ -527,6 +562,8 @@ final readonly class DbalStorage implements RuleStoreInterface, AlertStoreInterf
 
     public function savePreference(Preference $preference): void
     {
+        $this->readings->forget();
+
         $email = mb_strtolower($preference->email);
         $values = ['minimum' => $preference->minimum->value, 'muted_products' => implode(',', $preference->mutedProducts)];
         if (0 === $this->connection->update($this->table('preference'), $values, ['email' => $email])) {
@@ -541,6 +578,8 @@ final readonly class DbalStorage implements RuleStoreInterface, AlertStoreInterf
      */
     public function setupSql(): array
     {
+        $this->readings->forget();
+
         return $this->schema()->pendingSql();
     }
 
@@ -549,6 +588,8 @@ final readonly class DbalStorage implements RuleStoreInterface, AlertStoreInterf
      */
     public function setup(): array
     {
+        $this->readings->forget();
+
         return $this->schema()->apply();
     }
 
@@ -676,6 +717,8 @@ final readonly class DbalStorage implements RuleStoreInterface, AlertStoreInterf
 
     public function recordDelivery(Delivery $delivery): void
     {
+        $this->readings->forget();
+
         $this->connection->insert($this->table('delivery'), [
             'alert_id' => $delivery->alertId,
             'at' => $this->time($delivery->at),
@@ -691,6 +734,8 @@ final readonly class DbalStorage implements RuleStoreInterface, AlertStoreInterf
 
     public function updateDelivery(Delivery $delivery): void
     {
+        $this->readings->forget();
+
         if (null === $delivery->id) {
             throw new \LogicException('Only a recorded delivery can be updated.');
         }
