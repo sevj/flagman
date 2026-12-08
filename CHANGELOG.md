@@ -7,6 +7,15 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-12-09
+
+### Added
+- `flagman_list_alerts`, `flagman_get_alert` and `flagman_list_silences`, offered to coding agents through the
+  suite's MCP server (switchyard-kit 1.10) to users who can open Flagman: the open alerts worst first (and those
+  resolved in a window), one alert with its rule, its timeline, the silence over it and the tool that follows the
+  object it is about, and the silences in force with the alerts each one hides. Nothing to configure; the tools
+  appear once the kit's MCP server is on and the dashboard is.
+
 ## [1.4.0] - 2026-12-06
 
 ### Added

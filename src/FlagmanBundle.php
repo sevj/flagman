@@ -39,6 +39,9 @@ use Flagman\Evaluation\PendingStateStoreInterface;
 use Flagman\Evaluation\SignalListener;
 use Flagman\Evaluation\TickLogInterface;
 use Flagman\Health\HealthChecks;
+use Flagman\Mcp\GetAlertTool;
+use Flagman\Mcp\ListAlertsTool;
+use Flagman\Mcp\ListSilencesTool;
 use Flagman\Notification\AcknowledgeLinks;
 use Flagman\Notification\Channels;
 use Flagman\Notification\Courier;
@@ -70,6 +73,7 @@ use Switchyard\Kit\Account\AccountSectionProviderInterface;
 use Switchyard\Kit\Attention\AttentionProviderInterface;
 use Switchyard\Kit\Health\HealthCheckProviderInterface;
 use Switchyard\Kit\Health\ProductHealthDetailsProviderInterface;
+use Switchyard\Kit\Mcp\AgentToolInterface;
 use Switchyard\Kit\Product\ProductInterface;
 use Switchyard\Ui\Form\FormGuard;
 use Symfony\Component\Config\Definition\Configurator\DefinitionConfigurator;
@@ -270,6 +274,16 @@ final class FlagmanBundle extends AbstractBundle
                 null !== $config['sender'] || self::hostSender($builder),
             ])
             ->tag('kernel.reset', ['method' => 'reset']);
+
+        // Agents read the alerts through the suite's MCP server (switchyard-kit 1.10): the tools link to the screens.
+        if (true === $builder->getParameter(self::DASHBOARD) && interface_exists(AgentToolInterface::class)) {
+            $tool = [service(AlertStoreInterface::class), service(RuleStoreInterface::class), service(Silences::class), service('router'), service('clock')];
+            $services->set(ListAlertsTool::class)->args($tool)->tag('switchyard.agent_tool');
+            $services->set(GetAlertTool::class)->args($tool)->tag('switchyard.agent_tool');
+            $services->set(ListSilencesTool::class)
+                ->args([service(SilenceStoreInterface::class), service(AlertStoreInterface::class), service(RuleStoreInterface::class), service('router'), service('clock')])
+                ->tag('switchyard.agent_tool');
+        }
 
         if (true === $builder->getParameter(self::DASHBOARD)) {
             $this->loadDashboard($container, $builder);
