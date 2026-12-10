@@ -12,7 +12,7 @@
     "require": {
         "php": "^8.4",
         "doctrine/dbal": "^4.2",
-        "sevj/switchyard-contracts": "^1.6",
+        "sevj/switchyard-contracts": "dev-feature/digest as 1.8.0",
         "sevj/switchyard-kit": "^1.9",
         "sevj/switchyard-ui": "dev-feature/email-layout as 1.10.0",
         "symfony/clock": "^7.4 || ^8.0",

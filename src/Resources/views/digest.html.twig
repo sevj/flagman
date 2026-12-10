@@ -1,0 +1,88 @@
+{% extends '@Flagman/layout.html.twig' %}
+{% trans_default_domain 'flagman' %}
+{% import '@Flagman/_macros.html.twig' as fm %}
+
+{% set editing = digest is not null %}
+{% set readonly = not can_admin %}
+{% set action = editing ? 'flagman_digest_update' : 'flagman_digest_create' %}
+{% set title = editing ? digest.name : 'digest.new'|trans %}
+{% block title %}{{ title }}{% endblock %}
+{% block crumbs %}<a href="{{ path('flagman_alerts') }}">flagman</a> <span class="slash">/</span> <a href="{{ path('flagman_digests') }}">{{ 'digests.crumb'|trans }}</a> <span class="slash">/</span> <span class="here">{{ title }}</span>{% endblock %}
+
+{% block body %}
+<div class="sy-head">
+<div><h1>{{ title }}</h1>{% if editing %}<div class="sub">{{ fm.schedule(digest) }}{% if digest.enabled and next %} · {{ 'digests.next'|trans({'%at%': next|date('Y-m-d H:i', digest.timezone)}) }}{% elseif not digest.enabled %} · {{ 'rules.off'|trans }}{% endif %}</div>{% endif %}</div>
+{% if editing %}<div class="sy-actions">
+{{ fm.post('flagman_digest_send', digest.id, 'digest.send_to_me'|trans, null, 'sy-btn') }}
+{% if can_admin %}{{ fm.post('flagman_digest_delete', digest.id, 'digest.delete'|trans, null, 'sy-btn dng', {title: 'digest.delete_confirm'|trans, what: digest.name, action: 'digest.delete'|trans}) }}{% endif %}
+</div>{% endif %}
+</div>
+
+{% if app.request.query.get('saved') %}<div class="sy-notice"><span class="sy-dot ok"></span><div>{{ 'digest.saved'|trans }}</div></div>{% endif %}
+{% if app.request.query.get('sent') %}<div class="sy-notice"><span class="sy-dot ok"></span><div>{{ 'digest.sent'|trans }}</div></div>{% endif %}
+{% if app.request.query.get('send_error') %}<div class="sy-notice bad" role="alert"><span class="sy-dot bad"></span><div>{{ 'digest.send_failed'|trans }} <span class="sy-m">{{ app.request.query.get('send_error')|trans }}</span></div></div>{% endif %}
+{% if error %}<div class="sy-notice bad" role="alert"><span class="sy-dot bad"></span><div>{{ error|trans }}</div></div>{% endif %}
+
+<div class="sy-split">
+<div><section class="sy-panel">
+<div class="sy-ph"><h2>{{ 'digest.panel'|trans }}</h2></div>
+<form class="sy-form" method="post" action="{{ editing ? path(action, {id: digest.id}) : path(action) }}">
+<input type="hidden" name="_token" value="{{ sy_token(action, editing ? digest.id ~ '' : '') }}">
+<fieldset style="border: 0; padding: 0; margin: 0; display: contents"{% if readonly %} disabled{% endif %}>
+<div class="sy-field"><label for="d-name">{{ 'digest.name'|trans }}</label><input id="d-name" name="name" value="{{ values.name ?? '' }}" maxlength="190" required></div>
+
+<div class="sy-field"><label>{{ 'digest.schedule'|trans }}</label>
+<div class="fm-inline">
+<select name="frequency" aria-label="{{ 'digest.frequency'|trans }}">{% for option in ['daily', 'weekly'] %}<option value="{{ option }}"{% if (values.frequency ?? 'daily') == option %} selected{% endif %}>{{ ('digest.frequency_' ~ option)|trans }}</option>{% endfor %}</select>
+<select name="weekday" aria-label="{{ 'digest.weekday'|trans }}">{% for day in 1..7 %}<option value="{{ day }}"{% if (values.weekday ?? '1') == day ~ '' %} selected{% endif %}>{{ ('weekday.' ~ day)|trans }}</option>{% endfor %}</select>
+{{ 'digest.at'|trans }} <input name="time" type="time" value="{{ values.time ?? '07:00' }}" required>
+</div>
+<select name="timezone" aria-label="{{ 'digest.timezone'|trans }}" style="margin-top: 8px">{% for zone in timezones %}<option{% if (values.timezone ?? 'UTC') == zone %} selected{% endif %}>{{ zone }}</option>{% endfor %}</select>
+<small>{{ 'digest.schedule_hint'|trans }}</small></div>
+
+<div class="sy-field"><label>{{ 'digest.sections'|trans }}</label>
+{% if products is empty %}<span class="sy-mu">{{ 'digests.no_sections'|trans }}</span>{% endif %}
+<dl class="sy-kv" style="grid-template-columns: 110px minmax(0, 1fr); margin: 0; align-items: start">
+{% for product, list in products %}
+<dt>{{ fm.product(product) }}</dt>
+<dd class="fm-picks">{% for type in list %}<label class="sy-check" title="{{ type.description ? type.description|trans({}, type.translationDomain) : type.id }}"><input type="checkbox" name="sections[]" value="{{ type.id }}"{% if type.id in (values.sections ?? []) %} checked{% endif %}>{{ type.label|trans({}, type.translationDomain) }}</label>{% endfor %}</dd>
+{% endfor %}
+{% for id in values.sections ?? [] %}{% if types[id] is not defined %}<dt><span class="sy-mu">{{ id|split('.')|first }}</span></dt><dd><label class="sy-check"><input type="checkbox" name="sections[]" value="{{ id }}" checked>{{ id }} · {{ 'digest.missing_section'|trans }}</label></dd>{% endif %}{% endfor %}
+</dl>
+<small>{{ 'digest.sections_hint'|trans }}</small></div>
+
+<div class="sy-field"><label>{{ 'rule.recipients'|trans }}</label>
+<dl class="sy-kv" style="grid-template-columns: 110px minmax(0, 1fr); margin: 0; align-items: start">
+<dt>{{ 'rule.roles'|trans }}</dt><dd class="fm-picks">{% for role in roles %}<label class="sy-check"><input type="checkbox" name="roles[]" value="{{ role }}"{% if role in (values.roles ?? []) %} checked{% endif %}>{{ fm.role(role) }}</label>{% endfor %}</dd>
+{% if users is not empty %}<dt>{{ 'rule.users'|trans }}</dt><dd class="fm-picks">{% for user in users %}<label class="sy-check"><input type="checkbox" name="users[]" value="{{ user.email }}"{% if user.email in (values.users ?? []) %} checked{% endif %}>{{ user.email }}</label>{% endfor %}</dd>{% endif %}
+<dt>{{ 'rule.emails'|trans }}</dt><dd><input name="emails" value="{{ values.emails ?? '' }}" placeholder="team@example.com, …" style="width: 100%"></dd>
+</dl>
+<small>{{ 'digest.recipients_hint'|trans }}</small></div>
+
+<label class="sy-switch"><input type="checkbox" name="send_when_empty" value="1"{% if (values.send_when_empty ?? '') == '1' %} checked{% endif %}><span class="knob"></span><span class="txt"><b>{{ 'digest.send_when_empty'|trans }}</b><small>{{ 'digest.send_when_empty_hint'|trans }}</small></span></label>
+</fieldset>
+{% if can_admin %}<div class="sy-form-actions"><button class="sy-btn pri" type="submit">{{ 'digest.save'|trans }}</button><a class="sy-btn ghost" href="{{ path('flagman_digests') }}">{{ 'rule.cancel'|trans }}</a></div>{% endif %}
+</form>
+</section></div>
+
+<div>
+{% if editing %}
+<section class="sy-panel">
+<div class="sy-ph"><h2>{{ 'digest.preview'|trans }}</h2><a class="sub" href="{{ path('flagman_digest_preview', {id: digest.id}) }}" target="_blank" rel="noopener">{{ 'digest.open_preview'|trans }} {{ sy_icon('external', 12) }}</a></div>
+<iframe src="{{ path('flagman_digest_preview', {id: digest.id}) }}" title="{{ 'digest.preview'|trans }}" style="display: block; width: 100%; height: 640px; border: 0; background: #0D0E10" loading="lazy"></iframe>
+</section>
+<section class="sy-panel">
+<div class="sy-ph"><h2>{{ 'digest.last_sends'|trans }}</h2></div>
+{% if sends is empty %}<div class="sy-pad sy-mu">{{ 'digests.never'|trans }}</div>{% else %}
+<div class="sy-table-wrap"><div class="sy-table" role="table" style="--cols: minmax(160px, 1fr) 120px; --min: 0">
+{% for send in sends %}<div class="sy-tr{{ send.status.value in ['failed'] ? ' bad' : '' }}" role="row"><span role="cell">{{ send.recipient }}</span><span role="cell"><span class="sy-badge {{ send.status.value == 'sent' ? 'ok' : (send.status.value == 'failed' ? 'bad' : 'warning') }}" title="{{ send.error }}">{{ ('delivery.' ~ send.status.value)|trans }}</span></span></div>{% endfor %}
+</div></div>
+<div class="sy-foot"><span>{{ fm.when(sends|first.at) }}</span></div>
+{% endif %}
+</section>
+{% else %}
+<section class="sy-panel"><div class="sy-ph"><h2>{{ 'digest.about'|trans }}</h2></div><div class="fm-words">{{ 'digest.about_text'|trans }}</div></section>
+{% endif %}
+</div>
+</div>
+{% endblock %}

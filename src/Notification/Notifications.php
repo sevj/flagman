@@ -66,7 +66,7 @@ final readonly class Notifications
 
     public function stopRetrying(Delivery $delivery, string $why): void
     {
-        $this->log->updateDelivery(new Delivery($delivery->alertId, $delivery->at, $delivery->reason, $delivery->channel, $delivery->recipient, DeliveryStatus::Failed, $delivery->attempts, $why, null, $delivery->id));
+        $this->log->updateDelivery(new Delivery($delivery->alertId, $delivery->at, $delivery->reason, $delivery->channel, $delivery->recipient, DeliveryStatus::Failed, $delivery->attempts, $why, null, $delivery->id, $delivery->digestId));
     }
 
     public function notify(Alert $alert, Rule $rule, Reason $reason, \DateTimeImmutable $now): void

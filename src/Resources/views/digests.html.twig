@@ -1,0 +1,42 @@
+{% extends '@Flagman/layout.html.twig' %}
+{% trans_default_domain 'flagman' %}
+{% import '@Flagman/_macros.html.twig' as fm %}
+
+{% block title %}{{ 'digests.title'|trans }}{% endblock %}
+{% block crumbs %}<a href="{{ path('flagman_alerts') }}">flagman</a> <span class="slash">/</span> <span class="here">{{ 'digests.crumb'|trans }}</span>{% endblock %}
+
+{% block body %}
+<div class="sy-head">
+<div><h1>{{ 'digests.title'|trans }}</h1><div class="sub">{{ 'digests.sub'|trans({'%count%': digests|length}) }}</div></div>
+<div class="sy-actions">{% if can_admin %}<a class="sy-btn pri" href="{{ path('flagman_digest_new') }}">{{ 'digests.new'|trans }}</a>{% endif %}</div>
+</div>
+
+{% if types is empty %}
+<div class="sy-notice warning"><span class="sy-dot warning"></span><div>{{ 'digests.no_sections'|trans }}</div></div>
+{% endif %}
+
+{% if digests is empty %}
+<div class="sy-notice"><span class="sy-dot info"></span><div><b>{{ 'digests.none_title'|trans }}</b> {{ 'digests.none'|trans }}</div></div>
+{% else %}
+<section class="sy-panel">
+<div class="sy-table-wrap">
+<div class="sy-table" role="table" style="--cols: minmax(180px, 1.3fr) minmax(150px, 1fr) minmax(160px, 1.4fr) minmax(140px, 1fr) minmax(150px, 1fr) auto; --min: 0">
+<div class="sy-tr head" role="row"><span role="columnheader">{{ 'digests.col.digest'|trans }}</span><span role="columnheader">{{ 'digests.col.schedule'|trans }}</span><span role="columnheader">{{ 'digests.col.sections'|trans }}</span><span role="columnheader">{{ 'digests.col.recipients'|trans }}</span><span role="columnheader">{{ 'digests.col.last'|trans }}</span><span role="columnheader">{{ 'digests.col.enabled'|trans }}</span></div>
+{% for digest in digests %}
+{% set last = sends[digest.id] ?? [] %}
+{% set failed = last|filter(d => d.status.value in ['failed', 'retrying'])|length %}
+<div class="sy-tr" role="row" data-search-text="{{ digest.name }}">
+<span role="cell" class="cell-stack"><span class="sy-cell-label">{{ 'digests.col.digest'|trans }}</span><a class="strong{{ digest.enabled ? '' : ' sy-mu' }}" href="{{ path('flagman_digest', {id: digest.id}) }}">{{ digest.name }}</a>{% if digest.enabled %}<small>{{ 'digests.next'|trans({'%at%': next[digest.id]|date('Y-m-d H:i', digest.timezone)}) }}</small>{% endif %}</span>
+<span role="cell"><span class="sy-cell-label">{{ 'digests.col.schedule'|trans }}</span>{{ fm.schedule(digest) }}</span>
+<span role="cell"><span class="sy-cell-label">{{ 'digests.col.sections'|trans }}</span><span style="white-space: normal">{% for id in digest.sections %}{{ types[id] is defined ? types[id].label|trans({}, types[id].translationDomain) : id }}{% if not loop.last %}, {% endif %}{% endfor %}</span></span>
+<span role="cell"><span class="sy-cell-label">{{ 'digests.col.recipients'|trans }}</span><span style="white-space: normal">{{ fm.recipients(digest.recipients) }}</span></span>
+<span role="cell"><span class="sy-cell-label">{{ 'digests.col.last'|trans }}</span>{% if last is empty %}<span class="sy-mu">{{ 'digests.never'|trans }}</span>{% else %}<span>{{ fm.when(last|first.at) }}</span>{% if failed > 0 %} <span class="sy-badge bad">{{ 'digests.failed'|trans({'%count%': failed}) }}</span>{% else %} <span class="sy-mu">· {{ 'digests.sent_to'|trans({'%count%': last|length}) }}</span>{% endif %}{% endif %}</span>
+<span role="cell"><span class="sy-cell-label">{{ 'digests.col.enabled'|trans }}</span>{% if can_admin %}{{ fm.post('flagman_digest_toggle', digest.id, (digest.enabled ? 'rules.disable' : 'rules.enable')|trans, null, 'sy-btn sm') }}{% else %}{{ (digest.enabled ? 'rules.on' : 'rules.off')|trans }}{% endif %}</span>
+</div>
+{% endfor %}
+</div>
+</div>
+<div class="sy-foot"><span>{{ 'digests.foot'|trans }}</span></div>
+</section>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,12 @@
+{% extends '@SwitchyardUi/email/layout.html.twig' %}
+{% import '@SwitchyardUi/email/components.html.twig' as mail %}
+{% block lang %}{{ message.locale }}{% endblock %}
+{% block title %}{{ message.subject }}{% endblock %}
+{% block preheader %}{{ message.sections|map(s => s.title ~ (s.count is not null ? ' ' ~ s.count : ''))|join(' · ') }}{% endblock %}
+{% block product %}Flagman{% endblock %}
+{% block tone %}{{ message.tone }}{% endblock %}
+{% block body %}
+{{ mail.heading(message.title, null, null, message.period) }}
+{% for section in message.sections %}{{ mail.section(section) }}{% else %}{{ mail.text(message.empty, true) }}{% endfor %}
+{% endblock %}
+{% block footer %}{{ message.footer }}{% endblock %}

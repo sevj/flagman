@@ -26,7 +26,7 @@ final class FlagmanSchemaTest extends TestCase
 
         self::assertSame([], $schema->pendingSql());
         self::assertSame(['0.3-typed-columns'], $connection->fetchFirstColumn("SELECT step FROM switchyard_schema_version WHERE product = 'flagman'"));
-        self::assertCount(9, $schema->tables());
+        self::assertCount(10, $schema->tables());
     }
 
     public function testTheTextColumnsOfAnSqliteInstallAreConvertedWithTheirRows(): void

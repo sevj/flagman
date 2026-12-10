@@ -27,12 +27,14 @@ final class FlagmanSchema extends DbalSchemaProvider
         'pending' => ['since' => false, 'last_seen_at' => false],
         'silence' => ['starts_at' => false, 'ends_at' => false, 'ended_at' => true],
         'delivery' => ['at' => false, 'retry_at' => true],
+        'digest' => ['last_due_at' => true, 'created_at' => false, 'updated_at' => false],
     ];
 
     private const array JSON = [
         'rule' => ['recipients', 'filters'],
         'alert' => ['attributes'],
         'event' => ['attributes'],
+        'digest' => ['sections', 'recipients'],
     ];
 
     public function __construct(Connection $connection, private readonly string $prefix = 'flagman_')
@@ -147,6 +149,23 @@ final class FlagmanSchema extends DbalSchemaProvider
         $silences->setPrimaryKey(['id']);
         $silences->addIndex(['ends_at'], $this->table('silence').'_by_end');
 
+        $digests = $schema->createTable($this->table('digest'));
+        $digests->addColumn('id', Types::INTEGER, ['autoincrement' => true]);
+        $digests->addColumn('name', Types::STRING, ['length' => 190]);
+        $digests->addColumn('frequency', Types::STRING, ['length' => 10]);
+        $digests->addColumn('weekday', Types::SMALLINT, ['default' => 1]);
+        $digests->addColumn('due_time', Types::STRING, ['length' => 5]);
+        $digests->addColumn('timezone', Types::STRING, ['length' => 64]);
+        $digests->addColumn('sections', Types::JSON);
+        $digests->addColumn('recipients', Types::JSON);
+        $digests->addColumn('send_when_empty', Types::BOOLEAN, ['default' => false]);
+        $digests->addColumn('enabled', Types::BOOLEAN, ['default' => true]);
+        $digests->addColumn('last_due_at', $time, $optional);
+        $digests->addColumn('created_by', Types::STRING, ['length' => 190, 'notnull' => false]);
+        $digests->addColumn('created_at', $time);
+        $digests->addColumn('updated_at', $time);
+        $digests->setPrimaryKey(['id']);
+
         $deliveries = $schema->createTable($this->table('delivery'));
         $deliveries->addColumn('id', Types::INTEGER, ['autoincrement' => true]);
         $deliveries->addColumn('alert_id', Types::INTEGER, $optional);
@@ -158,12 +177,15 @@ final class FlagmanSchema extends DbalSchemaProvider
         $deliveries->addColumn('attempts', Types::INTEGER, ['default' => 0]);
         $deliveries->addColumn('error', Types::STRING, ['length' => 500, 'notnull' => false]);
         $deliveries->addColumn('retry_at', $time, $optional);
+        $deliveries->addColumn('digest_id', Types::INTEGER, $optional);
         $deliveries->setPrimaryKey(['id']);
         $deliveries->addIndex(['alert_id'], $this->table('delivery').'_by_alert');
         $deliveries->addIndex(['channel', 'at'], $this->table('delivery').'_by_channel');
         $deliveries->addIndex(['at'], $this->table('delivery').'_by_time');
         $deliveries->addIndex(['status', 'retry_at'], $this->table('delivery').'_retries');
         $deliveries->addForeignKeyConstraint($this->table('alert'), ['alert_id'], ['id'], ['onDelete' => 'CASCADE'], $this->table('delivery').'_alert');
+        $deliveries->addIndex(['digest_id', 'at'], $this->table('delivery').'_by_digest');
+        $deliveries->addForeignKeyConstraint($this->table('digest'), ['digest_id'], ['id'], ['onDelete' => 'CASCADE'], $this->table('delivery').'_digest');
 
         $preferences = $schema->createTable($this->table('preference'));
         $preferences->addColumn('email', Types::STRING, ['length' => 190]);

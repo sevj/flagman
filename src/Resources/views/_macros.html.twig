@@ -60,3 +60,7 @@
 <button class="{{ class }}" type="submit">{% if icon %}{{ sy_icon(icon, 14) }}{% endif %}{{ label }}</button>
 </form>
 {% endmacro %}
+
+{% macro schedule(digest) %}{% apply spaceless %}
+{% if digest.frequency.value == 'weekly' %}{{ 'digest.schedule_weekly'|trans({'%day%': ('weekday.' ~ digest.weekday)|trans({}, 'flagman'), '%time%': digest.time}, 'flagman') }}{% else %}{{ 'digest.schedule_daily'|trans({'%time%': digest.time}, 'flagman') }}{% endif %} <span class="sy-mu">{{ digest.timezone }}</span>
+{% endapply %}{% endmacro %}

@@ -60,6 +60,7 @@ nav:
   home: Home
   alerts: Alerts
   rules: Rules
+  digests: Digests
   silences: Silences
   channels: Channels
 
@@ -392,6 +393,7 @@ notification:
     opened: opened
     resolved: resolved
     test: test
+    digest: digest
   summary:
     resolved: 'Back to normal after %duration%.'
     test: This is a test.
@@ -443,3 +445,95 @@ home:
     title: Right now
     none: No alert raised yet, nothing silenced.
     more: All alerts
+
+digests:
+  title: Digests
+  crumb: digests
+  sub: '{0} No digest yet|{1} 1 digest|]1,Inf[ %count% digests'
+  new: New digest
+  none_title: No digest yet.
+  none: A digest sums up a period in one email, every day or every week, with the sections of the installed products you choose.
+  no_sections: No installed product offers digest sections yet.
+  next: 'next %at%'
+  never: Never sent.
+  sent_to: '{1} sent to 1 person|]1,Inf[ sent to %count% people'
+  failed: '{1} 1 failed|]1,Inf[ %count% failed'
+  foot: Due digests are sent by flagman:evaluate, every minute.
+  col:
+    digest: Digest
+    schedule: Schedule
+    sections: Sections
+    recipients: Recipients
+    last: Last sent
+    enabled: Enabled
+
+digest:
+  save: Save the digest
+  new: New digest
+  default_name: Morning report
+  panel: Digest
+  name: Name
+  schedule: Schedule
+  frequency: Frequency
+  frequency_daily: Every day
+  frequency_weekly: Every week on
+  weekday: Day
+  at: at
+  timezone: Timezone
+  schedule_hint: The day is used by weekly digests only. Each digest covers the period since the previous one.
+  schedule_daily: 'every day at %time%'
+  schedule_weekly: 'every %day% at %time%'
+  sections: Sections
+  sections_hint: Shown in this order. A section with nothing to say for the period is left out.
+  missing_section: no installed product offers it
+  recipients_hint: Users get their copy in their language, without the products they muted.
+  send_when_empty: Send even when there is nothing to say
+  send_when_empty_hint: Off, a digest whose sections are all empty is not sent.
+  saved: Digest saved.
+  send_to_me: Send it to me
+  sent: Sent to you, for its latest period.
+  send_failed: 'The email could not be sent:'
+  no_address: Your account has no email address.
+  delete: Delete
+  delete_confirm: Delete this digest?
+  preview: Preview
+  open_preview: open
+  last_sends: Last sends
+  about: About digests
+  about_text: A digest is an email sent every day or every week. Each installed product gives its sections (alerts, runs, partner calls…), and the email shows those you choose, for the period since the previous one.
+
+digest_form:
+  no_name: Give the digest a name.
+  no_section: Choose at least one section.
+  no_recipient: Choose at least one recipient.
+  bad_email: One of the email addresses is not valid.
+  bad_schedule: The schedule is not valid; check the time and the timezone.
+
+digest_section:
+  alerts: Alerts
+  alerts_description: Alerts opened and resolved during the period, and those still open.
+  opened: Opened
+  resolved: Resolved
+  still_open: Still open
+  all_alerts: All alerts
+  col:
+    alert: Alert
+    severity: Severity
+    opened: Opened
+    state: State
+
+digest_email:
+  subject: '%name% · %date%'
+  empty: Nothing to report for this period.
+  footer:
+    daily: 'Digest "%name%", every day at %time%.'
+    weekly: 'Digest "%name%", every %day% at %time%.'
+
+weekday:
+  1: Monday
+  2: Tuesday
+  3: Wednesday
+  4: Thursday
+  5: Friday
+  6: Saturday
+  7: Sunday

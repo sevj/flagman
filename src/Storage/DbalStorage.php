@@ -22,6 +22,9 @@ use Flagman\Alert\EntryKind;
 use Flagman\Alert\Silence;
 use Flagman\Alert\SilenceScope;
 use Flagman\Alert\SilenceStoreInterface;
+use Flagman\Digest\Digest;
+use Flagman\Digest\DigestStoreInterface;
+use Flagman\Digest\Frequency;
 use Flagman\Evaluation\PendingState;
 use Flagman\Evaluation\PendingStateStoreInterface;
 use Flagman\Evaluation\SourcesLogInterface;
@@ -48,7 +51,7 @@ use Symfony\Contracts\Service\ResetInterface;
  * Every Flagman table, through DBAL only. Times are written as UTC `Y-m-d H:i:s` into date columns, which
  * PostgreSQL, MySQL and SQLite all read back in the same layout.
  */
-final readonly class DbalStorage implements RuleStoreInterface, AlertStoreInterface, AlertBatchInterface, AlertsAboutInterface, SilenceStoreInterface, EventLogInterface, PendingStateStoreInterface, TickLogInterface, SourcesLogInterface, DeliveryLogInterface, PreferenceStoreInterface, ResetInterface
+final readonly class DbalStorage implements RuleStoreInterface, AlertStoreInterface, AlertBatchInterface, AlertsAboutInterface, SilenceStoreInterface, EventLogInterface, PendingStateStoreInterface, TickLogInterface, SourcesLogInterface, DeliveryLogInterface, PreferenceStoreInterface, DigestStoreInterface, ResetInterface
 {
     private const string TIME = 'Y-m-d H:i:s';
 
@@ -129,6 +132,88 @@ final readonly class DbalStorage implements RuleStoreInterface, AlertStoreInterf
 
         $this->connection->delete($this->table('rule'), ['id' => $id]);
         $this->connection->delete($this->table('pending'), ['rule_id' => $id]);
+    }
+
+    // ------------------------------------------------------------------ digests
+
+    public function allDigests(): array
+    {
+        return $this->digests('ORDER BY name');
+    }
+
+    public function enabledDigests(): array
+    {
+        return $this->digests('WHERE enabled = ? ORDER BY id', [true], [Types::BOOLEAN]);
+    }
+
+    public function digest(int $id): ?Digest
+    {
+        return $this->digests('WHERE id = ?', [$id])[0] ?? null;
+    }
+
+    public function saveDigest(Digest $digest): Digest
+    {
+        $now = $this->clock->now();
+        $values = [
+            'name' => mb_substr($digest->name, 0, 190),
+            'frequency' => $digest->frequency->value,
+            'weekday' => $digest->weekday,
+            'due_time' => $digest->time,
+            'timezone' => $digest->timezone,
+            'sections' => self::json($digest->sections),
+            'recipients' => self::json($digest->recipients->toArray()),
+            'send_when_empty' => $digest->sendWhenEmpty,
+            'enabled' => $digest->enabled,
+            'last_due_at' => null === $digest->lastDueAt ? null : $this->time($digest->lastDueAt),
+            'updated_at' => $this->time($now),
+        ];
+        $types = ['send_when_empty' => Types::BOOLEAN, 'enabled' => Types::BOOLEAN];
+
+        if (null !== $digest->id) {
+            $this->connection->update($this->table('digest'), $values, ['id' => $digest->id], $types);
+
+            return $digest->withId($digest->id, $now);
+        }
+
+        $this->connection->insert($this->table('digest'), $values + [
+            'created_by' => null === $digest->createdBy ? null : mb_substr($digest->createdBy, 0, 190),
+            'created_at' => $this->time($digest->createdAt ?? $now),
+        ], $types);
+
+        return $digest->withId((int) $this->connection->lastInsertId(), $now);
+    }
+
+    public function deleteDigest(int $id): void
+    {
+        $this->connection->delete($this->table('delivery'), ['digest_id' => $id]);
+        $this->connection->delete($this->table('digest'), ['id' => $id]);
+    }
+
+    public function markDigestDue(int $id, \DateTimeImmutable $dueAt): void
+    {
+        $this->connection->update($this->table('digest'), ['last_due_at' => $this->time($dueAt)], ['id' => $id]);
+    }
+
+    public function dueDigestRetries(\DateTimeImmutable $now, int $limit = 50): array
+    {
+        return $this->deliveries(\sprintf('WHERE status = ? AND retry_at <= ? AND digest_id IS NOT NULL ORDER BY retry_at, id LIMIT %d', max(1, $limit)), [DeliveryStatus::Retrying->value, $this->time($now)]);
+    }
+
+    public function lastDigestSends(array $ids): array
+    {
+        $sends = [];
+        foreach (array_chunk(array_values(array_unique($ids)), 200) as $chunk) {
+            $placeholders = implode(', ', array_fill(0, \count($chunk), '?'));
+            $digest = Reason::Digest->value;
+            $rows = $this->deliveries(\sprintf("WHERE digest_id IN (%s) AND reason = '%s' AND at = (SELECT MAX(d2.at) FROM %s d2 WHERE d2.digest_id = %s.digest_id AND d2.reason = '%s') ORDER BY at DESC, id DESC", $placeholders, $digest, $this->table('delivery'), $this->table('delivery'), $digest), $chunk);
+            foreach ($rows as $delivery) {
+                if (null !== $delivery->digestId) {
+                    $sends[$delivery->digestId][] = $delivery;
+                }
+            }
+        }
+
+        return $sends;
     }
 
     // ------------------------------------------------------------------ alerts
@@ -641,6 +726,34 @@ final readonly class DbalStorage implements RuleStoreInterface, AlertStoreInterf
      * @param list<mixed>  $parameters
      * @param list<string> $types
      *
+     * @return list<Digest>
+     */
+    private function digests(string $clause, array $parameters = [], array $types = []): array
+    {
+        $rows = $this->connection->fetchAllAssociative(\sprintf('SELECT * FROM %s %s', $this->table('digest'), $clause), $parameters, $types);
+
+        return array_map(fn (array $row): Digest => new Digest(
+            self::int($row['id']),
+            self::str($row['name']),
+            Frequency::tryFrom(self::str($row['frequency'])) ?? Frequency::Daily,
+            self::str($row['due_time']),
+            self::str($row['timezone']),
+            array_values(array_filter(self::decode(self::str($row['sections'])), 'is_string')),
+            Recipients::fromArray(self::decode(self::str($row['recipients']))),
+            self::int($row['weekday']),
+            self::bool($row['send_when_empty']),
+            self::bool($row['enabled']),
+            $this->ndate($row['last_due_at']),
+            self::nstr($row['created_by']),
+            $this->date(self::str($row['created_at'])),
+            $this->date(self::str($row['updated_at'])),
+        ), $rows);
+    }
+
+    /**
+     * @param list<mixed>  $parameters
+     * @param list<string> $types
+     *
      * @return list<Rule>
      */
     private function rules(string $clause, array $parameters = [], array $types = []): array
@@ -766,6 +879,7 @@ final readonly class DbalStorage implements RuleStoreInterface, AlertStoreInterf
             'attempts' => $delivery->attempts,
             'error' => $delivery->error,
             'retry_at' => null === $delivery->retryAt ? null : $this->time($delivery->retryAt),
+            'digest_id' => $delivery->digestId,
         ]);
     }
 
@@ -787,7 +901,7 @@ final readonly class DbalStorage implements RuleStoreInterface, AlertStoreInterf
 
     public function dueRetries(\DateTimeImmutable $now, int $limit = 50): array
     {
-        return $this->deliveries(\sprintf('WHERE status = ? AND retry_at <= ? ORDER BY retry_at, id LIMIT %d', max(1, $limit)), [DeliveryStatus::Retrying->value, $this->time($now)]);
+        return $this->deliveries(\sprintf('WHERE status = ? AND retry_at <= ? AND digest_id IS NULL ORDER BY retry_at, id LIMIT %d', max(1, $limit)), [DeliveryStatus::Retrying->value, $this->time($now)]);
     }
 
     /**
@@ -810,6 +924,7 @@ final readonly class DbalStorage implements RuleStoreInterface, AlertStoreInterf
             self::nstr($row['error']),
             $this->ndate($row['retry_at']),
             self::int($row['id']),
+            null === ($row['digest_id'] ?? null) ? null : self::int($row['digest_id']),
         ), $rows);
     }
 

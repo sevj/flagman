@@ -60,6 +60,7 @@ nav:
   home: Accueil
   alerts: Alertes
   rules: Règles
+  digests: Digests
   silences: Silences
   channels: Canaux
 
@@ -392,6 +393,7 @@ notification:
     opened: ouverte
     resolved: résolue
     test: test
+    digest: digest
   summary:
     resolved: 'Retour à la normale après %duration%.'
     test: Ceci est un test.
@@ -443,3 +445,95 @@ home:
     title: En ce moment
     none: Aucune alerte levée, rien en silence.
     more: Toutes les alertes
+
+digests:
+  title: Digests
+  crumb: digests
+  sub: '{0} Aucun digest pour l''instant|{1} 1 digest|]1,Inf[ %count% digests'
+  new: Nouveau digest
+  none_title: Aucun digest pour l'instant.
+  none: Un digest résume une période en un e-mail, chaque jour ou chaque semaine, avec les sections des produits installés que vous choisissez.
+  no_sections: Aucun produit installé ne propose encore de section de digest.
+  next: 'prochain %at%'
+  never: Jamais envoyé.
+  sent_to: '{1} envoyé à 1 personne|]1,Inf[ envoyé à %count% personnes'
+  failed: '{1} 1 en échec|]1,Inf[ %count% en échec'
+  foot: Les digests dus sont envoyés par flagman:evaluate, chaque minute.
+  col:
+    digest: Digest
+    schedule: Planification
+    sections: Sections
+    recipients: Destinataires
+    last: Dernier envoi
+    enabled: Actif
+
+digest:
+  save: Enregistrer le digest
+  new: Nouveau digest
+  default_name: Rapport du matin
+  panel: Digest
+  name: Nom
+  schedule: Planification
+  frequency: Fréquence
+  frequency_daily: Chaque jour
+  frequency_weekly: Chaque semaine le
+  weekday: Jour
+  at: à
+  timezone: Fuseau horaire
+  schedule_hint: Le jour ne sert qu'aux digests hebdomadaires. Chaque digest couvre la période depuis le précédent.
+  schedule_daily: 'chaque jour à %time%'
+  schedule_weekly: 'chaque %day% à %time%'
+  sections: Sections
+  sections_hint: Affichées dans cet ordre. Une section sans rien à dire sur la période est omise.
+  missing_section: aucun produit installé ne la propose
+  recipients_hint: Les utilisateurs reçoivent leur exemplaire dans leur langue, sans les produits qu'ils ont mis en sourdine.
+  send_when_empty: Envoyer même quand il n'y a rien à dire
+  send_when_empty_hint: Désactivé, un digest dont toutes les sections sont vides n'est pas envoyé.
+  saved: Digest enregistré.
+  send_to_me: Me l'envoyer
+  sent: Envoyé, pour sa dernière période.
+  send_failed: 'L''e-mail n''a pas pu partir :'
+  no_address: Votre compte n'a pas d'adresse e-mail.
+  delete: Supprimer
+  delete_confirm: Supprimer ce digest ?
+  preview: Aperçu
+  open_preview: ouvrir
+  last_sends: Derniers envois
+  about: À propos des digests
+  about_text: Un digest est un e-mail envoyé chaque jour ou chaque semaine. Chaque produit installé donne ses sections (alertes, exécutions, appels partenaires…), et l'e-mail montre celles que vous choisissez, pour la période depuis le précédent.
+
+digest_form:
+  no_name: Donnez un nom au digest.
+  no_section: Choisissez au moins une section.
+  no_recipient: Choisissez au moins un destinataire.
+  bad_email: Une des adresses e-mail n'est pas valide.
+  bad_schedule: La planification n'est pas valide ; vérifiez l'heure et le fuseau.
+
+digest_section:
+  alerts: Alertes
+  alerts_description: Les alertes ouvertes et résolues pendant la période, et celles encore ouvertes.
+  opened: Ouvertes
+  resolved: Résolues
+  still_open: Encore ouvertes
+  all_alerts: Toutes les alertes
+  col:
+    alert: Alerte
+    severity: Sévérité
+    opened: Ouverte
+    state: État
+
+digest_email:
+  subject: '%name% · %date%'
+  empty: Rien à signaler sur cette période.
+  footer:
+    daily: 'Digest « %name% », chaque jour à %time%.'
+    weekly: 'Digest « %name% », chaque %day% à %time%.'
+
+weekday:
+  1: lundi
+  2: mardi
+  3: mercredi
+  4: jeudi
+  5: vendredi
+  6: samedi
+  7: dimanche
