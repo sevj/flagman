@@ -526,6 +526,8 @@ digest_email:
   subject: '%name% · %date%'
   empty: Rien à signaler sur cette période.
   footer:
+    user: "Envoyé par Flagman parce que ce digest vous compte parmi ses destinataires. Vous pouvez couper des produits dans vos réglages de notifications."
+    address: "Envoyé par Flagman parce que ce digest compte cette adresse parmi ses destinataires."
     daily: 'Digest « %name% », chaque jour à %time%.'
     weekly: 'Digest « %name% », chaque %day% à %time%.'
 

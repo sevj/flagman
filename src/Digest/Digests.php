@@ -167,7 +167,7 @@ final readonly class Digests
                 '%name%' => $digest->name,
                 '%day%' => $t('weekday.'.$digest->weekday),
                 '%time%' => $digest->time,
-            ]).' '.$t(null !== $person && $person->user ? 'notification.footer.user' : 'notification.footer.address'),
+            ]).' '.$t(null !== $person && $person->user ? 'digest_email.footer.user' : 'digest_email.footer.address'),
             locale: $locale,
         );
     }

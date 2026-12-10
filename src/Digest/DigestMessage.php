@@ -38,7 +38,8 @@ final readonly class DigestMessage
                 $lines[] = '- '.$fact->label.': '.$fact->value;
             }
             foreach ($section->cards as $card) {
-                $lines[] = '- '.$card->title.': '.implode(', ', array_map(static fn ($fact): string => $fact->label.' '.$fact->value, $card->facts));
+                $facts = implode(', ', array_map(static fn ($fact): string => $fact->label.' '.$fact->value, $card->facts));
+                $lines[] = '- '.$card->title.(null !== $card->subtitle && '' !== $card->subtitle ? ' · '.$card->subtitle : '').('' !== $facts ? ' ('.$facts.')' : '');
             }
             foreach ($section->table->rows ?? [] as $row) {
                 $lines[] = '  '.implode(' · ', array_map(static fn ($cell): string => $cell->text, $row->cells));
