@@ -7,6 +7,15 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Changed
+- Alert emails look like the suite: dark, the amber accent, the alert's tone on the message's left edge, drawn with
+  switchyard-ui's email layout. Acknowledge is the primary button; when there is nothing to acknowledge (a
+  resolution, a test), Open the alert is. The text version does not change.
+
+### Upgrade notes
+- Requires switchyard-ui 1.10 for its email layout. A host that overrides `@Flagman/email/alert.html.twig` keeps its
+  own template.
+
 ## [1.5.0] - 2026-12-09
 
 ### Added

@@ -1,25 +1,16 @@
-{%- set tones = {bad: '#d64545', warning: '#c98a0b', info: '#3a7bd5', ok: '#2f9e5b'} -%}
-{%- set tone = tones[message.tone] ?? '#6b6f76' -%}
-<!doctype html>
-<html>
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{{ message.subject }}</title></head>
-<body style="margin:0;padding:24px;background:#f4f4f2;font-family:Inter,Segoe UI,Helvetica,Arial,sans-serif;color:#1d1f22">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:640px;margin:0 auto;background:#ffffff;border:1px solid #e1e0dc">
-<tr><td style="width:4px;background:{{ tone }}"></td><td style="padding:28px 32px 24px">
-<p style="margin:0 0 4px;font:600 11px Consolas,monospace;color:{{ tone }};letter-spacing:.04em">{{ message.headline }}</p>
-<h1 style="margin:0 0 14px;font-size:20px;font-weight:600">{{ message.title }}</h1>
-<p style="margin:0 0 18px;font-size:14px;line-height:1.55">{{ message.summary }}</p>
-<table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 0 20px;font:12px/1.9 Consolas,monospace">
-{% for label, value in message.facts %}<tr><td style="padding-right:18px;color:#7a7d83;vertical-align:top">{{ label }}</td><td style="word-break:break-word">{{ value }}</td></tr>{% endfor %}
-</table>
-{% if message.acknowledgeUrl or message.url %}
-<p style="margin:0 0 20px">
-{% if message.acknowledgeUrl %}<a href="{{ message.acknowledgeUrl }}" style="display:inline-block;padding:8px 14px;background:#f0b429;color:#1b1406;font-weight:600;font-size:13px;text-decoration:none">{{ 'email.acknowledge'|trans({}, 'flagman') }}</a> {% endif %}
-{% if message.url %}<a href="{{ message.url }}" style="display:inline-block;padding:8px 14px;border:1px solid #d5d4cf;color:#1d1f22;font-size:13px;text-decoration:none">{{ 'email.open'|trans({}, 'flagman') }}</a>{% endif %}
-</p>
-{% endif %}
-<p style="margin:0;font-size:12px;color:#7a7d83">{{ message.footer }}</p>
-</td></tr>
-</table>
-</body>
-</html>
+{% extends '@SwitchyardUi/email/layout.html.twig' %}
+{% import '@SwitchyardUi/email/components.html.twig' as mail %}
+{% block title %}{{ message.subject }}{% endblock %}
+{% block preheader %}{{ message.summary }}{% endblock %}
+{% block product %}Flagman{% endblock %}
+{% block tone %}{{ message.tone }}{% endblock %}
+{% block body %}
+{{ mail.heading(message.title, message.headline, message.tone) }}
+{{ mail.text(message.summary) }}
+{{ mail.facts(message.facts) }}
+{{ mail.buttons([
+    {label: 'email.acknowledge'|trans({}, 'flagman'), url: message.acknowledgeUrl, primary: true},
+    {label: 'email.open'|trans({}, 'flagman'), url: message.url, primary: message.acknowledgeUrl is null},
+]) }}
+{% endblock %}
+{% block footer %}{{ message.footer }}{% endblock %}
