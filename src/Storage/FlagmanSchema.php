@@ -184,7 +184,7 @@ final class FlagmanSchema extends DbalSchemaProvider
         $deliveries->addIndex(['at'], $this->table('delivery').'_by_time');
         $deliveries->addIndex(['status', 'retry_at'], $this->table('delivery').'_retries');
         $deliveries->addForeignKeyConstraint($this->table('alert'), ['alert_id'], ['id'], ['onDelete' => 'CASCADE'], $this->table('delivery').'_alert');
-        $deliveries->addIndex(['digest_id', 'at'], $this->table('delivery').'_by_digest');
+        $deliveries->addIndex(['digest_id'], $this->table('delivery').'_by_digest');
         $deliveries->addForeignKeyConstraint($this->table('digest'), ['digest_id'], ['id'], ['onDelete' => 'CASCADE'], $this->table('delivery').'_digest');
 
         $preferences = $schema->createTable($this->table('preference'));
