@@ -26,6 +26,10 @@ deptrac:
       collectors:
         - type: classLike
           value: ^Flagman\\Notification\\.*
+    - name: Digest
+      collectors:
+        - type: classLike
+          value: ^Flagman\\Digest\\.*
     - name: Storage
       collectors:
         - type: classLike
@@ -47,14 +51,15 @@ deptrac:
         - type: classLike
           value: ^Flagman\\Mcp\\.*
   ruleset:
-    Bundle: [Signal, Rule, Alert, Evaluation, Notification, Storage, Dashboard, Health, Command, Mcp]
+    Bundle: [Signal, Rule, Alert, Evaluation, Notification, Digest, Storage, Dashboard, Health, Command, Mcp]
     Mcp: [Signal, Rule, Alert]
     Signal: ~
     Rule: [Signal]
     Alert: [Signal, Rule]
     Notification: [Signal, Rule, Alert]
     Evaluation: [Signal, Rule, Alert, Notification]
-    Storage: [Signal, Rule, Alert, Notification, Evaluation]
+    Digest: [Signal, Rule, Alert, Notification]
+    Storage: [Signal, Rule, Alert, Notification, Evaluation, Digest]
     Health: [Signal, Rule, Alert, Notification, Evaluation]
-    Command: [Signal, Rule, Alert, Notification, Evaluation, Storage, Health]
-    Dashboard: [Signal, Rule, Alert, Notification, Evaluation, Health]
+    Command: [Signal, Rule, Alert, Notification, Evaluation, Digest, Storage, Health]
+    Dashboard: [Signal, Rule, Alert, Notification, Evaluation, Digest, Health]

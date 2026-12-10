@@ -33,7 +33,7 @@ final readonly class MessageFactory
         $summary = match ($reason) {
             Reason::Resolved => $t('notification.summary.resolved', ['%duration%' => self::duration($alert->openFor($now), $t)]),
             Reason::Test => $t('notification.summary.test'),
-            Reason::Opened => $alert->lastMessage,
+            Reason::Opened, Reason::Digest => $alert->lastMessage,
         };
 
         $facts = [

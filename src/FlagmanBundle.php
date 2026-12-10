@@ -19,6 +19,7 @@ use Flagman\Dashboard\AccessVoter;
 use Flagman\Dashboard\AccountController;
 use Flagman\Dashboard\Board;
 use Flagman\Dashboard\DashboardController;
+use Flagman\Dashboard\DigestController;
 use Flagman\Dashboard\Home\HomeStatus;
 use Flagman\Dashboard\Suite\FlagmanAccountSection;
 use Flagman\Dashboard\Suite\FlagmanActivity;
@@ -31,6 +32,12 @@ use Flagman\Dashboard\Suite\FlagmanNavigation;
 use Flagman\Dashboard\Suite\FlagmanProduct;
 use Flagman\Dashboard\Suite\FlagmanRuleLinks;
 use Flagman\Dashboard\Suite\FlagmanSummary;
+use Flagman\Digest\DigestCourier;
+use Flagman\Digest\DigestCourierInterface;
+use Flagman\Digest\Digests;
+use Flagman\Digest\DigestSections;
+use Flagman\Digest\DigestStoreInterface;
+use Flagman\Digest\FlagmanDigestSections;
 use Flagman\Evaluation\EvaluateSignal;
 use Flagman\Evaluation\EvaluateSignalHandler;
 use Flagman\Evaluation\Evaluator;
@@ -64,6 +71,7 @@ use Flagman\Signal\SuiteHealthSignals;
 use Flagman\Storage\DbalStorage;
 use Flagman\Storage\FlagmanSchema;
 use Switchyard\Contracts\Correlation\CausedObjectsProviderInterface;
+use Switchyard\Contracts\Digest\DigestSectionProviderInterface;
 use Switchyard\Contracts\Link\LinkProviderInterface;
 use Switchyard\Contracts\Signal\AlertRuleLinkInterface;
 use Switchyard\Contracts\Signal\AlertTypeProviderInterface;
@@ -104,6 +112,7 @@ final class FlagmanBundle extends AbstractBundle
 {
     public const string ALERT_TYPES = 'switchyard.alert_type_provider';
     public const string STATES = 'switchyard.signal_state_provider';
+    public const string DIGEST_SECTIONS = 'switchyard.digest_section_provider';
     private const string DASHBOARD = 'flagman.dashboard_available';
     private const string SECURITY = 'flagman.security_available';
 
@@ -178,6 +187,7 @@ final class FlagmanBundle extends AbstractBundle
     {
         $builder->registerForAutoconfiguration(AlertTypeProviderInterface::class)->addTag(self::ALERT_TYPES);
         $builder->registerForAutoconfiguration(SignalStateProviderInterface::class)->addTag(self::STATES);
+        $builder->registerForAutoconfiguration(DigestSectionProviderInterface::class)->addTag(self::DIGEST_SECTIONS);
 
         $services = $container->services();
         $connection = $config['connection'];
@@ -189,7 +199,7 @@ final class FlagmanBundle extends AbstractBundle
             $config['table_prefix'],
         ])->tag('kernel.reset', ['method' => 'reset']);
         $services->set(FlagmanSchema::class)->args([service($connection), $config['table_prefix']])->tag('switchyard.schema');
-        foreach ([RuleStoreInterface::class, AlertStoreInterface::class, AlertsAboutInterface::class, SilenceStoreInterface::class, EventLogInterface::class, PendingStateStoreInterface::class, TickLogInterface::class, DeliveryLogInterface::class, PreferenceStoreInterface::class] as $interface) {
+        foreach ([RuleStoreInterface::class, AlertStoreInterface::class, AlertsAboutInterface::class, SilenceStoreInterface::class, EventLogInterface::class, PendingStateStoreInterface::class, TickLogInterface::class, DeliveryLogInterface::class, PreferenceStoreInterface::class, DigestStoreInterface::class] as $interface) {
             $services->alias($interface, DbalStorage::class);
         }
         // The alerts another product's object raised, for that object's page.
@@ -238,6 +248,23 @@ final class FlagmanBundle extends AbstractBundle
             service(UserDirectoryInterface::class),
             service(Notifications::class),
             service('clock'),
+        ]);
+        $services->set(FlagmanDigestSections::class)->args([service(AlertStoreInterface::class), service('translator'), service('router')])->tag(self::DIGEST_SECTIONS);
+        $services->set(DigestSections::class)->args([tagged_iterator(self::DIGEST_SECTIONS), service('logger')])->tag('kernel.reset', ['method' => 'reset']);
+        $services->set(DigestCourier::class)->args([service(MailerInterface::class)->nullOnInvalid(), service('twig'), $config['sender']]);
+        $services->alias(DigestCourierInterface::class, DigestCourier::class);
+        $services->set(Digests::class)->public()->args([
+            service(DigestStoreInterface::class),
+            service(DigestSections::class),
+            service(RecipientResolver::class),
+            service(PreferenceStoreInterface::class),
+            service(UserDirectoryInterface::class),
+            service(DigestCourierInterface::class),
+            service(DeliveryLogInterface::class),
+            service('translator'),
+            service('clock'),
+            service('logger'),
+            param('kernel.default_locale'),
         ]);
         $services->set(TestMessage::class)->args([service(Notifications::class), service('translator'), service('clock'), param('kernel.default_locale')]);
 
@@ -290,7 +317,7 @@ final class FlagmanBundle extends AbstractBundle
         }
 
         $services->set(SetupCommand::class)->args([service(DbalStorage::class)])->tag('console.command');
-        $services->set(EvaluateCommand::class)->args([service(Evaluator::class), service(Retries::class)])->tag('console.command');
+        $services->set(EvaluateCommand::class)->args([service(Evaluator::class), service(Retries::class), service(Digests::class)])->tag('console.command');
         $services->set(PruneCommand::class)->args([service(DbalStorage::class), service('clock'), $config['retention']])->tag('console.command');
         $services->set(CreateRuleCommand::class)->args([service(RuleStoreInterface::class), service(AlertTypeCatalog::class)])->tag('console.command');
         $services->set(TestChannelCommand::class)->args([service(TestMessage::class), service(Channels::class)])->tag('console.command');
@@ -347,6 +374,22 @@ final class FlagmanBundle extends AbstractBundle
                 service(AcknowledgeLinks::class),
                 service('translator'),
                 service(HomeStatus::class),
+            ])
+            ->tag('controller.service_arguments');
+        $services->set(DigestController::class)
+            ->public()
+            ->args([
+                service(Access::class),
+                service(DigestStoreInterface::class),
+                service(DigestSections::class),
+                service(Digests::class),
+                service(UserDirectoryInterface::class),
+                service(AlertTypeCatalog::class),
+                service('twig'),
+                service('router'),
+                service(FormGuard::class),
+                service('clock'),
+                service('translator'),
             ])
             ->tag('controller.service_arguments');
         $services->set(AccountController::class)

@@ -26,7 +26,20 @@ final class FlagmanSchemaTest extends TestCase
 
         self::assertSame([], $schema->pendingSql());
         self::assertSame(['0.3-typed-columns'], $connection->fetchFirstColumn("SELECT step FROM switchyard_schema_version WHERE product = 'flagman'"));
-        self::assertCount(9, $schema->tables());
+        self::assertCount(10, $schema->tables());
+    }
+
+    public function testADeliveryHasOneIndexForItsDigest(): void
+    {
+        $connection = self::sqlite();
+        (new FlagmanSchema($connection))->apply();
+
+        $indexes = array_filter(
+            $connection->createSchemaManager()->listTableIndexes('flagman_delivery'),
+            static fn ($index): bool => \in_array('digest_id', $index->getColumns(), true),
+        );
+
+        self::assertSame(['flagman_delivery_by_digest'], array_values(array_map(static fn ($index): string => $index->getName(), $indexes)));
     }
 
     public function testTheTextColumnsOfAnSqliteInstallAreConvertedWithTheirRows(): void

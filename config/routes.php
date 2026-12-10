@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Flagman\Dashboard\AccountController;
 use Flagman\Dashboard\DashboardController;
+use Flagman\Dashboard\DigestController;
 use Symfony\Component\Routing\Loader\Configurator\RoutingConfigurator;
 
 /*
@@ -18,6 +19,7 @@ use Symfony\Component\Routing\Loader\Configurator\RoutingConfigurator;
 return static function (RoutingConfigurator $routes): void {
     $routes->import(DashboardController::class, 'attribute')->prefix('/switchyard/flagman')->defaults(['_zone' => 'Switchyard', '_subzone' => 'Flagman']);
     $routes->import(AccountController::class, 'attribute')->prefix('/switchyard/me')->defaults(['_zone' => 'Switchyard', '_subzone' => 'Flagman']);
+    $routes->import(DigestController::class, 'attribute')->prefix('/switchyard/flagman')->defaults(['_zone' => 'Switchyard', '_subzone' => 'Flagman']);
 
     $routes->import('.', 'switchyard_ui')->prefix('/switchyard/flagman')->defaults(['_zone' => 'Switchyard', '_subzone' => 'Flagman']);
 };

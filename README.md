@@ -72,6 +72,13 @@ Rules live in the database and are edited on the screens (`/switchyard/flagman/r
 install: the rules screen suggests what the installed products can report. Each user chooses what they receive
 in **My notifications** (`/switchyard/me/notifications`); a critical alert always gets through.
 
+**Digests** (`/switchyard/flagman/digests`) sum up a period in one email, every day or every week at a set time
+and timezone: each installed product offers its sections (Flagman: the alerts of the period), and a digest shows
+those chosen, to users, roles and addresses. A section with nothing to say is left out; a digest whose sections
+are all empty is not sent unless asked. Users get their copy in their language, without the products they muted.
+`flagman:evaluate` sends the digests that are due; a digest missed while nothing ran goes out once, for its latest
+period. The editor shows a preview, and **Send it to me** sends the latest period to oneself.
+
 Permissions: `ROLE_FLAGMAN_VIEWER` reads, `ROLE_FLAGMAN_OPERATOR` acknowledges, resolves and silences a rule or
 an alert, `ROLE_SWITCHYARD_ADMIN` edits rules and silences everything.
 
@@ -83,7 +90,10 @@ A product never depends on Flagman. It uses the `Signal` contracts of
 - dispatch a `SignalEvent` on the event dispatcher when something happens (a run failed);
 - implement `SignalStateProviderInterface` for conditions asked again every minute (no live worker, an error
   rate);
-- implement `AlertTypeProviderInterface` to list what it can emit, with the attributes rules filter on.
+- implement `AlertTypeProviderInterface` to list what it can emit, with the attributes rules filter on;
+- implement `Digest\DigestSectionProviderInterface` to give its sections to the digests: the types it offers,
+  and for a period a `DigestSection` as data (figures, cards, a table of what needs a look, a link), which
+  Flagman draws with the suite's email layout.
 
 Services implementing these interfaces are picked up automatically. The health checks of the suite are a source
 of their own: any critical check can alert without the product writing anything.
@@ -93,7 +103,7 @@ of their own: any critical check can alert without the product writing anything.
 | Command | |
 |---|---|
 | `flagman:setup` | create or update the tables |
-| `flagman:evaluate` | states, windows and automatic resolution (every minute) |
+| `flagman:evaluate` | states, windows and automatic resolution, retries, due digests (every minute) |
 | `flagman:prune` | delete the alerts resolved long ago |
 | `flagman:channel:test <channel>` | send a test message, or `email:<address>` |
 | `flagman:rule:create <type> <name>` | create a rule from a script (`--role`, `--email`, `--channel`, `--filter attr=value`, `--count`, `--window`, `--duration`, `--threshold`, `--if-missing`) |

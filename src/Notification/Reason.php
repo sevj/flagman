@@ -9,4 +9,5 @@ enum Reason: string
     case Opened = 'opened';
     case Resolved = 'resolved';
     case Test = 'test';
+    case Digest = 'digest';
 }
