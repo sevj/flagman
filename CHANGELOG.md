@@ -7,6 +7,8 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.6.0] - 2026-12-10
+
 ### Added
 - Digests: recurring emails that sum up a period across the installed products, every day or every week at a set
   time and timezone, configured on a new screen (`/switchyard/flagman/digests`) with their sections and their
@@ -15,7 +17,7 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   left out, and a digest whose sections are all empty is not sent unless asked. Users get their copy in their
   language, without the products they muted. `flagman:evaluate` sends the digests that are due, once even after a
   pause, and tries failed sends again for the same period. The editor shows a preview of the email, and "Send it to
-  me" sends the latest period to oneself. They are meant to replace Fluxx's daily recap.
+  me" sends the latest period to oneself. They replace Fluxx's daily recap, removed in Fluxx 2.8.
 
 ### Changed
 - Alert emails look like the suite: dark, the amber accent, the alert's tone on the message's left edge, drawn with
